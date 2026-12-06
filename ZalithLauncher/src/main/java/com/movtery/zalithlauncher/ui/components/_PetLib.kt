@@ -144,6 +144,7 @@ internal fun calculatePetCameraDistance(width: Int, height: Int, safeAreaPx: Flo
  * @param gazeEnabled 是否跟随 Activity 全局鼠标位置（窗口坐标）；
  * 独立窗口中的预览与事件泵不同坐标系，应传 false
  * @param safeArea 人物四周预留的安全距离
+ * @param useGpu 是否启用 GPU 直出原型，初始化或渲染失败时回退 CPU
  */
 /** 播放指定随机动画的请求；每次新建实例即触发一次播放 */
 class PetPlayRequest(val index: Int)
@@ -167,10 +168,15 @@ fun PetModelView(
     onLongPress: () -> Unit = {},
     gazeEnabled: Boolean = true,
     safeArea: Dp = 8.dp,
+    useGpu: Boolean = true,
 ) {
     val context = LocalContext.current
-    val petController = remember {
-        PetController.create(skin ?: context.loadDefaultSkin(arm), arm)
+    val petController = remember(useGpu) {
+        PetController.create(
+            skin = skin ?: context.loadDefaultSkin(arm),
+            arm = arm,
+            useGpu = useGpu,
+        )
     }
     if (petController == null) {
         Box(modifier)
