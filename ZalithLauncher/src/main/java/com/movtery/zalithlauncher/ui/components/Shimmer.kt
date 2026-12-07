@@ -19,6 +19,9 @@
 package com.movtery.zalithlauncher.ui.components
 
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import com.movtery.zalithlauncher.ui.theme.cardColor
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -85,8 +88,8 @@ fun ShimmerBox(
     shape: Shape = RectangleShape
 ) {
     val progress by rememberInfiniteTransition().animateFloat(
-        initialValue = -1f,
-        targetValue = 2f,
+        initialValue = -0.5f,
+        targetValue = 1.5f,
         animationSpec = infiniteRepeatable(tween(durationMillis = 1200, easing = LinearEasing))
     )
     Box(
@@ -103,29 +106,39 @@ fun ShimmerBox(
 }
 
 /**
- * 列表加载时的骨架屏
+ * 列表加载时的骨架屏，尺寸与搜索结果卡片（ResultProjectLayout）保持一致
  */
 @Composable
 fun SkeletonList(modifier: Modifier = Modifier) {
+    val line = RoundedCornerShape(6.dp)
     Column(
         modifier = modifier
             .fillMaxSize()
             .clipToBounds()
-            .padding(all = 12.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
             .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
-        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        val shape = RoundedCornerShape(8.dp)
-        repeat(6) {
+        repeat(8) {
             Row(
+                modifier = Modifier
+                    .padding(vertical = 6.dp)
+                    .fillMaxWidth()
+                    .background(cardColor(), MaterialTheme.shapes.large)
+                    .padding(all = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ShimmerBox(Modifier.size(48.dp), shape = shape)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ShimmerBox(Modifier.fillMaxWidth(0.6f).height(14.dp), shape = shape)
-                    ShimmerBox(Modifier.fillMaxWidth(0.9f).height(10.dp), shape = shape)
+                ShimmerBox(Modifier.size(72.dp), shape = RoundedCornerShape(10.dp))
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    ShimmerBox(Modifier.fillMaxWidth(0.5f).height(16.dp), shape = line)
+                    ShimmerBox(Modifier.fillMaxWidth(0.65f).height(12.dp), shape = line)
+                    ShimmerBox(Modifier.fillMaxWidth(0.9f).height(12.dp), shape = line)
+                    ShimmerBox(Modifier.fillMaxWidth(0.4f).height(12.dp), shape = line)
                 }
+                ShimmerBox(Modifier.size(40.dp), shape = CircleShape)
             }
         }
     }
