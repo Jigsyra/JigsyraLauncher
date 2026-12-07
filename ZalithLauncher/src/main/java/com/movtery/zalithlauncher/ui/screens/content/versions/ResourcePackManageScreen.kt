@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.AnimatedVisibility
@@ -661,6 +662,7 @@ private fun ResourcePackList(
                 items(list) { pack ->
                     ResourcePackItemLayout(
                         modifier = Modifier
+                            .zoomFadeIn()
                             .fillMaxWidth()
                             .padding(vertical = 6.dp),
                         resourcePackInfo = pack,

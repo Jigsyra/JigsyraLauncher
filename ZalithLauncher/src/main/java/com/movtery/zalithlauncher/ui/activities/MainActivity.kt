@@ -30,9 +30,7 @@ import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import com.movtery.zalithlauncher.ui.components.scrollZoom
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -355,17 +353,15 @@ class MainActivity : BaseAppCompatActivity() {
                         viewModel = backgroundViewModel
                     )
 
-                    Box(modifier = Modifier.fillMaxSize().scrollZoom()) {
-                        MainScreen(
-                            screenBackStackModel = screenBackStackModel,
-                            eventViewModel = eventViewModel,
-                            modpackImportViewModel = modpackImportViewModel,
-                            modifyVersionViewModel = modifyVersionViewModel,
-                            submitError = {
-                                errorViewModel.showError(it)
-                            }
-                        )
-                    }
+                    MainScreen(
+                        screenBackStackModel = screenBackStackModel,
+                        eventViewModel = eventViewModel,
+                        modpackImportViewModel = modpackImportViewModel,
+                        modifyVersionViewModel = modifyVersionViewModel,
+                        submitError = {
+                            errorViewModel.showError(it)
+                        }
+                    )
 
                     //节日彩蛋效果层
                     FestivalEffects(

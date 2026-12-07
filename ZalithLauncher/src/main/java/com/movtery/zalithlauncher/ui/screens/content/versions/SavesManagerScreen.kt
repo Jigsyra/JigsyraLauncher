@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.content.Context
@@ -613,7 +614,7 @@ private fun SavesList(
             ) {
                 items(list) { saveData ->
                     SaveItemLayout(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.zoomFadeIn().fillMaxWidth(),
                         saveData = saveData,
                         quickPlay = quickPlay,
                         minecraftVersion = minecraftVersion,
