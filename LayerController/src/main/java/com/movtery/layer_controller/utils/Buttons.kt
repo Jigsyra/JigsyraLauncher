@@ -211,11 +211,12 @@ private fun calculateSnapPosition(
 
     for (otherData in otherWidgets) {
         val otherSize = otherData.internalRenderSize
+        //控件实际按整数像素摆放，吸附目标也取整数像素，否则会差 1px
         val otherPosition = getWidgetPosition(otherData, otherSize, screenSize)
-        val otherLeft = otherPosition.x
-        val otherRight = otherPosition.x + otherSize.width
-        val otherTop = otherPosition.y
-        val otherBottom = otherPosition.y + otherSize.height
+        val otherLeft = otherPosition.x.roundToInt().toFloat()
+        val otherRight = otherLeft + otherSize.width
+        val otherTop = otherPosition.y.roundToInt().toFloat()
+        val otherBottom = otherTop + otherSize.height
 
         //在局部模式下，检查是否在吸附范围内
         if (snapMode == SnapMode.Local) {

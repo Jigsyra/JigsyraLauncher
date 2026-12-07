@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import androidx.compose.ui.util.fastForEach
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.layer_controller.data.HideLayerWhen
@@ -338,7 +339,7 @@ private fun ControlsRendererLayer(
                         widgetSize = IntSize(placeable.width, placeable.height),
                         screenSize = screenSize
                     )
-                    placeable.place(position.x.toInt(), position.y.toInt())
+                    placeable.place(position.x.roundToInt(), position.y.roundToInt())
                     placeableIndex++
                 }
             }

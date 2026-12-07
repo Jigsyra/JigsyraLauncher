@@ -155,44 +155,6 @@ private fun LazyListScope.commonInfos(
         Spacer(modifier = Modifier.height(4.dp))
     }
 
-    //x
-    item {
-        InfoLayoutSliderItem(
-            modifier = Modifier.fillMaxWidth(),
-            title = stringResource(R.string.control_editor_edit_position_x),
-            value = position.x / 100f,
-            onValueChange = {
-                onPositionChanged(position.copy(x = (it * 100).toInt()))
-                onPreviewRequested()
-            },
-            valueRange = 0f..100f,
-            onValueChangeFinished = onDismissRequested,
-            decimalFormat = "#0.00",
-            suffix = "%"
-        )
-    }
-
-    //y
-    item {
-        InfoLayoutSliderItem(
-            modifier = Modifier.fillMaxWidth(),
-            title = stringResource(R.string.control_editor_edit_position_y),
-            value = position.y / 100f,
-            onValueChange = {
-                onPositionChanged(position.copy(y = (it * 100).toInt()))
-                onPreviewRequested()
-            },
-            valueRange = 0f..100f,
-            onValueChangeFinished = onDismissRequested,
-            decimalFormat = "#0.00",
-            suffix = "%"
-        )
-    }
-
-    item {
-        Spacer(modifier = Modifier.height(4.dp))
-    }
-
     //尺寸类型
     item {
         InfoLayoutListItem(
@@ -318,6 +280,43 @@ private fun LazyListScope.commonInfos(
             }
         }
         ButtonSize.Type.WrapContent -> {}
+    }
+
+    //x / y 放在尺寸（含高度参考对象）下方
+    item {
+        Spacer(modifier = Modifier.height(4.dp))
+    }
+
+    item {
+        InfoLayoutSliderItem(
+            modifier = Modifier.fillMaxWidth(),
+            title = stringResource(R.string.control_editor_edit_position_x),
+            value = position.x / 100f,
+            onValueChange = {
+                onPositionChanged(position.copy(x = (it * 100).toInt()))
+                onPreviewRequested()
+            },
+            valueRange = 0f..100f,
+            onValueChangeFinished = onDismissRequested,
+            decimalFormat = "#0.00",
+            suffix = "%"
+        )
+    }
+
+    item {
+        InfoLayoutSliderItem(
+            modifier = Modifier.fillMaxWidth(),
+            title = stringResource(R.string.control_editor_edit_position_y),
+            value = position.y / 100f,
+            onValueChange = {
+                onPositionChanged(position.copy(y = (it * 100).toInt()))
+                onPreviewRequested()
+            },
+            valueRange = 0f..100f,
+            onValueChangeFinished = onDismissRequested,
+            decimalFormat = "#0.00",
+            suffix = "%"
+        )
     }
 }
 

@@ -615,7 +615,7 @@ private fun ControlWidgetRenderer(
                         widgetSize = IntSize(placeable.width, placeable.height),
                         screenSize = screenSize
                     )
-                    placeable.place(position.x.toInt(), position.y.toInt())
+                    placeable.place(position.x.roundToInt(), position.y.roundToInt())
                     placeableIndex++
                 }
             }
