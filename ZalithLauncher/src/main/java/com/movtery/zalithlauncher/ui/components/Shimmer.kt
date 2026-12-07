@@ -33,6 +33,8 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -110,7 +112,7 @@ fun ShimmerBox(
  */
 @Composable
 fun SkeletonList(modifier: Modifier = Modifier) {
-    val line = RoundedCornerShape(6.dp)
+    val line = RoundedCornerShape(7.dp)
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -119,26 +121,55 @@ fun SkeletonList(modifier: Modifier = Modifier) {
             .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
     ) {
         repeat(8) {
-            Row(
+            Box(
                 modifier = Modifier
                     .padding(vertical = 6.dp)
                     .fillMaxWidth()
                     .background(cardColor(), MaterialTheme.shapes.large)
-                    .padding(all = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(all = 8.dp)
             ) {
-                ShimmerBox(Modifier.size(72.dp), shape = RoundedCornerShape(10.dp))
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    ShimmerBox(Modifier.fillMaxWidth(0.5f).height(16.dp), shape = line)
-                    ShimmerBox(Modifier.fillMaxWidth(0.65f).height(12.dp), shape = line)
-                    ShimmerBox(Modifier.fillMaxWidth(0.9f).height(12.dp), shape = line)
-                    ShimmerBox(Modifier.fillMaxWidth(0.4f).height(12.dp), shape = line)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ShimmerBox(Modifier.size(72.dp), shape = RoundedCornerShape(10.dp))
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        //标题 + 认证勾 + 平台标签
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            ShimmerBox(Modifier.weight(5f).height(18.dp), shape = line)
+                            ShimmerBox(Modifier.size(20.dp), shape = CircleShape)
+                            Spacer(Modifier.weight(3f))
+                            ShimmerBox(Modifier.width(88.dp).height(20.dp), shape = CircleShape)
+                        }
+                        //作者、下载量
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            ShimmerBox(Modifier.size(14.dp), shape = CircleShape)
+                            ShimmerBox(Modifier.width(72.dp).height(12.dp), shape = line)
+                            Spacer(Modifier.width(6.dp))
+                            ShimmerBox(Modifier.size(14.dp), shape = CircleShape)
+                            ShimmerBox(Modifier.width(40.dp).height(12.dp), shape = line)
+                        }
+                        //简介
+                        ShimmerBox(Modifier.fillMaxWidth(0.88f).height(14.dp), shape = line)
+                        //标签
+                        Row(
+                            modifier = Modifier.fillMaxWidth(0.88f),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf(0.8f, 1f, 0.9f, 1.3f).forEach {
+                                ShimmerBox(Modifier.weight(it).height(14.dp), shape = line)
+                            }
+                        }
+                    }
                 }
-                ShimmerBox(Modifier.size(40.dp), shape = CircleShape)
+                ShimmerBox(Modifier.align(Alignment.BottomEnd).size(32.dp), shape = CircleShape)
             }
         }
     }
