@@ -68,6 +68,11 @@ object LauncherSettings : SettingsRegistry() {
     val launcherGuiScale = enumSetting("launcherGuiScale", GuiScale.Two)
 
     /**
+     * GUI 缩放是否同时作用于游戏内的控制布局
+     */
+    val guiScaleAffectsControls = boolSetting("guiScaleAffectsControls", true)
+
+    /**
      * 启动器语言
      */
     val launcherLanguage = enumSetting("launcherLanguage", AppLanguage.FOLLOW_SYSTEM)

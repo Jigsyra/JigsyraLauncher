@@ -397,6 +397,17 @@ private fun GameActionContent(
                 contentColor = contentColor,
             )
         }
+        //GUI 缩放是否作用于控制布局
+        item {
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.settings_launcher_gui_scale_controls_title),
+                switch = LauncherSettings.guiScaleAffectsControls.state,
+                onSwitch = { LauncherSettings.guiScaleAffectsControls.save(it) },
+                color = color,
+                contentColor = contentColor,
+            )
+        }
 
         item {
             Spacer(modifier = Modifier.height(8.dp))

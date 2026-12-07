@@ -35,6 +35,7 @@ import com.movtery.zalithlauncher.setting.RendererSettings
 import com.movtery.zalithlauncher.ui.base.BaseAppCompatActivity
 import com.movtery.zalithlauncher.ui.screens.content.elements.Background
 import com.movtery.zalithlauncher.ui.screens.main.control_editor.ControlEditor
+import com.movtery.zalithlauncher.ui.theme.GuiScaleForControls
 import com.movtery.zalithlauncher.ui.theme.ZalithLauncherTheme
 import com.movtery.zalithlauncher.ui.theme.backgroundColor
 import com.movtery.zalithlauncher.ui.theme.onBackgroundColor
@@ -104,23 +105,25 @@ class ControlEditorActivity : BaseAppCompatActivity() {
                             allowVideo = false
                         )
 
-                        ControlEditor(
-                            viewModel = editorViewModel,
-                            targetFile = controlFile,
-                            exit = {
-                                //已保存控制布局后进行的退出
-                                finish()
-                            },
-                            menuExit = {
-                                //菜单要求的直接退出，使用对话框让用户确认
-                                editorViewModel.showExitEditorDialog(
-                                    context = this@ControlEditorActivity,
-                                    onExit = {
-                                        this@ControlEditorActivity.finish()
-                                    }
-                                )
-                            }
-                        )
+                        GuiScaleForControls {
+                            ControlEditor(
+                                viewModel = editorViewModel,
+                                targetFile = controlFile,
+                                exit = {
+                                    //已保存控制布局后进行的退出
+                                    finish()
+                                },
+                                menuExit = {
+                                    //菜单要求的直接退出，使用对话框让用户确认
+                                    editorViewModel.showExitEditorDialog(
+                                        context = this@ControlEditorActivity,
+                                        onExit = {
+                                            this@ControlEditorActivity.finish()
+                                        }
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
             }

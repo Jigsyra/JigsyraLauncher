@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.setValue
@@ -105,6 +106,20 @@ private fun customDark(
     )
 }
 
+/** Density before the launcher GUI scale was applied */
+val LocalUnscaledDensity = staticCompositionLocalOf<Density?> { null }
+
+/** Renders [content] at the original density unless GUI scale is set to also affect game controls */
+@Composable
+fun GuiScaleForControls(content: @Composable () -> Unit) {
+    val unscaled = LocalUnscaledDensity.current
+    if (LauncherSettings.guiScaleAffectsControls.state || unscaled == null) {
+        content()
+    } else {
+        CompositionLocalProvider(LocalDensity provides unscaled, content = content)
+    }
+}
+
 @Composable
 fun ZalithLauncherTheme(
     darkTheme: Boolean = isLauncherInDarkTheme(),
@@ -170,6 +185,7 @@ fun ZalithLauncherTheme(
 
     CompositionLocalProvider(
         LocalDensity provides density,
+        LocalUnscaledDensity provides baseDensity,
         LocalBackgroundViewModel provides backgroundViewModel,
         LocalFestivals provides festivals,
         LocalOverscrollFactory provides MiuixOverscrollFactory,

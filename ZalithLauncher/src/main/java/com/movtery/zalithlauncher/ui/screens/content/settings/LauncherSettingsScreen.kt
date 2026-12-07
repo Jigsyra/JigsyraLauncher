@@ -233,6 +233,15 @@ fun LauncherSettingsScreen(
                             getItemText = { it.label }
                         )
 
+                        SwitchSettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Middle,
+                            innerShape = 0.dp,
+                            unit = LauncherSettings.guiScaleAffectsControls,
+                            title = stringResource(R.string.settings_launcher_gui_scale_controls_title),
+                            summary = stringResource(R.string.settings_launcher_gui_scale_controls_summary)
+                        )
+
                         ListSettingsCard(
                             modifier = Modifier.fillMaxWidth(),
                             position = CardPosition.Middle,

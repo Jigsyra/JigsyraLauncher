@@ -1700,4 +1700,6 @@
     <string name="sidebar_group_selection">Pilihan</string>
     <string name="sidebar_group_trash">Sampah</string>
     <string name="settings_launcher_gui_scale_title">Skala GUI</string>
+    <string name="settings_launcher_gui_scale_controls_title">Skala GUI memengaruhi kontrol</string>
+    <string name="settings_launcher_gui_scale_controls_summary">Terapkan skala GUI ke kontrol di layar game. Matikan agar ukurannya tetap asli.</string>
 </resources>

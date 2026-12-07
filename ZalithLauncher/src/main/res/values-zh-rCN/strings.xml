@@ -1676,4 +1676,6 @@
     <string name="sidebar_group_selection">选择</string>
     <string name="sidebar_group_trash">回收站</string>
     <string name="settings_launcher_gui_scale_title">界面缩放</string>
+    <string name="settings_launcher_gui_scale_controls_title">界面缩放影响控制布局</string>
+    <string name="settings_launcher_gui_scale_controls_summary">将界面缩放应用到游戏内的屏幕控制。关闭后保持原始大小。</string>
 </resources>
