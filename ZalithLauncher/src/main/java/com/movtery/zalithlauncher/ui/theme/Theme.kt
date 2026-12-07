@@ -34,6 +34,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -160,7 +162,14 @@ fun ZalithLauncherTheme(
         }
     }
 
+    val baseDensity = LocalDensity.current
+    val guiScale = LauncherSettings.launcherGuiScale.state
+    val density = remember(baseDensity, guiScale) {
+        Density(baseDensity.density * guiScale.factor, baseDensity.fontScale)
+    }
+
     CompositionLocalProvider(
+        LocalDensity provides density,
         LocalBackgroundViewModel provides backgroundViewModel,
         LocalFestivals provides festivals,
         LocalOverscrollFactory provides MiuixOverscrollFactory,

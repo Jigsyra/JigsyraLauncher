@@ -1699,4 +1699,5 @@
     <string name="sidebar_group_actions">Aksi</string>
     <string name="sidebar_group_selection">Pilihan</string>
     <string name="sidebar_group_trash">Sampah</string>
+    <string name="settings_launcher_gui_scale_title">Skala GUI</string>
 </resources>

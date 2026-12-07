@@ -1675,4 +1675,5 @@
     <string name="sidebar_group_actions">操作</string>
     <string name="sidebar_group_selection">选择</string>
     <string name="sidebar_group_trash">回收站</string>
+    <string name="settings_launcher_gui_scale_title">界面缩放</string>
 </resources>

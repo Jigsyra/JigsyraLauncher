@@ -48,6 +48,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -66,6 +68,8 @@ import com.movtery.zalithlauncher.setting.enums.GamepadInputMode
 import com.movtery.zalithlauncher.setting.enums.GestureActionType
 import com.movtery.zalithlauncher.setting.enums.MouseControlMode
 import com.movtery.zalithlauncher.setting.enums.MouseTouchBlockMode
+import com.movtery.zalithlauncher.setting.LauncherSettings
+import com.movtery.zalithlauncher.setting.enums.GuiScale
 import com.movtery.zalithlauncher.setting.enums.ResolutionRule
 import com.movtery.zalithlauncher.setting.unit.floatRange
 import com.movtery.zalithlauncher.ui.AndroidStringText
@@ -370,6 +374,25 @@ private fun GameActionContent(
                 text = stringResource(R.string.settings_renderer_max_refresh_rate_title),
                 switch = RendererSettings.requestMaxRefreshRate.state,
                 onSwitch = { RendererSettings.requestMaxRefreshRate.save(it) },
+                color = color,
+                contentColor = contentColor,
+            )
+        }
+
+        //启动器 UI 缩放
+        item {
+            val saved = LauncherSettings.launcherGuiScale.state.ordinal + 1
+            // 拖动中只更新本地值，松手后才保存；否则整个界面会在手指下实时缩放
+            var dragging by remember(saved) { mutableIntStateOf(saved) }
+            MenuSliderLayout(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.settings_launcher_gui_scale_title),
+                value = dragging,
+                valueRange = 1f..3f,
+                onValueChange = { dragging = it.coerceIn(1, 3) },
+                onValueChangeFinished = {
+                    LauncherSettings.launcherGuiScale.save(GuiScale.entries[it.coerceIn(1, 3) - 1])
+                },
                 color = color,
                 contentColor = contentColor,
             )

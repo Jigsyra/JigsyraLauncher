@@ -3323,4 +3323,5 @@
     <string name="sidebar_group_actions">Actions</string>
     <string name="sidebar_group_selection">Selection</string>
     <string name="sidebar_group_trash">Trash</string>
+    <string name="settings_launcher_gui_scale_title">GUI Scale</string>
 </resources>
