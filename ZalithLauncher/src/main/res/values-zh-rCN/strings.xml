@@ -1661,4 +1661,18 @@
     <string name="note_weaver_wet">湿度</string>
     <string name="note_weaver_room_size">房间大小</string>
     <string name="note_weaver_damping">阻尼</string>
+    <string name="sidebar_group_settings">设置</string>
+    <string name="sidebar_group_manage">管理</string>
+    <string name="sidebar_group_about">关于</string>
+    <string name="sidebar_group_minecraft">Minecraft</string>
+    <string name="sidebar_group_content">内容</string>
+    <string name="sidebar_group_more">更多</string>
+    <string name="sidebar_group_version">版本</string>
+    <string name="sidebar_group_server">服务器</string>
+    <string name="sidebar_group_basic">基础</string>
+    <string name="sidebar_group_customize">自定义</string>
+    <string name="sidebar_group_navigate">导航</string>
+    <string name="sidebar_group_actions">操作</string>
+    <string name="sidebar_group_selection">选择</string>
+    <string name="sidebar_group_trash">回收站</string>
 </resources>

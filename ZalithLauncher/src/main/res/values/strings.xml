@@ -3309,4 +3309,18 @@
     <string name="crash_cause_missing_class">A class or method is missing, usually a mod built for another game or loader version.</string>
     <string name="crash_cause_killed">Android stopped the game, usually to reclaim memory. Lower the RAM allocation and close other apps.</string>
     <string name="crash_cause_native_crash">Native crash, often from the renderer or graphics driver. Try another renderer or Java runtime.</string>
+    <string name="sidebar_group_settings">Settings</string>
+    <string name="sidebar_group_manage">Manage</string>
+    <string name="sidebar_group_about">About</string>
+    <string name="sidebar_group_minecraft">Minecraft</string>
+    <string name="sidebar_group_content">Content</string>
+    <string name="sidebar_group_more">More</string>
+    <string name="sidebar_group_version">Version</string>
+    <string name="sidebar_group_server">Server</string>
+    <string name="sidebar_group_basic">Basic</string>
+    <string name="sidebar_group_customize">Customize</string>
+    <string name="sidebar_group_navigate">Navigate</string>
+    <string name="sidebar_group_actions">Actions</string>
+    <string name="sidebar_group_selection">Selection</string>
+    <string name="sidebar_group_trash">Trash</string>
 </resources>

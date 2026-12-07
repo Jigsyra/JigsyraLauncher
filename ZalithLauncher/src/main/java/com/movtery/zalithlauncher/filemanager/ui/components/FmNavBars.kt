@@ -29,7 +29,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import com.movtery.zalithlauncher.ui.components.IconButton
-import androidx.compose.material3.NavigationRailItem
+import androidx.compose.foundation.layout.width
+import com.movtery.zalithlauncher.ui.screens.content.elements.SideBarColumn
+import com.movtery.zalithlauncher.ui.screens.content.elements.SideBarRow
+import com.movtery.zalithlauncher.ui.screens.content.elements.SideBarSection
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -135,55 +138,53 @@ fun FmNavRail(
     onRangeSelectHelp: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val listScroll = rememberScrollState()
-    Column(
-        modifier
-            .fillMaxHeight()
-            .padding(vertical = 8.dp)
-            .verticalScroll(listScroll, flingBehavior = LenisFling),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    SideBarColumn(modifier = modifier.fillMaxHeight().width(152.dp)) {
         if (multiSelect) {
-            RailItem(
-                icon = painterResource(R.drawable.ic_select_all),
-                labelRes = R.string.fm_select_all,
-                onClick = onSelectAll
-            )
-            RailItem(
-                icon = painterResource(R.drawable.ic_deselect),
-                labelRes = R.string.fm_clear_selection,
-                onClick = onClearSelection
-            )
-            RailItem(
-                icon = painterResource(R.drawable.ic_swipe),
-                labelRes = R.string.fm_range_select_help,
-                onClick = onRangeSelectHelp
-            )
+            SideBarSection(title = R.string.sidebar_group_selection) {
+                RailItem(
+                    icon = painterResource(R.drawable.ic_select_all),
+                    labelRes = R.string.fm_select_all,
+                    onClick = onSelectAll
+                )
+                RailItem(
+                    icon = painterResource(R.drawable.ic_deselect),
+                    labelRes = R.string.fm_clear_selection,
+                    onClick = onClearSelection
+                )
+                RailItem(
+                    icon = painterResource(R.drawable.ic_swipe),
+                    labelRes = R.string.fm_range_select_help,
+                    onClick = onRangeSelectHelp
+                )
+            }
         } else {
-            RailItem(
-                icon = painterResource(R.drawable.ic_keyboard_arrow_up),
-                labelRes = R.string.fm_nav_back,
-                onClick = onBack,
-                enabled = canBack
-            )
-            RailItem(
-                icon = painterResource(R.drawable.ic_keyboard_arrow_down),
-                labelRes = R.string.fm_nav_forward,
-                onClick = onForward,
-                enabled = canForward
-            )
-            RailItem(
-                icon = painterResource(R.drawable.ic_add),
-                labelRes = R.string.control_editor_layers_create,
-                onClick = onNew
-            )
-            RailItem(
-                icon = painterResource(R.drawable.ic_arrow_back),
-                labelRes = R.string.fm_nav_parent,
-                onClick = onParent,
-                enabled = canParent
-            )
+            SideBarSection(title = R.string.sidebar_group_navigate) {
+                RailItem(
+                    icon = painterResource(R.drawable.ic_keyboard_arrow_up),
+                    labelRes = R.string.fm_nav_back,
+                    onClick = onBack,
+                    enabled = canBack
+                )
+                RailItem(
+                    icon = painterResource(R.drawable.ic_keyboard_arrow_down),
+                    labelRes = R.string.fm_nav_forward,
+                    onClick = onForward,
+                    enabled = canForward
+                )
+                RailItem(
+                    icon = painterResource(R.drawable.ic_arrow_back),
+                    labelRes = R.string.fm_nav_parent,
+                    onClick = onParent,
+                    enabled = canParent
+                )
+            }
+            SideBarSection(title = R.string.sidebar_group_actions) {
+                RailItem(
+                    icon = painterResource(R.drawable.ic_add),
+                    labelRes = R.string.control_editor_layers_create,
+                    onClick = onNew
+                )
+            }
         }
     }
 }
@@ -195,15 +196,11 @@ private fun RailItem(
     onClick: () -> Unit,
     enabled: Boolean = true
 ) {
-    NavigationRailItem(
+    SideBarRow(
         selected = false,
         enabled = enabled,
         onClick = onClick,
-        icon = {
-            Icon(icon, contentDescription = null)
-        },
-        label = {
-            Text(stringResource(labelRes))
-        }
+        icon = { Icon(icon, contentDescription = null) },
+        label = stringResource(labelRes)
     )
 }

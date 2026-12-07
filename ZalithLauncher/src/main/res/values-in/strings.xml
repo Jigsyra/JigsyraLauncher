@@ -1685,4 +1685,18 @@
     <string name="sponsors_empty">Tidak ada data yang tersedia</string>
     <string name="sponsors_last_month_title">Sponsor Bulan Lalu</string>
     <string name="sponsors_last_month_summary">Berikut adalah para sponsor yang mendukung %s bulan lalu. Terima kasih atas semua dukungannya!</string>
+    <string name="sidebar_group_settings">Pengaturan</string>
+    <string name="sidebar_group_manage">Kelola</string>
+    <string name="sidebar_group_about">Tentang</string>
+    <string name="sidebar_group_minecraft">Minecraft</string>
+    <string name="sidebar_group_content">Konten</string>
+    <string name="sidebar_group_more">Lainnya</string>
+    <string name="sidebar_group_version">Versi</string>
+    <string name="sidebar_group_server">Server</string>
+    <string name="sidebar_group_basic">Dasar</string>
+    <string name="sidebar_group_customize">Kustomisasi</string>
+    <string name="sidebar_group_navigate">Navigasi</string>
+    <string name="sidebar_group_actions">Aksi</string>
+    <string name="sidebar_group_selection">Pilihan</string>
+    <string name="sidebar_group_trash">Sampah</string>
 </resources>

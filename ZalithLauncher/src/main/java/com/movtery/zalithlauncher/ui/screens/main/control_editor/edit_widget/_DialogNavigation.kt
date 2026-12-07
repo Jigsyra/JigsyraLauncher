@@ -45,8 +45,8 @@ sealed interface EditWidgetCategory : TitledNavKey {
  * 编辑普通控件标签页
  */
 val editWidgetCategories = listOf(
-    CategoryItem(EditWidgetCategory.Info, { CategoryIcon(R.drawable.ic_info_outlined, R.string.control_editor_edit_category_info) }, R.string.control_editor_edit_category_info),
-    CategoryItem(EditWidgetCategory.TextStyle, { CategoryIcon(R.drawable.ic_text_format, R.string.control_editor_edit_text) }, R.string.control_editor_edit_text),
+    CategoryItem(EditWidgetCategory.Info, { CategoryIcon(R.drawable.ic_info_outlined, R.string.control_editor_edit_category_info) }, R.string.control_editor_edit_category_info, groupTitleRes = R.string.sidebar_group_basic),
+    CategoryItem(EditWidgetCategory.TextStyle, { CategoryIcon(R.drawable.ic_text_format, R.string.control_editor_edit_text) }, R.string.control_editor_edit_text, division = true, groupTitleRes = R.string.sidebar_group_customize),
     CategoryItem(EditWidgetCategory.ClickEvent, { CategoryIcon(R.drawable.ic_touch_app_outlined, R.string.control_editor_edit_category_event) }, R.string.control_editor_edit_category_event),
     CategoryItem(EditWidgetCategory.Style, { CategoryIcon(R.drawable.ic_style_outlined, R.string.control_editor_edit_category_style) }, R.string.control_editor_edit_category_style)
 )
@@ -55,8 +55,8 @@ val editWidgetCategories = listOf(
  * 编辑摇杆控件标签页
  */
 val editJoystickCategories = listOf(
-    CategoryItem(EditWidgetCategory.Info, { CategoryIcon(R.drawable.ic_info_outlined, R.string.control_editor_edit_category_info) }, R.string.control_editor_edit_category_info),
-    CategoryItem(EditWidgetCategory.JoystickConfig, { CategoryIcon(R.drawable.ic_settings_filled, R.string.control_editor_edit_category_joystick_config) }, R.string.control_editor_edit_category_joystick_config),
+    CategoryItem(EditWidgetCategory.Info, { CategoryIcon(R.drawable.ic_info_outlined, R.string.control_editor_edit_category_info) }, R.string.control_editor_edit_category_info, groupTitleRes = R.string.sidebar_group_basic),
+    CategoryItem(EditWidgetCategory.JoystickConfig, { CategoryIcon(R.drawable.ic_settings_filled, R.string.control_editor_edit_category_joystick_config) }, R.string.control_editor_edit_category_joystick_config, division = true, groupTitleRes = R.string.sidebar_group_customize),
     CategoryItem(EditWidgetCategory.DirectionEvents, { CategoryIcon(R.drawable.ic_touch_app_outlined, R.string.control_editor_edit_category_joystick_events) }, R.string.control_editor_edit_category_joystick_events),
     CategoryItem(EditWidgetCategory.JoystickStyle, { CategoryIcon(R.drawable.ic_style_outlined, R.string.control_editor_edit_category_joystick_style) }, R.string.control_editor_edit_category_joystick_style)
 )

@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -56,7 +57,9 @@ import com.movtery.zalithlauncher.ui.components.DropdownMenuItem
 import androidx.compose.material3.Icon
 import com.movtery.zalithlauncher.ui.components.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationRailItem
+import com.movtery.zalithlauncher.ui.screens.content.elements.SideBarColumn
+import com.movtery.zalithlauncher.ui.screens.content.elements.SideBarRow
+import com.movtery.zalithlauncher.ui.screens.content.elements.SideBarSection
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -747,32 +750,24 @@ private fun FmTrashSideBar(
     list: TrashListView,
     updateTrashOperation: (FmTrashOperation) -> Unit
 ) {
-    val listScroll = rememberScrollState()
-    Column(
-        Modifier
-            .fillMaxHeight()
-            .padding(vertical = 8.dp)
-            .verticalScroll(listScroll, flingBehavior = LenisFling),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        trashBarActions(list, vm, updateTrashOperation).forEach { action ->
-            NavigationRailItem(
-                selected = false,
-                enabled = action.enabled,
-                onClick = action.onClick,
-                icon = {
-                    Icon(
-                        painter = painterResource(action.iconRes),
-                        contentDescription = null
-                    )
-                },
-                label = {
-                    Text(
-                        text = stringResource(action.labelRes),
-                        maxLines = 1
-                    )
-                }
-            )
+    SideBarColumn(modifier = Modifier.fillMaxHeight().width(152.dp)) {
+        SideBarSection(
+            title = if (list.multiSelect) R.string.sidebar_group_selection else R.string.sidebar_group_trash
+        ) {
+            trashBarActions(list, vm, updateTrashOperation).forEach { action ->
+                SideBarRow(
+                    selected = false,
+                    enabled = action.enabled,
+                    onClick = action.onClick,
+                    icon = {
+                        Icon(
+                            painter = painterResource(action.iconRes),
+                            contentDescription = null
+                        )
+                    },
+                    label = stringResource(action.labelRes)
+                )
+            }
         }
     }
 }

@@ -42,7 +42,7 @@ import androidx.compose.foundation.verticalScroll
 import com.movtery.zalithlauncher.ui.components.Button
 import com.movtery.zalithlauncher.ui.components.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationRailItem
+import com.movtery.zalithlauncher.ui.screens.content.elements.CategorySideBar
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -285,31 +285,13 @@ private fun EditWidgetTabLayout(
     currentKey: TitledNavKey?,
     navigateTo: (TitledNavKey) -> Unit
 ) {
-    Column(
-        modifier = modifier.verticalScroll(rememberScrollState(), flingBehavior = LenisFling),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(modifier = Modifier.height(12.dp))
-        items.forEach { item ->
-            NavigationRailItem(
-                selected = currentKey == item.key,
-                onClick = {
-                    navigateTo(item.key)
-                },
-                icon = {
-                    item.icon()
-                },
-                label = {
-                    MarqueeText(
-                        text = stringResource(item.textRes),
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                }
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-    }
+    CategorySideBar(
+        items = items,
+        isSelected = { currentKey == it.key },
+        onSelect = { navigateTo(it.key) },
+        modifier = modifier,
+        width = 140.dp
+    )
 }
 
 @Composable

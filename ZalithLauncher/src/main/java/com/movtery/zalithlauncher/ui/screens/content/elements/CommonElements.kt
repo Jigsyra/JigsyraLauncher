@@ -19,6 +19,9 @@
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.selectable
@@ -144,16 +147,19 @@ data class CategoryItem(
     val key: TitledNavKey,
     val icon: @Composable () -> Unit,
     val textRes: Int,
-    val division: Boolean = false
+    val division: Boolean = false,
+    /** Title shown above the group this item starts; only read on the first item of a group */
+    val groupTitleRes: Int? = null
 )
 
-/** Side menu: each [CategoryItem.division] starts a new card, rows are an icon tile plus label */
+/** Side menu: each [CategoryItem.division] starts a new titled group card */
 @Composable
 fun CategorySideBar(
     items: List<CategoryItem>,
     isSelected: (CategoryItem) -> Boolean,
     onSelect: (CategoryItem) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    width: Dp = 168.dp
 ) {
     val sections = remember(items) {
         val result = mutableListOf<MutableList<CategoryItem>>()
@@ -163,73 +169,121 @@ fun CategorySideBar(
         }
         result
     }
-    val scrollState = rememberScrollState()
 
-    Column(
-        modifier = modifier
-            .width(168.dp)
-            .fadeEdge(scrollState)
-            .verticalScroll(scrollState, flingBehavior = LenisFling)
-            .padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+    SideBarColumn(modifier = modifier.width(width)) {
         sections.forEach { section ->
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                color = cardColor(false),
-                contentColor = onCardColor()
-            ) {
-                Column(
-                    modifier = Modifier.padding(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    section.forEach { item ->
-                        val selected = isSelected(item)
-                        val background by animateColorAsState(
-                            if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
-                        )
-                        val tile by animateColorAsState(
-                            if (selected) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.secondaryContainer
-                        )
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.medium)
-                                .background(background)
-                                .selectable(selected = selected, role = Role.Tab) { onSelect(item) }
-                                .heightIn(min = 48.dp)
-                                .padding(horizontal = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(MaterialTheme.shapes.small)
-                                    .background(tile),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CompositionLocalProvider(
-                                    LocalContentColor provides
-                                            if (selected) MaterialTheme.colorScheme.onPrimary
-                                            else MaterialTheme.colorScheme.onSecondaryContainer
-                                ) {
-                                    item.icon()
-                                }
-                            }
-                            MarqueeText(
-                                modifier = Modifier.weight(1f),
-                                text = stringResource(item.textRes),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else onCardColor()
-                            )
-                        }
-                    }
+            SideBarSection(title = section.first().groupTitleRes) {
+                section.forEach { item ->
+                    SideBarRow(
+                        selected = isSelected(item),
+                        onClick = { onSelect(item) },
+                        icon = item.icon,
+                        label = stringResource(item.textRes),
+                        role = Role.Tab
+                    )
                 }
             }
         }
+    }
+}
+
+/** Scrollable column that holds [SideBarSection]s */
+@Composable
+fun SideBarColumn(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val scrollState = rememberScrollState()
+    Column(
+        modifier = modifier
+            .fadeEdge(scrollState)
+            .verticalScroll(scrollState, flingBehavior = LenisFling)
+            .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        content = content
+    )
+}
+
+/** One group: optional title above a rounded card of [SideBarRow]s */
+@Composable
+fun SideBarSection(
+    @StringRes title: Int?,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        if (title != null) {
+            Text(
+                modifier = Modifier.padding(start = 12.dp, bottom = 4.dp),
+                text = stringResource(title),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            color = cardColor(false),
+            contentColor = onCardColor()
+        ) {
+            Column(
+                modifier = Modifier.padding(4.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                content = content
+            )
+        }
+    }
+}
+
+/** Icon tile plus label row; [selected] highlights it, [enabled] = false dims it and blocks clicks */
+@Composable
+fun SideBarRow(
+    selected: Boolean,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit,
+    label: String,
+    enabled: Boolean = true,
+    role: Role = Role.Button
+) {
+    val background by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+    )
+    val tile by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.secondaryContainer
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .alpha(if (enabled) 1f else DisabledAlpha)
+            .clip(MaterialTheme.shapes.medium)
+            .background(background)
+            .selectable(selected = selected, enabled = enabled, role = role, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(MaterialTheme.shapes.small)
+                .background(tile),
+            contentAlignment = Alignment.Center
+        ) {
+            CompositionLocalProvider(
+                LocalContentColor provides
+                        if (selected) MaterialTheme.colorScheme.onPrimary
+                        else MaterialTheme.colorScheme.onSecondaryContainer
+            ) {
+                icon()
+            }
+        }
+        MarqueeText(
+            modifier = Modifier.weight(1f),
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else onCardColor()
+        )
     }
 }
 
