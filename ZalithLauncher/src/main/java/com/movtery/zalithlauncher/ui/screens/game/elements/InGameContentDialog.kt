@@ -1,7 +1,20 @@
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
+import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.ResultProjectLayout
+import com.movtery.zalithlauncher.ui.screens.content.elements.SideBarColumn
+import com.movtery.zalithlauncher.ui.screens.content.elements.SideBarRow
+import com.movtery.zalithlauncher.ui.screens.content.elements.SideBarSection
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -10,11 +23,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,11 +59,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
+private class ContentTab(val classes: PlatformClasses, val icon: Int, val label: Int)
+
 private val tabs = listOf(
-    PlatformClasses.MOD to R.string.in_game_content_mod,
-    PlatformClasses.RESOURCE_PACK to R.string.in_game_content_resource_pack,
-    PlatformClasses.SAVES to R.string.in_game_content_saves,
-    PlatformClasses.SHADERS to R.string.in_game_content_shader,
+    ContentTab(PlatformClasses.MOD, R.drawable.ic_extension_outlined, R.string.download_category_mod),
+    ContentTab(PlatformClasses.RESOURCE_PACK, R.drawable.ic_format_paint_outlined, R.string.download_category_resource_pack),
+    ContentTab(PlatformClasses.SAVES, R.drawable.ic_public, R.string.download_category_saves),
+    ContentTab(PlatformClasses.SHADERS, R.drawable.ic_lightbulb, R.string.download_category_shaders),
 )
 
 /**
@@ -72,7 +84,7 @@ fun InGameContentDialog(
     var searching by remember { mutableStateOf(false) }
     val results = remember { mutableStateListOf<PlatformSearchData>() }
     var modsRefresh by remember { mutableIntStateOf(0) }
-    val classes = tabs[tab].first
+    val classes = tabs[tab].classes
     //搜索 Modrinth 为主；存档仅 CurseForge 有
     val platform = if (classes == PlatformClasses.SAVES) Platform.CURSEFORGE else Platform.MODRINTH
     val mcVersion = version.getVersionInfo()?.minecraftVersion
@@ -95,16 +107,21 @@ fun InGameContentDialog(
         }
     }
 
+    LaunchedEffect(tab) { results.clear(); search() }
+
     fun download(item: PlatformSearchData) {
         scope.launch {
             val picked = runCatching {
                 getVersions(item.platformId(), item.platform())
+                    .sortedByDescending { it.platformDatePublished() }
+                    // CurseForge 版本必须先 initFile，否则读取字段会抛 lateinit 异常
+                    .filter { v -> v.initFile(item.platformId()) }
                     .filter { v -> mcVersion == null || v.platformGameVersion().contains(mcVersion) }
                     .filter { v ->
                         classes != PlatformClasses.MOD || loader == null ||
                             v.platformLoaders().any { it.getDisplayName().equals(loader, true) }
                     }
-                    .maxByOrNull { it.platformDatePublished() }
+                    .firstOrNull()
             }.getOrNull()
             if (picked == null) {
                 onToast(androidText(R.string.in_game_content_no_version), 1)
@@ -131,65 +148,86 @@ fun InGameContentDialog(
             shape = MaterialTheme.shapes.extraLarge,
             tonalElevation = 6.dp
         ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) {
-                    tabs.forEachIndexed { i, (_, label) ->
-                        Tab(selected = i == tab, onClick = { tab = i; results.clear() }, text = { Text(stringResource(label)) })
-                    }
-                }
-                OutlinedTextField(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = query,
-                    onValueChange = { query = it },
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.in_game_content_search)) },
-                    trailingIcon = {
-                        Text(
-                            modifier = Modifier.clickable(enabled = !searching) { search() }.padding(12.dp),
-                            text = stringResource(R.string.in_game_content_search)
-                        )
-                    }
-                )
-                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(results.toList(), key = { it.platformId() }) { item ->
-                        Column(Modifier.fillMaxWidth().clickable { download(item) }.padding(8.dp)) {
-                            Text(item.platformTitle(), style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                item.platformDescription(),
-                                style = MaterialTheme.typography.bodySmall,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
+            Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SideBarColumn(Modifier.width(168.dp)) {
+                    SideBarSection(R.string.sidebar_group_content) {
+                        tabs.forEachIndexed { i, t ->
+                            SideBarRow(
+                                selected = i == tab,
+                                onClick = { tab = i },
+                                icon = { Icon(painterResource(t.icon), null) },
+                                label = stringResource(t.label)
                             )
                         }
                     }
-                    if (classes == PlatformClasses.MOD) {
-                        item { Text(stringResource(R.string.in_game_content_installed_mods), style = MaterialTheme.typography.titleSmall) }
-                        items(installedMods(version, modsRefresh), key = { it.name }) { file ->
-                            var disabled by remember(file) { mutableStateOf(file.isDisabled()) }
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(
-                                    modifier = Modifier.weight(1f),
-                                    text = file.name.removeSuffix(DISABLED_MOD_SUFFIX),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Switch(checked = !disabled, onCheckedChange = { on ->
-                                    scope.launch {
-                                        val target = if (on) File(file.parentFile, file.name.removeSuffix(DISABLED_MOD_SUFFIX))
-                                        else File(file.parentFile, file.name + DISABLED_MOD_SUFFIX)
-                                        val ok = withContext(Dispatchers.IO) { file.renameTo(target) }
-                                        if (ok) {
-                                            disabled = !on
-                                            modsRefresh++
-                                            onToast(androidText(R.string.in_game_content_restart_needed), 0)
-                                        }
-                                    }
-                                })
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            BasicTextField(
+                                modifier = Modifier.weight(1f).padding(vertical = 14.dp),
+                                value = query,
+                                onValueChange = { query = it },
+                                singleLine = true,
+                                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                keyboardActions = KeyboardActions(onSearch = { search() }),
+                                decorationBox = { inner ->
+                                    if (query.isEmpty()) Text(stringResource(R.string.in_game_content_search), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    inner()
+                                }
+                            )
+                            IconButton(enabled = !searching, onClick = { search() }) {
+                                Icon(painterResource(R.drawable.ic_search), stringResource(R.string.in_game_content_search))
                             }
                         }
                     }
+                    LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(results.toList(), key = { it.platformId() }) { item ->
+                            ResultProjectLayout(
+                                modifier = Modifier.fillMaxWidth(),
+                                platform = item.platform(),
+                                title = item.platformTitle(),
+                                description = item.platformDescription(),
+                                iconUrl = item.platformIconUrl(),
+                                authors = item.platformAuthors(),
+                                downloads = item.platformDownloadCount(),
+                                modloaders = item.platformModLoaders(),
+                                categories = item.platformCategories(classes)?.sortedBy { it.index() },
+                                followsCount = item.platformFollows(),
+                                onQuickDownload = { download(item) },
+                                onClick = { download(item) }
+                            )
+                        }
+                        if (classes == PlatformClasses.MOD) {
+                            item { Text(stringResource(R.string.in_game_content_installed_mods), style = MaterialTheme.typography.titleSmall) }
+                            items(installedMods(version, modsRefresh), key = { it.name }) { file ->
+                                var disabled by remember(file) { mutableStateOf(file.isDisabled()) }
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        modifier = Modifier.weight(1f),
+                                        text = file.name.removeSuffix(DISABLED_MOD_SUFFIX),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Switch(checked = !disabled, onCheckedChange = { on ->
+                                        scope.launch {
+                                            val target = if (on) File(file.parentFile, file.name.removeSuffix(DISABLED_MOD_SUFFIX))
+                                            else File(file.parentFile, file.name + DISABLED_MOD_SUFFIX)
+                                            val ok = withContext(Dispatchers.IO) { file.renameTo(target) }
+                                            if (ok) {
+                                                disabled = !on
+                                                modsRefresh++
+                                                onToast(androidText(R.string.in_game_content_restart_needed), 0)
+                                            }
+                                        }
+                                    })
+                                }
+                            }
+                        }
+                    }
+                    Text(stringResource(R.string.in_game_content_restart_note), style = MaterialTheme.typography.bodySmall)
                 }
-                Text(stringResource(R.string.in_game_content_restart_note), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
