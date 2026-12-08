@@ -1720,4 +1720,8 @@
     <string name="in_game_content_restart_needed">Restart game agar berlaku</string>
     <string name="in_game_content_restart_note">Mod tidak bisa dimuat atau dilepas saat game berjalan: mod baru dan perubahan on/off berlaku setelah restart.</string>
     <string name="in_game_content_downloading_n">Mengunduh %1$d item…</string>
+    <string name="toolbar_check_updates">Cek</string>
+    <string name="toolbar_update">Perbarui</string>
+    <string name="toolbar_select_all">Pilih semua</string>
+    <string name="toolbar_deselect">Batal pilih</string>
 </resources>

@@ -3344,4 +3344,8 @@
     <string name="in_game_content_restart_needed">Restart the game to apply</string>
     <string name="in_game_content_restart_note">Mods cannot be loaded or unloaded while the game runs: new mods and on/off changes apply after a restart.</string>
     <string name="in_game_content_downloading_n">Downloading %1$d item(s)…</string>
+    <string name="toolbar_check_updates">Check</string>
+    <string name="toolbar_update">Update</string>
+    <string name="toolbar_select_all">Select all</string>
+    <string name="toolbar_deselect">Deselect</string>
 </resources>

@@ -141,6 +141,7 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.ModLoaderIcon
 import com.movtery.zalithlauncher.ui.screens.content.elements.SortByDropdownMenu
 import com.movtery.zalithlauncher.ui.screens.content.elements.SortByEnum
 import com.movtery.zalithlauncher.ui.screens.content.elements.rememberMultipleUriImportTaskBuilder
+import com.movtery.zalithlauncher.ui.screens.content.versions.elements.LabeledIconButton
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.ByteArrayIcon
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.DeleteAllOperation
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.LoadingState
@@ -1076,19 +1077,16 @@ private fun ModsActionsHeader(
                         )
                     }
                     //check every mod for a newer version; shows how many were found
-                    IconButton(
-                        onClick = onCheckUpdates,
-                        enabled = enabled && !checkingUpdates,
-                    ) {
-                        if (checkingUpdates) {
-                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                        } else {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_update),
-                                tint = if ((updatesCount ?: 0) > 0) MaterialTheme.colorScheme.tertiary else LocalContentColor.current,
-                                contentDescription = stringResource(R.string.mods_check_updates)
-                            )
-                        }
+                    if (checkingUpdates) {
+                        CircularProgressIndicator(modifier = Modifier.padding(12.dp).size(20.dp), strokeWidth = 2.dp)
+                    } else {
+                        LabeledIconButton(
+                            icon = R.drawable.ic_update,
+                            label = stringResource(R.string.toolbar_check_updates),
+                            onClick = onCheckUpdates,
+                            enabled = enabled,
+                            tint = if ((updatesCount ?: 0) > 0) MaterialTheme.colorScheme.tertiary else LocalContentColor.current
+                        )
                     }
                     if ((updatesCount ?: 0) > 0 && !checkingUpdates) {
                         Text(
@@ -1105,48 +1103,14 @@ private fun ModsActionsHeader(
                 ) {
                     Row {
                         if (hasModLoader && canUpdate) {
-                            IconButton(
-                                onClick = onUpdateMods,
-                                enabled = enabled,
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_update),
-                                    contentDescription = null
-                                )
-                            }
+                            LabeledIconButton(icon = R.drawable.ic_update, label = stringResource(R.string.toolbar_update), onClick = onUpdateMods, enabled = enabled)
                         }
 
-                        IconButton(
-                            onClick = onDeleteAll,
-                            enabled = enabled,
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_delete_outlined),
-                                contentDescription = null
-                            )
-                        }
+                        LabeledIconButton(icon = R.drawable.ic_delete_outlined, label = stringResource(R.string.generic_delete), onClick = onDeleteAll, enabled = enabled)
 
-                        IconButton(
-                            onClick = onSelectAll,
-                            enabled = enabled,
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_select_all),
-                                contentDescription = null
-                            )
-                        }
+                        LabeledIconButton(icon = R.drawable.ic_select_all, label = stringResource(R.string.toolbar_select_all), onClick = onSelectAll, enabled = enabled)
 
-                        IconButton(
-                            enabled = enabled,
-                            onClick = {
-                                if (isModsSelected) onClearModsSelected()
-                            }
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_deselect),
-                                contentDescription = null
-                            )
-                        }
+                        LabeledIconButton(icon = R.drawable.ic_deselect, label = stringResource(R.string.toolbar_deselect), onClick = { if (isModsSelected) onClearModsSelected() }, enabled = enabled)
 
                         Spacer(modifier = Modifier.width(6.dp))
 
