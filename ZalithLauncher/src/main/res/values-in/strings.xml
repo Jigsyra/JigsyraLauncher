@@ -1719,4 +1719,5 @@
     <string name="in_game_content_no_version">Tidak ada versi yang cocok</string>
     <string name="in_game_content_restart_needed">Restart game agar berlaku</string>
     <string name="in_game_content_restart_note">Mod tidak bisa dimuat atau dilepas saat game berjalan: mod baru dan perubahan on/off berlaku setelah restart.</string>
+    <string name="in_game_content_downloading_n">Mengunduh %1$d item…</string>
 </resources>

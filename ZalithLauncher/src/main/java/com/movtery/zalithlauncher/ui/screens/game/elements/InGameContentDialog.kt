@@ -1,6 +1,21 @@
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.movtery.zalithlauncher.coroutine.TaskSystem
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -92,22 +107,35 @@ fun InGameContentDialog(
         }
     }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    //正在进行的下载任务数（任务结束后会从列表移除）
+    val running by TaskSystem.tasksFlow.collectAsStateWithLifecycle()
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
         Surface(
-            modifier = Modifier.fillMaxWidth(0.96f).fillMaxHeight(0.92f),
-            shape = MaterialTheme.shapes.extraLarge,
+            modifier = Modifier.fillMaxSize(),
+            shape = RectangleShape,
             tonalElevation = 6.dp
         ) {
-            Row(Modifier.padding(start = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SideBarColumn(Modifier.width(168.dp)) {
-                    SideBarSection(R.string.sidebar_group_content) {
-                        tabs.forEachIndexed { i, t ->
-                            SideBarRow(
-                                selected = i == tab,
-                                onClick = { tab = i },
-                                icon = { Icon(painterResource(t.icon), null) },
-                                label = stringResource(t.label)
-                            )
+            Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            DownloadingBar(running.size)
+            Row(Modifier.weight(1f).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.width(168.dp)) {
+                    IconButton(onClick = onDismiss) {
+                        Icon(painterResource(R.drawable.ic_close), stringResource(R.string.generic_close))
+                    }
+                    SideBarColumn(Modifier.weight(1f)) {
+                        SideBarSection(R.string.sidebar_group_content) {
+                            tabs.forEachIndexed { i, t ->
+                                SideBarRow(
+                                    selected = i == tab,
+                                    onClick = { tab = i },
+                                    icon = { Icon(painterResource(t.icon), null) },
+                                    label = stringResource(t.label)
+                                )
+                            }
                         }
                     }
                 }
@@ -157,6 +185,27 @@ fun InGameContentDialog(
                     }
                 }
             }
+            }
+        }
+    }
+}
+
+/** 下载进行中：顶部条带的扫光进度 + 脉动文字，空闲时折叠 */
+@Composable
+private fun DownloadingBar(count: Int) {
+    AnimatedVisibility(visible = count > 0, enter = expandVertically(), exit = shrinkVertically()) {
+        val pulse by rememberInfiniteTransition(label = "dl").animateFloat(
+            initialValue = 0.5f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
+            label = "dl_alpha"
+        )
+        Column(Modifier.fillMaxWidth()) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            Text(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).alpha(pulse),
+                text = stringResource(R.string.in_game_content_downloading_n, count),
+                style = MaterialTheme.typography.labelMedium
+            )
         }
     }
 }
