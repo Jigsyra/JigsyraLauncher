@@ -20,6 +20,7 @@ package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
 import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.components.LenisFling
+import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -398,7 +399,7 @@ private fun ResultList(
 //            val isFavorite = FavoriteProjectsRepository.isFavorite(platform, item.platformId())
 
             ResultProjectLayout(
-                modifier = Modifier
+                modifier = (if (classes == PlatformClasses.MOD_PACK) Modifier.zoomFadeIn() else Modifier)
                     .fillMaxWidth()
                     .padding(vertical = 6.dp),
                 platform = platform,
