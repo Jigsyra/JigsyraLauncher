@@ -18,7 +18,9 @@
 
 package com.movtery.zalithlauncher.keepalive
 
+import android.app.Application
 import android.content.Context
+import android.os.Build
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.movtery.zalithlauncher.utils.logging.Logger
@@ -60,6 +62,8 @@ object TaskKeepAlive {
     @JvmStatic
     fun initialize(context: Context) {
         appContext = context.applicationContext
+        //游戏进程（:game）有自己的 GameService 保活；跨进程拉起主进程的前台服务会在游戏中崩溃
+        inGameProcess = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && Application.getProcessName().endsWith(":game")
     }
 
     /**
@@ -115,7 +119,10 @@ object TaskKeepAlive {
         }
     }
 
+    private var inGameProcess = false
+
     private fun startService() {
+        if (inGameProcess) return
         val context = appContext ?: run {
             Logger.warning(TAG, "The application context is not initialized, skip starting the task keep-alive service.")
             return

@@ -53,6 +53,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformClasses
 import com.movtery.zalithlauncher.game.download.addon.quick.QuickCompatibility
 import com.movtery.zalithlauncher.game.download.addon.quick.QuickDownloadRequest
+import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.game.download.addon.quick.downloadQuickForVersions
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
@@ -129,14 +130,16 @@ fun QuickDownloadOperation(
         is QuickDownloadOperation.Install -> {
             LaunchedEffect(operation) {
                 changeOperation(QuickDownloadOperation.None)
-                downloadQuickForVersions(
-                    request = operation.request,
-                    versions = operation.versions,
-                    submitError = { message ->
-                        if (submitError != null) submitError(message)
-                        else changeOperation(QuickDownloadOperation.Error(message))
-                    }
-                )
+                runCatching {
+                    downloadQuickForVersions(
+                        request = operation.request,
+                        versions = operation.versions,
+                        submitError = { message ->
+                            if (submitError != null) submitError(message)
+                            else changeOperation(QuickDownloadOperation.Error(message))
+                        }
+                    )
+                }.onFailure { Logger.warning("QuickDownload", "Failed to submit quick download", it) }
             }
         }
         is QuickDownloadOperation.Error -> {
