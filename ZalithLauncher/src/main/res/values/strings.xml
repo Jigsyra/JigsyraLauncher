@@ -3352,4 +3352,6 @@
     <string name="in_game_content_installed_resource_packs">Resource Packs</string>
     <string name="in_game_content_installed_shaders">Shader Packs</string>
     <string name="in_game_content_empty">Nothing installed yet</string>
+    <string name="in_game_content_reload">Reload resource packs</string>
+    <string name="in_game_content_reloaded">Reloading resource packs…</string>
 </resources>

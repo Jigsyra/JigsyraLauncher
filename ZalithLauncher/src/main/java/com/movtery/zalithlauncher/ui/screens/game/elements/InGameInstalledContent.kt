@@ -47,9 +47,23 @@ import com.movtery.zalithlauncher.utils.file.formatFileSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.movtery.inputmap.keycodes.ControlEventKeycode
+import kotlinx.coroutines.delay
+import org.lwjgl.glfw.CallbackBridge
+import androidx.compose.material3.OutlinedButton
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
+
+/** 向游戏发送 F3+T，重载资源包（原版快捷键） */
+suspend fun reloadResourcePacks() {
+    CallbackBridge.sendKeyPress(ControlEventKeycode.GLFW_KEY_F3, 0, true)
+    delay(40)
+    CallbackBridge.sendKeyPress(ControlEventKeycode.GLFW_KEY_T, 0, true)
+    delay(40)
+    CallbackBridge.sendKeyPress(ControlEventKeycode.GLFW_KEY_T, 0, false)
+    CallbackBridge.sendKeyPress(ControlEventKeycode.GLFW_KEY_F3, 0, false)
+}
 
 enum class InstalledKind { MOD, RESOURCE_PACK, SHADER }
 
@@ -96,6 +110,7 @@ fun InstalledContent(
                     scope.launch(Dispatchers.IO) {
                         target.file.deleteRecursively()
                         refresh++
+                        if (kind == InstalledKind.RESOURCE_PACK) reloadResourcePacks()
                     }
                 }) { Text(stringResource(R.string.generic_delete)) }
             },
@@ -111,6 +126,14 @@ fun InstalledContent(
 
     Column(Modifier.fillMaxSize().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val list = items
+        if (kind == InstalledKind.RESOURCE_PACK) {
+            OutlinedButton(onClick = {
+                scope.launch {
+                    reloadResourcePacks()
+                    onToast(androidText(R.string.in_game_content_reloaded), 0)
+                }
+            }) { Text(stringResource(R.string.in_game_content_reload)) }
+        }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             when {
                 list == null -> CircularProgressIndicator()

@@ -1728,4 +1728,6 @@
     <string name="in_game_content_installed_resource_packs">Resource Pack</string>
     <string name="in_game_content_installed_shaders">Shader Pack</string>
     <string name="in_game_content_empty">Belum ada yang terpasang</string>
+    <string name="in_game_content_reload">Muat ulang resource pack</string>
+    <string name="in_game_content_reloaded">Memuat ulang resource pack…</string>
 </resources>
