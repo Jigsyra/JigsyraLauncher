@@ -11,7 +11,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -32,8 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.mod.AllModReader
-import com.movtery.zalithlauncher.game.version.mod.LocalMod
-import com.movtery.zalithlauncher.game.version.mod.isDisabled
+import com.movtery.zalithlauncher.game.version.mod.DISABLED_MOD_SUFFIX
 import com.movtery.zalithlauncher.game.version.resource_pack.parseResourcePack
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
@@ -56,13 +60,15 @@ private class InstalledItem(
     val title: String,
     val subtitle: String,
     val description: String?,
-    /** 非 null 表示可开关（仅模组） */
-    val mod: LocalMod? = null,
+    /** 当前对应的文件（禁用时以 .disabled 结尾） */
+    val file: File,
 )
+
+private const val DISABLED = DISABLED_MOD_SUFFIX
 
 /**
  * 游戏内已安装的 模组 / 资源包 / 光影包：图标 + 名称 + 版本/大小/作者/日期等详情。
- * shortcut: 资源包与光影只展示详情，不提供启用开关；模组开关重启后生效。
+ * 开关通过给文件加/去掉 .disabled 后缀实现（与模组一致）：资源包需在游戏内重载（F3+T），其余需重启游戏。
  */
 @Composable
 fun InstalledContent(
@@ -72,9 +78,29 @@ fun InstalledContent(
 ) {
     val scope = rememberCoroutineScope()
     var items by remember(kind) { mutableStateOf<List<InstalledItem>?>(null) }
+    var refresh by remember { mutableIntStateOf(0) }
+    var toDelete by remember { mutableStateOf<InstalledItem?>(null) }
 
-    LaunchedEffect(kind) {
+    LaunchedEffect(kind, refresh) {
         items = withContext(Dispatchers.IO) { loadInstalled(version, kind) }
+    }
+
+    toDelete?.let { target ->
+        AlertDialog(
+            onDismissRequest = { toDelete = null },
+            title = { Text(stringResource(R.string.generic_delete)) },
+            text = { Text(target.title) },
+            confirmButton = {
+                TextButton(onClick = {
+                    toDelete = null
+                    scope.launch(Dispatchers.IO) {
+                        target.file.deleteRecursively()
+                        refresh++
+                    }
+                }) { Text(stringResource(R.string.generic_delete)) }
+            },
+            dismissButton = { TextButton(onClick = { toDelete = null }) { Text(stringResource(R.string.generic_cancel)) } }
+        )
     }
 
     val defaultIcon = when (kind) {
@@ -109,13 +135,18 @@ fun InstalledContent(
                                         Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
-                                item.mod?.let { mod ->
-                                    Switch(checked = !mod.file.isDisabled(), onCheckedChange = { on ->
-                                        scope.launch(Dispatchers.IO) {
-                                            if (on) mod.enable() else mod.disable()
+                                Switch(checked = !item.file.name.endsWith(DISABLED), onCheckedChange = { on ->
+                                    scope.launch(Dispatchers.IO) {
+                                        val f = item.file
+                                        val target = File(f.parentFile, if (on) f.name.removeSuffix(DISABLED) else f.name + DISABLED)
+                                        if (f.renameTo(target)) {
+                                            refresh++
                                             onToast(androidText(R.string.in_game_content_restart_needed), 0)
                                         }
-                                    })
+                                    }
+                                })
+                                IconButton(onClick = { toDelete = item }) {
+                                    Icon(painterResource(R.drawable.ic_delete_outlined), stringResource(R.string.generic_delete))
                                 }
                             }
                         }
@@ -144,11 +175,15 @@ private suspend fun loadInstalled(version: Version, kind: InstalledKind): List<I
                     m.authors.takeIf { it.isNotEmpty() }?.joinToString(", ")
                 ).joinToString(" · "),
                 description = m.description,
-                mod = m
+                file = m.file
             )
         }.sortedBy { it.title.lowercase() }
 
         InstalledKind.RESOURCE_PACK -> File(gameDir, "resourcepacks").listFiles().orEmpty().mapNotNull { f ->
+            if (f.name.endsWith(DISABLED)) return@mapNotNull InstalledItem(
+                key = f.name, icon = null, title = f.name.removeSuffix(DISABLED).substringBeforeLast('.'),
+                subtitle = "disabled", description = null, file = f
+            )
             parseResourcePack(f)?.let { p ->
                 InstalledItem(
                     key = f.name,
@@ -159,7 +194,8 @@ private suspend fun loadInstalled(version: Version, kind: InstalledKind): List<I
                         p.fileSize?.let { formatFileSize(it) },
                         if (p.isValid) null else "invalid"
                     ).joinToString(" · "),
-                    description = p.description
+                    description = p.description,
+                    file = f
                 )
             }
         }.sortedBy { it.title.lowercase() }
@@ -169,9 +205,10 @@ private suspend fun loadInstalled(version: Version, kind: InstalledKind): List<I
             InstalledItem(
                 key = f.name,
                 icon = null,
-                title = if (f.isFile) f.nameWithoutExtension else f.name,
+                title = f.name.removeSuffix(DISABLED).let { n -> if (f.isFile) n.substringBeforeLast('.') else n },
                 subtitle = listOfNotNull(size, DateFormat.getDateInstance().format(Date(f.lastModified()))).joinToString(" · "),
-                description = f.name.takeIf { f.isFile }
+                description = f.name.takeIf { f.isFile },
+                file = f
             )
         }.sortedBy { it.title.lowercase() }
     }
