@@ -644,7 +644,8 @@ fun GameScreen(
     )
 
     var showContentDialog by remember { mutableStateOf(false) }
-    if (showContentDialog) {
+    //游戏还在加载（showGameInfo）时内存吃紧，不允许打开下载内容
+    if (showContentDialog && !showGameInfo) {
         InGameContentDialog(
             version = version,
             onDismiss = { showContentDialog = false },
@@ -817,7 +818,7 @@ fun GameScreen(
             },
             onSendKeycode = { viewModel.sendKeycodeState = SendKeycodeState.ShowDialog },
             onReplacementControl = { viewModel.replacementControlState = ReplacementControlState.Show },
-            onOpenContent = { showContentDialog = true },
+            onOpenContent = { if (!showGameInfo) showContentDialog = true },
             onEditLayout = {
                 viewModel.startControlEditor(
                     editorVM = editorViewModel
