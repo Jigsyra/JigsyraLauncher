@@ -35,7 +35,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -51,6 +53,8 @@ import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionFolders
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import com.movtery.zalithlauncher.game.download.modpack.checkModpackUpdate
+import com.movtery.zalithlauncher.game.download.modpack.hasModpackOrigin
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedColumn
@@ -161,6 +165,15 @@ fun VersionOverViewScreen(
                     onExport = onExport,
                     onDelete = { versionsOperation = VersionsOperation.Delete(version) }
                 )
+            }
+
+            if (hasModpackOrigin(version.getVersionPath())) {
+                AnimatedItem { ctx ->
+                    ModpackUpdateButton(
+                        modifier = Modifier.animated(ctx),
+                        versionDir = version.getVersionPath()
+                    )
+                }
             }
 
             AnimatedItem { ctx ->
@@ -627,3 +640,36 @@ private fun VersionsOperation(
     }
 }
 
+
+@Composable
+private fun ModpackUpdateButton(
+    modifier: Modifier = Modifier,
+    versionDir: File
+) {
+    val scope = rememberCoroutineScope()
+    var checking by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<String?>(null) }
+    val latestText = stringResource(R.string.modpack_update_latest)
+    val failedText = stringResource(R.string.modpack_update_failed)
+    val availableFmt = stringResource(R.string.modpack_update_available)
+    Column(modifier = modifier.padding(vertical = 6.dp)) {
+        OutlinedButton(
+            enabled = !checking,
+            onClick = {
+                checking = true
+                scope.launch {
+                    result = runCatching { checkModpackUpdate(versionDir) }.fold(
+                        onSuccess = { latest ->
+                            if (latest == null) latestText else availableFmt.format(latest)
+                        },
+                        onFailure = { failedText }
+                    )
+                    checking = false
+                }
+            }
+        ) {
+            Text(stringResource(R.string.modpack_check_updates))
+        }
+        result?.let { Text(text = it, style = MaterialTheme.typography.bodySmall) }
+    }
+}

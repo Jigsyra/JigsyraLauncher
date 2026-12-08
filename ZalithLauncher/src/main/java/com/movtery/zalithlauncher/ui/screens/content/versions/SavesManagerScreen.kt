@@ -119,7 +119,9 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.ImportMultipleFile
 import com.movtery.zalithlauncher.ui.screens.content.elements.SortByDropdownMenu
 import com.movtery.zalithlauncher.ui.screens.content.elements.SortByEnum
 import com.movtery.zalithlauncher.ui.screens.content.elements.rememberMultipleUriImportTaskBuilder
+import com.movtery.zalithlauncher.ui.screens.content.versions.elements.ContentUpdateChecker
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.FileNameInputDialog
+import com.movtery.zalithlauncher.ui.screens.content.versions.elements.UpdateCheckButton
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.LoadingState
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.MinecraftColorTextNormal
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.SavesCompressOperation
@@ -156,6 +158,14 @@ private class SavesManageViewModel(
 ) : ViewModel() {
     var savesFilter by mutableStateOf(SavesFilter(onlyShowCompatible = false, saveName = ""))
         private set
+
+    val updateChecker = ContentUpdateChecker()
+
+    /** datapack zips of every world; folders cannot be matched to a project, so they are skipped */
+    fun datapackFiles(): List<File> =
+        savesDir.listFiles { f -> f.isDirectory }.orEmpty().flatMap { world ->
+            File(world, "datapacks").listFiles { f -> f.isFile && f.extension.equals("zip", true) }.orEmpty().toList()
+        }
 
     var allSaves by mutableStateOf<List<SaveData>>(emptyList())
         private set
@@ -402,6 +412,13 @@ fun SavesManagerScreen(
                     savesDir = savesDir,
                     swapToDownload = swapToDownload,
                     refreshSaves = { viewModel.refresh() },
+                    updateChecker = viewModel.updateChecker,
+                    onCheckUpdates = {
+                        viewModel.updateChecker.check(operationScope, viewModel.datapackFiles(), minecraftVersion)
+                    },
+                    onUpdateAll = {
+                        viewModel.updateChecker.updateAll(operationScope, viewModel.datapackFiles()) { viewModel.refresh() }
+                    },
                     submitError = submitError,
                     enabled = viewModel.savesState is LoadingState.None,
                 )
@@ -459,6 +476,9 @@ private fun SavesActionsHeader(
     savesDir: File,
     swapToDownload: () -> Unit,
     refreshSaves: () -> Unit,
+    updateChecker: ContentUpdateChecker,
+    onCheckUpdates: () -> Unit,
+    onUpdateAll: () -> Unit,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
     inputFieldColor: Color = itemColor(),
     inputFieldContentColor: Color = onItemColor(),
@@ -572,6 +592,9 @@ private fun SavesActionsHeader(
                         text = stringResource(R.string.generic_download),
                         enabled = enabled,
                     )
+
+                    //checks the datapacks inside every world
+                    UpdateCheckButton(updateChecker, enabled, onCheckUpdates, onUpdateAll)
 
                     IconButton(
                         onClick = refreshSaves,

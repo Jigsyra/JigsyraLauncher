@@ -3326,4 +3326,8 @@
     <string name="settings_launcher_gui_scale_title">GUI Scale</string>
     <string name="settings_launcher_gui_scale_controls_title">GUI scale affects controls</string>
     <string name="settings_launcher_gui_scale_controls_summary">Apply GUI scale to the on-screen game controls. Turn off to keep their original size.</string>
+    <string name="modpack_check_updates">Check modpack updates</string>
+    <string name="modpack_update_latest">Already the latest version.</string>
+    <string name="modpack_update_available">New version available: %1$s</string>
+    <string name="modpack_update_failed">Update check failed.</string>
 </resources>

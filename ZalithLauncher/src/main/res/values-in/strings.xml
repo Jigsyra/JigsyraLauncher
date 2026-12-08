@@ -1702,4 +1702,8 @@
     <string name="settings_launcher_gui_scale_title">Skala GUI</string>
     <string name="settings_launcher_gui_scale_controls_title">Skala GUI memengaruhi kontrol</string>
     <string name="settings_launcher_gui_scale_controls_summary">Terapkan skala GUI ke kontrol di layar game. Matikan agar ukurannya tetap asli.</string>
+    <string name="modpack_check_updates">Cek pembaruan modpack</string>
+    <string name="modpack_update_latest">Sudah versi terbaru.</string>
+    <string name="modpack_update_available">Versi baru tersedia: %1$s</string>
+    <string name="modpack_update_failed">Gagal cek pembaruan.</string>
 </resources>

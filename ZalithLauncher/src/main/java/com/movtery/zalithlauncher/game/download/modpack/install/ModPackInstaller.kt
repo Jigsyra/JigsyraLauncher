@@ -32,6 +32,7 @@ import com.movtery.zalithlauncher.game.download.game.GameDownloadInfo
 import com.movtery.zalithlauncher.game.download.game.GameInstaller
 import com.movtery.zalithlauncher.game.version.installed.VersionConfig
 import com.movtery.zalithlauncher.game.version.installed.VersionFolders
+import com.movtery.zalithlauncher.game.download.modpack.writeModpackOrigin
 import com.movtery.zalithlauncher.game.version.installed.getVersionIconFile
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.ui.androidText
@@ -326,6 +327,11 @@ class ModPackInstaller(
                 if (iconFile.exists()) FileUtils.deleteQuietly(iconFile)
                 tempIconFile.copyTo(iconFile)
                 LocalFileRevisions.notifyChanged(iconFile)
+            }
+
+            //记录整合包来源，供检查更新使用
+            runCatching {
+                writeModpackOrigin(targetClientDir, version)
             }
 
             //创建版本信息
