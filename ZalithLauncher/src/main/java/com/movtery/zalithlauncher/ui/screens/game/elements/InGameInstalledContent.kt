@@ -58,12 +58,12 @@ import java.util.Date
 
 /** 向游戏发送 F3+T，重载资源包（原版快捷键） */
 suspend fun reloadResourcePacks() {
-    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_F3, 0, true)
+    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_F3.toInt(), 0, true)
     delay(40)
-    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_T, 0, true)
+    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_T.toInt(), 0, true)
     delay(40)
-    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_T, 0, false)
-    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_F3, 0, false)
+    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_T.toInt(), 0, false)
+    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_F3.toInt(), 0, false)
 }
 
 enum class InstalledKind { MOD, RESOURCE_PACK, SHADER }
