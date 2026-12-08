@@ -117,6 +117,7 @@ import com.movtery.zalithlauncher.ui.screens.game.elements.GameMenuSubscreen
 import com.movtery.zalithlauncher.ui.screens.game.elements.GamepadModePromptDialog
 import com.movtery.zalithlauncher.ui.screens.game.elements.LogBox
 import com.movtery.zalithlauncher.ui.screens.game.elements.LogState
+import com.movtery.zalithlauncher.ui.screens.game.elements.InGameContentDialog
 import com.movtery.zalithlauncher.ui.screens.game.elements.ReplacementControlOperation
 import com.movtery.zalithlauncher.ui.screens.game.elements.ReplacementControlState
 import com.movtery.zalithlauncher.ui.screens.game.elements.SendKeycodeOperation
@@ -642,6 +643,15 @@ fun GameScreen(
         text = stringResource(R.string.game_menu_option_force_close_text)
     )
 
+    var showContentDialog by remember { mutableStateOf(false) }
+    if (showContentDialog) {
+        InGameContentDialog(
+            version = version,
+            onDismiss = { showContentDialog = false },
+            onToast = { text, duration -> eventViewModel.sendToast(text, duration) }
+        )
+    }
+
     ReplacementControlOperation(
         operation = viewModel.replacementControlState,
         onChange = { viewModel.replacementControlState = it },
@@ -807,6 +817,7 @@ fun GameScreen(
             },
             onSendKeycode = { viewModel.sendKeycodeState = SendKeycodeState.ShowDialog },
             onReplacementControl = { viewModel.replacementControlState = ReplacementControlState.Show },
+            onOpenContent = { showContentDialog = true },
             onEditLayout = {
                 viewModel.startControlEditor(
                     editorVM = editorViewModel

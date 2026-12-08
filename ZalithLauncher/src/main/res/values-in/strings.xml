@@ -1706,4 +1706,17 @@
     <string name="modpack_update_latest">Sudah versi terbaru.</string>
     <string name="modpack_update_available">Versi baru tersedia: %1$s</string>
     <string name="modpack_update_failed">Gagal cek pembaruan.</string>
+    <string name="in_game_content_title">Unduh Konten</string>
+    <string name="in_game_content_mod">Mod</string>
+    <string name="in_game_content_resource_pack">Resource Pack</string>
+    <string name="in_game_content_saves">Dunia</string>
+    <string name="in_game_content_shader">Shader Pack</string>
+    <string name="in_game_content_search">Cari</string>
+    <string name="in_game_content_installed_mods">Mod terpasang</string>
+    <string name="in_game_content_downloading">Mengunduh %1$s…</string>
+    <string name="in_game_content_done">Terpasang: %1$s</string>
+    <string name="in_game_content_failed">Unduh atau pencarian gagal</string>
+    <string name="in_game_content_no_version">Tidak ada versi yang cocok</string>
+    <string name="in_game_content_restart_needed">Restart game agar berlaku</string>
+    <string name="in_game_content_restart_note">Mod tidak bisa dimuat atau dilepas saat game berjalan: mod baru dan perubahan on/off berlaku setelah restart.</string>
 </resources>

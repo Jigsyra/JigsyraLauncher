@@ -125,6 +125,7 @@ fun GameMenuSubscreen(
     onInputMethod: () -> Unit,
     onSendKeycode: () -> Unit,
     onReplacementControl: () -> Unit,
+    onOpenContent: () -> Unit,
     onEditLayout: () -> Unit,
     onShowToast: (AndroidStringText, Int) -> Unit
 ) {
@@ -178,6 +179,7 @@ fun GameMenuSubscreen(
                                 onInputMethod = onInputMethod,
                                 onSendKeycode = onSendKeycode,
                                 onReplacementControl = onReplacementControl,
+                                onOpenContent = onOpenContent,
                                 onEditLayout = onEditLayout
                             )
                         }
@@ -554,6 +556,7 @@ private fun ControlOverview(
     onInputMethod: () -> Unit,
     onSendKeycode: () -> Unit,
     onReplacementControl: () -> Unit,
+    onOpenContent: () -> Unit,
     onEditLayout: () -> Unit
 ) {
     val listState = rememberLazyListState()
@@ -626,6 +629,19 @@ private fun ControlOverview(
                 text = stringResource(R.string.game_menu_option_replacement_control),
                 onClick = {
                     onReplacementControl()
+                    closeScreen()
+                },
+                color = color,
+                contentColor = contentColor,
+            )
+        }
+        //游戏内下载内容
+        item {
+            MenuTextButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.in_game_content_title),
+                onClick = {
+                    onOpenContent()
                     closeScreen()
                 },
                 color = color,

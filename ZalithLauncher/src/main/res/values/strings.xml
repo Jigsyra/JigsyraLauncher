@@ -3330,4 +3330,17 @@
     <string name="modpack_update_latest">Already the latest version.</string>
     <string name="modpack_update_available">New version available: %1$s</string>
     <string name="modpack_update_failed">Update check failed.</string>
+    <string name="in_game_content_title">Download Content</string>
+    <string name="in_game_content_mod">Mod</string>
+    <string name="in_game_content_resource_pack">Resource Pack</string>
+    <string name="in_game_content_saves">Saves</string>
+    <string name="in_game_content_shader">Shader Pack</string>
+    <string name="in_game_content_search">Search</string>
+    <string name="in_game_content_installed_mods">Installed mods</string>
+    <string name="in_game_content_downloading">Downloading %1$s…</string>
+    <string name="in_game_content_done">Installed %1$s</string>
+    <string name="in_game_content_failed">Download or search failed</string>
+    <string name="in_game_content_no_version">No compatible version found</string>
+    <string name="in_game_content_restart_needed">Restart the game to apply</string>
+    <string name="in_game_content_restart_note">Mods cannot be loaded or unloaded while the game runs: new mods and on/off changes apply after a restart.</string>
 </resources>
