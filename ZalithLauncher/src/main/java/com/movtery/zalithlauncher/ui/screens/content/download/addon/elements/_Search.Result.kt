@@ -367,6 +367,9 @@ private fun PageController(
     }
 }
 
+/** 为 true 时：点击卡片直接快捷下载，并隐藏圆形下载按钮（游戏内下载使用） */
+val LocalCardQuickDownload = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 @Composable
 private fun ResultList(
     modifier: Modifier = Modifier,
@@ -379,6 +382,7 @@ private fun ResultList(
     onQuickDownload: ((PlatformSearchData) -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val cardQuickDownload = LocalCardQuickDownload.current
     LazyColumn(
         modifier = modifier,
         state = state,
@@ -416,11 +420,12 @@ private fun ResultList(
 //                onFavoriteClick = {
 //                    FavoriteProjectsRepository.toggle(item, classes)
 //                },
-                onQuickDownload = if (onQuickDownload != null) {
+                onQuickDownload = if (onQuickDownload != null && !cardQuickDownload) {
                     { onQuickDownload(item) }
                 } else null,
                 onClick = {
-                    swapToDownload(platform, item.platformId(), iconUrl)
+                    if (cardQuickDownload && onQuickDownload != null) onQuickDownload(item)
+                    else swapToDownload(platform, item.platformId(), iconUrl)
                 }
             )
         }

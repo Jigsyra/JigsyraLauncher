@@ -2,6 +2,22 @@ package com.movtery.zalithlauncher.ui.screens.game.elements
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalContext
+import com.movtery.zalithlauncher.coroutine.Task
+import com.movtery.zalithlauncher.ui.toAndroidString
+import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.LocalCardQuickDownload
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -120,8 +136,8 @@ fun InGameContentDialog(
             shape = RectangleShape,
             color = backgroundColor() //与启动器页面同底色，卡片才有层次
         ) {
-            Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-            DownloadingBar(running.size)
+            Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+            Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onDismiss) {
                     Icon(painterResource(R.drawable.ic_close), stringResource(R.string.generic_close))
@@ -148,6 +164,7 @@ fun InGameContentDialog(
                     }
                 }
                 Box(Modifier.weight(1f).fillMaxSize()) {
+                    CompositionLocalProvider(LocalCardQuickDownload provides true) {
                     when (tabs[tab].classes) {
                         PlatformClasses.MOD -> {
                             val key = remember { NestedNavKey.DownloadMod() }
@@ -191,29 +208,78 @@ fun InGameContentDialog(
                         }
                         else -> InstalledMods(version, onToast)
                     }
+                    }
                 }
             }
+            }
+            DownloadPill(
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
+                tasks = running
+            )
             }
         }
     }
 }
 
-/** 下载进行中：顶部条带的扫光进度 + 脉动文字，空闲时折叠 */
+/** 下载进行中：底部悬浮胶囊，弹跳的下载图标 + 当前任务信息 + 进度条，进出带弹簧动画 */
 @Composable
-private fun DownloadingBar(count: Int) {
-    AnimatedVisibility(visible = count > 0, enter = expandVertically(), exit = shrinkVertically()) {
-        val pulse by rememberInfiniteTransition(label = "dl").animateFloat(
-            initialValue = 0.5f, targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
-            label = "dl_alpha"
+private fun DownloadPill(modifier: Modifier, tasks: List<Task>) {
+    val context = LocalContext.current
+    //结束后列表变空，保留最后一个任务，退出动画期间内容不会消失
+    var shown by remember { mutableStateOf<Task?>(null) }
+    tasks.firstOrNull()?.let { shown = it }
+    AnimatedVisibility(
+        modifier = modifier,
+        visible = tasks.isNotEmpty(),
+        enter = slideInVertically(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) { it * 2 } + fadeIn(),
+        exit = slideOutVertically { it * 2 } + fadeOut()
+    ) {
+        val task = shown ?: return@AnimatedVisibility
+        val progress by task.progress.collectAsStateWithLifecycle()
+        val message by task.message.collectAsStateWithLifecycle()
+        val bounce by rememberInfiniteTransition(label = "dl").animateFloat(
+            initialValue = 0f, targetValue = 6f,
+            animationSpec = infiniteRepeatable(tween(550, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+            label = "bounce"
         )
-        Column(Modifier.fillMaxWidth()) {
-            LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).alpha(pulse),
-                text = stringResource(R.string.in_game_content_downloading_n, count),
-                style = MaterialTheme.typography.labelMedium
-            )
+        val animatedProgress by animateFloatAsState(progress.coerceAtLeast(0f), label = "progress")
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            shadowElevation = 12.dp,
+        ) {
+            Column(Modifier.width(300.dp).padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(
+                        modifier = Modifier.size(26.dp).offset(y = bounce.dp),
+                        painter = painterResource(R.drawable.ic_download),
+                        contentDescription = null
+                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.in_game_content_downloading_n, tasks.size),
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        message?.let {
+                            Text(
+                                text = it.toAndroidString(context),
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    if (progress >= 0f) {
+                        Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+                if (progress >= 0f) {
+                    LinearProgressIndicator(progress = { animatedProgress }, modifier = Modifier.fillMaxWidth())
+                } else {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
+            }
         }
     }
 }
