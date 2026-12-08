@@ -3348,4 +3348,8 @@
     <string name="toolbar_update">Update</string>
     <string name="toolbar_select_all">Select all</string>
     <string name="toolbar_deselect">Deselect</string>
+    <string name="in_game_content_group_installed">Installed</string>
+    <string name="in_game_content_installed_resource_packs">Resource Packs</string>
+    <string name="in_game_content_installed_shaders">Shader Packs</string>
+    <string name="in_game_content_empty">Nothing installed yet</string>
 </resources>

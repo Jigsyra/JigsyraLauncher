@@ -87,15 +87,24 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private class ContentTab(val classes: PlatformClasses?, val icon: Int, val label: Int)
+private class ContentTab(val classes: PlatformClasses?, val installed: InstalledKind?, val icon: Int, val label: Int)
 
-private val tabs = listOf(
-    ContentTab(PlatformClasses.MOD, R.drawable.ic_extension_outlined, R.string.download_category_mod),
-    ContentTab(PlatformClasses.RESOURCE_PACK, R.drawable.ic_format_paint_outlined, R.string.download_category_resource_pack),
-    ContentTab(PlatformClasses.SAVES, R.drawable.ic_public, R.string.download_category_saves),
-    ContentTab(PlatformClasses.SHADERS, R.drawable.ic_lightbulb, R.string.download_category_shaders),
-    ContentTab(null, R.drawable.ic_build_outlined, R.string.in_game_content_installed_mods),
+/** 下载分组 */
+private val downloadTabs = listOf(
+    ContentTab(PlatformClasses.MOD, null, R.drawable.ic_extension_outlined, R.string.download_category_mod),
+    ContentTab(PlatformClasses.RESOURCE_PACK, null, R.drawable.ic_format_paint_outlined, R.string.download_category_resource_pack),
+    ContentTab(PlatformClasses.SAVES, null, R.drawable.ic_public, R.string.download_category_saves),
+    ContentTab(PlatformClasses.SHADERS, null, R.drawable.ic_lightbulb, R.string.download_category_shaders),
 )
+
+/** 已安装分组 */
+private val installedTabs = listOf(
+    ContentTab(null, InstalledKind.MOD, R.drawable.ic_extension_outlined, R.string.in_game_content_installed_mods),
+    ContentTab(null, InstalledKind.RESOURCE_PACK, R.drawable.ic_format_paint_outlined, R.string.in_game_content_installed_resource_packs),
+    ContentTab(null, InstalledKind.SHADER, R.drawable.ic_lightbulb, R.string.in_game_content_installed_shaders),
+)
+
+private val tabs = downloadTabs + installedTabs
 
 /**
  * 游戏内下载 模组/资源包/存档/光影：直接复用启动器下载页的搜索屏幕（过滤器、分页、快捷下载），
@@ -151,20 +160,28 @@ fun InGameContentDialog(
             Row(Modifier.weight(1f).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.width(168.dp)) {
                     SideBarColumn(Modifier.weight(1f)) {
-                        SideBarSection(R.string.sidebar_group_content) {
-                            tabs.forEachIndexed { i, t ->
-                                SideBarRow(
-                                    selected = i == tab,
-                                    onClick = { tab = i },
-                                    icon = { Icon(painterResource(t.icon), null) },
-                                    label = stringResource(t.label)
-                                )
+                        listOf(
+                            R.string.sidebar_group_content to downloadTabs,
+                            R.string.in_game_content_group_installed to installedTabs
+                        ).forEach { (title, group) ->
+                            SideBarSection(title) {
+                                group.forEach { t ->
+                                    val i = tabs.indexOf(t)
+                                    SideBarRow(
+                                        selected = i == tab,
+                                        onClick = { tab = i },
+                                        icon = { Icon(painterResource(t.icon), null) },
+                                        label = stringResource(t.label)
+                                    )
+                                }
                             }
                         }
                     }
                 }
                 Box(Modifier.weight(1f).fillMaxSize()) {
                     CompositionLocalProvider(LocalCardQuickDownload provides true) {
+                    val installedKind = tabs[tab].installed
+                    if (installedKind != null) InstalledContent(version, installedKind, onToast) else
                     when (tabs[tab].classes) {
                         PlatformClasses.MOD -> {
                             val key = remember { NestedNavKey.DownloadMod() }
@@ -206,7 +223,7 @@ fun InGameContentDialog(
                                 onQuickDownload = onQuick(PlatformClasses.SHADERS)
                             )
                         }
-                        else -> InstalledMods(version, onToast)
+                        else -> Unit
                     }
                     }
                 }
@@ -281,42 +298,5 @@ private fun DownloadPill(modifier: Modifier, tasks: List<Task>) {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun InstalledMods(version: Version, onToast: (AndroidStringText, Int) -> Unit) {
-    val scope = rememberCoroutineScope()
-    var refresh by remember { mutableIntStateOf(0) }
-    val mods = remember(refresh) {
-        File(version.getGameDir(), "mods").listFiles { f ->
-            f.isFile && (f.name.endsWith(".jar", true) || f.name.endsWith(".jar$DISABLED_MOD_SUFFIX", true))
-        }.orEmpty().sortedBy { it.name.lowercase() }
-    }
-    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(mods, key = { it.name }) { file ->
-                val disabled = file.isDisabled()
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        modifier = Modifier.weight(1f),
-                        text = file.name.removeSuffix(DISABLED_MOD_SUFFIX),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Switch(checked = !disabled, onCheckedChange = { on ->
-                        scope.launch {
-                            val target = if (on) File(file.parentFile, file.name.removeSuffix(DISABLED_MOD_SUFFIX))
-                            else File(file.parentFile, file.name + DISABLED_MOD_SUFFIX)
-                            if (withContext(Dispatchers.IO) { file.renameTo(target) }) {
-                                refresh++
-                                onToast(androidText(R.string.in_game_content_restart_needed), 0)
-                            }
-                        }
-                    })
-                }
-            }
-        }
-        Text(stringResource(R.string.in_game_content_restart_note), style = MaterialTheme.typography.bodySmall)
     }
 }
