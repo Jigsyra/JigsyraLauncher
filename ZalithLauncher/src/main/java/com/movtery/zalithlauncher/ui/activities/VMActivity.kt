@@ -1190,7 +1190,9 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
             when (operation) {
                 VMOperation.Loading -> {
-                    Box(Modifier.fillMaxSize().background(backgroundColor()))
+                    EmptyLoadingScreen(
+                        modifier = Modifier.background(backgroundColor())
+                    )
                 }
                 is VMOperation.Layout -> {
                     content(operation)

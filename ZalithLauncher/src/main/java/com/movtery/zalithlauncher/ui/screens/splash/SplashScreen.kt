@@ -130,7 +130,8 @@ private fun LoadingScreen(
     BaseScreen(
         screenKey = SplashOperation.Loading,
         currentKey = screenViewModel.splashScreen.currentKey
-    ) { _ ->
-        // 启动检查很快，不显示骨架屏（会闪一下）
+    ) { isVisible ->
+        val ctx = rememberAnimatedContext(isVisible = isVisible)
+        EmptyLoadingScreen(modifier = Modifier.animated(ctx, from = AnimatedDirection.Bottom))
     }
 }
