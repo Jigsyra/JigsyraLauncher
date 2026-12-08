@@ -21,5 +21,10 @@
     android:autoMirrored="true">
     <path
         android:fillColor="#FF000000"
-        android:pathData="M9.5,8.2L9.5,15.8C9.5,16.19 9.73,16.54 10.09,16.7C10.44,16.86 10.85,16.8 11.15,16.55L15.5,12.75C15.79,12.52 15.97,12.17 15.97,11.8C15.97,11.43 15.79,11.08 15.5,10.85L11.15,7.05L11.15,7.05C10.83,6.59 10.21,6.48 9.75,6.8C9.29,7.12 9.18,7.74 9.5,8.2Z" />
+        android:fillAlpha="1"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8.5 6.5v11a1 1 0 0 0 1.66.75l6.2-5.5a1 1 0 0 0 0-1.5l-6.2-5.5A1 1 0 0 0 8.5 6.5z" />
 </vector>

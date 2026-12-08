@@ -1,3 +1,18 @@
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -8,5 +23,23 @@
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M9,11L9,5.5C9,4.67 9.67,4 10.5,4C11.33,4 12,4.67 12,5.5L12,10L15.2,10.8C15.64,10.91 16.03,11.17 16.3,11.54C16.57,11.9 16.71,12.35 16.7,12.8L16.5,17C16.47,17.51 16.25,18 15.88,18.35C15.51,18.7 15.01,18.9 14.5,18.9L11,18.9C10.37,18.9 9.78,18.6 9.4,18.1L6.5,15C6.23,14.44 6.36,13.76 6.82,13.35C7.29,12.93 7.97,12.87 8.5,13.2L9,11M4,6.5C4.59,5.22 5.65,4.21 6.96,3.68C8.27,3.16 9.73,3.16 11.04,3.68C12.35,4.21 13.41,5.22 14,6.5M3.5,8.5L4,6.5L6,7" />
+        android:pathData="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2" />
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2" />
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8" />
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
 </vector>

@@ -23,5 +23,17 @@
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M6,4.5C6,9.5 12,9.5 12,14M18,4.5C18,9.5 12,9.5 12,14L12,20.5M9,17.5L12,20.5L15,17.5" />
+        android:pathData="m8 6 4-4 4 4" />
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12 2v10.3a4 4 0 0 1-1.172 2.872L4 22" />
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="m20 22-5-5" />
 </vector>
