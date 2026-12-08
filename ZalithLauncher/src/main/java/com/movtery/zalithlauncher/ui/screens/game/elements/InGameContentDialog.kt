@@ -229,7 +229,8 @@ fun InGameContentDialog(
                 }
             }
             }
-            DownloadPill(
+            // shortcut: pill dimatikan sementara untuk bisect force close saat Install; nyalakan lagi bila bukan penyebab
+            if (SHOW_DOWNLOAD_PILL) DownloadPill(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
                 tasks = running
             )
@@ -237,6 +238,8 @@ fun InGameContentDialog(
         }
     }
 }
+
+private const val SHOW_DOWNLOAD_PILL = false
 
 /** 下载进行中：底部悬浮胶囊，弹跳的下载图标 + 当前任务信息 + 进度条，进出带弹簧动画 */
 @Composable
