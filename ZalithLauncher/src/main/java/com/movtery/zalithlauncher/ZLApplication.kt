@@ -20,6 +20,7 @@ package com.movtery.zalithlauncher
 
 import android.app.Application
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Process
 import android.util.Log
 import coil3.ImageLoader
@@ -133,7 +134,8 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
             .memoryCachePolicy(CachePolicy.ENABLED)
             .memoryCache {
                 MemoryCache.Builder()
-                    .maxSizePercent(context, 0.15) // icons in long lists no longer get evicted and re-decoded
+                    // game process shares RAM with the JVM: keep the cache tiny there or Android kills it while scrolling
+                    .maxSizePercent(context, if (isGameProcess()) 0.02 else 0.15)
                     .weakReferencesEnabled(true) //弱引用
                     .build()
             }
@@ -153,6 +155,9 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
             .crossfade(true)
             .build()
     }
+
+    private fun isGameProcess() =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && getProcessName().endsWith(":game")
 
     private fun initializeData() {
         AccountsManager.initialize(this)
