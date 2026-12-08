@@ -48,7 +48,7 @@ import com.movtery.zalithlauncher.utils.file.formatFileSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.movtery.inputmap.keycodes.ControlEventKeycode
+import com.movtery.inputmap.keycodes.LwjglGlfwKeycode
 import kotlinx.coroutines.delay
 import org.lwjgl.glfw.CallbackBridge
 import androidx.compose.material3.OutlinedButton
@@ -58,12 +58,12 @@ import java.util.Date
 
 /** 向游戏发送 F3+T，重载资源包（原版快捷键） */
 suspend fun reloadResourcePacks() {
-    CallbackBridge.sendKeyPress(ControlEventKeycode.GLFW_KEY_F3, 0, true)
+    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_F3, 0, true)
     delay(40)
-    CallbackBridge.sendKeyPress(ControlEventKeycode.GLFW_KEY_T, 0, true)
+    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_T, 0, true)
     delay(40)
-    CallbackBridge.sendKeyPress(ControlEventKeycode.GLFW_KEY_T, 0, false)
-    CallbackBridge.sendKeyPress(ControlEventKeycode.GLFW_KEY_F3, 0, false)
+    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_T, 0, false)
+    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_F3, 0, false)
 }
 
 enum class InstalledKind { MOD, RESOURCE_PACK, SHADER }
