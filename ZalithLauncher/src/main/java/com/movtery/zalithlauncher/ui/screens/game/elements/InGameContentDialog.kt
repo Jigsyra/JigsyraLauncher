@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.ui.theme.backgroundColor
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformClasses
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformSearchData
 import com.movtery.zalithlauncher.game.download.addon.quick.toQuickDownloadRequest
@@ -117,15 +118,22 @@ fun InGameContentDialog(
         Surface(
             modifier = Modifier.fillMaxSize(),
             shape = RectangleShape,
-            tonalElevation = 6.dp
+            color = backgroundColor() //与启动器页面同底色，卡片才有层次
         ) {
             Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             DownloadingBar(running.size)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onDismiss) {
+                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.generic_close))
+                }
+                Text(
+                    modifier = Modifier.padding(start = 12.dp),
+                    text = stringResource(R.string.in_game_content_title),
+                    style = MaterialTheme.typography.titleLarge
+                )
+            }
             Row(Modifier.weight(1f).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.width(168.dp)) {
-                    IconButton(onClick = onDismiss) {
-                        Icon(painterResource(R.drawable.ic_close), stringResource(R.string.generic_close))
-                    }
                     SideBarColumn(Modifier.weight(1f)) {
                         SideBarSection(R.string.sidebar_group_content) {
                             tabs.forEachIndexed { i, t ->
