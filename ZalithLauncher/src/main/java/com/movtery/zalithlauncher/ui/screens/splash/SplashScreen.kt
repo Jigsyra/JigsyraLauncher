@@ -31,15 +31,10 @@ import androidx.navigation3.runtime.entryProvider
 import com.movtery.zalithlauncher.components.InstallableItem
 import com.movtery.zalithlauncher.legal.AvailableAgreement
 import com.movtery.zalithlauncher.ui.base.BaseScreen
-import com.movtery.zalithlauncher.ui.components.AnimatedDirection
-import com.movtery.zalithlauncher.ui.components.animated
-import com.movtery.zalithlauncher.ui.components.rememberAnimatedContext
-import com.movtery.zalithlauncher.ui.screens.EmptyLoadingScreen
 import com.movtery.zalithlauncher.ui.screens.NavStateHost
 import com.movtery.zalithlauncher.ui.screens.NestedNavDisplay
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
 import com.movtery.zalithlauncher.viewmodel.SplashBackStackViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -135,19 +130,7 @@ private fun LoadingScreen(
     BaseScreen(
         screenKey = SplashOperation.Loading,
         currentKey = screenViewModel.splashScreen.currentKey
-    ) { isVisible ->
-        val ctx = rememberAnimatedContext(isVisible = isVisible)
-
-        // 启动检查通常很快，立刻显示骨架屏只会闪一下；超过阈值才显示
-        var showSkeleton by remember { mutableStateOf(false) }
-        LaunchedEffect(Unit) {
-            delay(600)
-            showSkeleton = true
-        }
-        if (showSkeleton) {
-            EmptyLoadingScreen(
-                modifier = Modifier.animated(ctx, from = AnimatedDirection.Bottom)
-            )
-        }
+    ) { _ ->
+        // 启动检查很快，不显示骨架屏（会闪一下）
     }
 }
