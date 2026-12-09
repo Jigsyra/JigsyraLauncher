@@ -212,7 +212,7 @@ fun CategorySideBar(
 fun SideBarColumn(
     modifier: Modifier = Modifier,
     width: Dp = 168.dp,
-    collapsedWidth: Dp = 64.dp,
+    collapsedWidth: Dp = 48.dp,
     collapsible: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -312,7 +312,7 @@ fun SideBarRow(
             .background(background)
             .selectable(selected = selected, enabled = enabled, role = role, onClick = onClick)
             .heightIn(min = 48.dp)
-            .padding(horizontal = 6.dp),
+            .padding(horizontal = if (compact) 0.dp else 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(10.dp)
     ) {

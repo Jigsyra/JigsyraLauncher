@@ -158,22 +158,20 @@ fun InGameContentDialog(
                 )
             }
             Row(Modifier.weight(1f).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.width(168.dp)) {
-                    SideBarColumn(Modifier.weight(1f)) {
-                        listOf(
-                            R.string.sidebar_group_content to downloadTabs,
-                            R.string.in_game_content_group_installed to installedTabs
-                        ).forEach { (title, group) ->
-                            SideBarSection(title) {
-                                group.forEach { t ->
-                                    val i = tabs.indexOf(t)
-                                    SideBarRow(
-                                        selected = i == tab,
-                                        onClick = { tab = i },
-                                        icon = { Icon(painterResource(t.icon), null) },
-                                        label = stringResource(t.label)
-                                    )
-                                }
+                SideBarColumn(Modifier.fillMaxHeight(), width = 168.dp, collapsible = true) {
+                    listOf(
+                        R.string.sidebar_group_content to downloadTabs,
+                        R.string.in_game_content_group_installed to installedTabs
+                    ).forEach { (title, group) ->
+                        SideBarSection(title) {
+                            group.forEach { t ->
+                                val i = tabs.indexOf(t)
+                                SideBarRow(
+                                    selected = i == tab,
+                                    onClick = { tab = i },
+                                    icon = { Icon(painterResource(t.icon), stringResource(t.label)) },
+                                    label = stringResource(t.label)
+                                )
                             }
                         }
                     }

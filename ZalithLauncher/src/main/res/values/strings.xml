@@ -3342,6 +3342,7 @@
     <string name="in_game_content_failed">Download or search failed</string>
     <string name="in_game_content_no_version">No compatible version found</string>
     <string name="in_game_content_restart_needed">Restart the game to apply</string>
+    <string name="in_game_content_pack_note">Active resource packs follow the game\'s pack screen (options.txt). Pick them there, then press Done.</string>
     <string name="in_game_content_restart_note">Mods cannot be loaded or unloaded while the game runs: new mods and on/off changes apply after a restart.</string>
     <string name="in_game_content_downloading_n">Downloading %1$d item(s)…</string>
     <string name="toolbar_check_updates">Check</string>

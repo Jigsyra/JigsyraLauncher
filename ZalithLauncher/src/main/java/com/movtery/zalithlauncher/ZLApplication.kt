@@ -156,11 +156,12 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
             .build()
     }
 
-    private fun isGameProcess() =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && getProcessName().endsWith(":game")
-
     private fun initializeData() {
         AccountsManager.initialize(this)
         GamePathManager.initialize(this)
     }
 }
+
+/** 当前是否运行在 :game 进程（与 JVM 共用内存与 GPU） */
+fun isGameProcess(): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && Application.getProcessName().endsWith(":game")

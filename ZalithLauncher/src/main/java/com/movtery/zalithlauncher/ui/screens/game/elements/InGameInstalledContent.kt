@@ -53,6 +53,7 @@ import kotlinx.coroutines.delay
 import org.lwjgl.glfw.CallbackBridge
 import androidx.compose.material3.OutlinedButton
 import java.io.File
+import org.json.JSONArray
 import java.text.DateFormat
 import java.util.Date
 
@@ -77,6 +78,8 @@ private class InstalledItem(
     val description: String?,
     /** 当前对应的文件（禁用时以 .disabled 结尾） */
     val file: File,
+    /** 是否已启用：资源包以 options.txt 的 resourcePacks 为准，其余以文件名是否带 .disabled 为准 */
+    val enabled: Boolean,
 )
 
 private const val DISABLED = DISABLED_MOD_SUFFIX
@@ -159,7 +162,7 @@ fun InstalledContent(
                                         Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
-                                Switch(checked = !item.file.name.endsWith(DISABLED), onCheckedChange = { on ->
+                                Switch(checked = item.enabled, enabled = kind != InstalledKind.RESOURCE_PACK, onCheckedChange = { on ->
                                     scope.launch(Dispatchers.IO) {
                                         val f = item.file
                                         val target = File(f.parentFile, if (on) f.name.removeSuffix(DISABLED) else f.name + DISABLED)
@@ -181,6 +184,9 @@ fun InstalledContent(
         if (kind == InstalledKind.MOD) {
             Text(stringResource(R.string.in_game_content_restart_note), style = MaterialTheme.typography.bodySmall)
         }
+        if (kind == InstalledKind.RESOURCE_PACK) {
+            Text(stringResource(R.string.in_game_content_pack_note), style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 
@@ -199,14 +205,17 @@ private suspend fun loadInstalled(version: Version, kind: InstalledKind): List<I
                     m.authors.takeIf { it.isNotEmpty() }?.joinToString(", ")
                 ).joinToString(" · "),
                 description = m.description,
-                file = m.file
+                file = m.file,
+                enabled = !m.file.name.endsWith(DISABLED)
             )
         }.sortedBy { it.title.lowercase() }
 
-        InstalledKind.RESOURCE_PACK -> File(gameDir, "resourcepacks").listFiles().orEmpty().mapNotNull { f ->
+        InstalledKind.RESOURCE_PACK -> File(gameDir, "resourcepacks").listFiles().orEmpty().let { files ->
+          val selected = selectedResourcePacks(gameDir)
+          files.mapNotNull { f ->
             if (f.name.endsWith(DISABLED)) return@mapNotNull InstalledItem(
                 key = f.name, icon = null, title = f.name.removeSuffix(DISABLED).substringBeforeLast('.'),
-                subtitle = "disabled", description = null, file = f
+                subtitle = "disabled", description = null, file = f, enabled = false
             )
             parseResourcePack(f)?.let { p ->
                 InstalledItem(
@@ -219,10 +228,12 @@ private suspend fun loadInstalled(version: Version, kind: InstalledKind): List<I
                         if (p.isValid) null else "invalid"
                     ).joinToString(" · "),
                     description = p.description,
-                    file = f
+                    file = f,
+                    enabled = "file/${f.name}" in selected
                 )
             }
-        }.sortedBy { it.title.lowercase() }
+          }.sortedWith(compareByDescending<InstalledItem> { it.enabled }.thenBy { it.title.lowercase() })
+        }
 
         InstalledKind.SHADER -> File(gameDir, "shaderpacks").listFiles().orEmpty().map { f ->
             val size = if (f.isFile) formatFileSize(f.length()) else null
@@ -232,8 +243,17 @@ private suspend fun loadInstalled(version: Version, kind: InstalledKind): List<I
                 title = f.name.removeSuffix(DISABLED).let { n -> if (f.isFile) n.substringBeforeLast('.') else n },
                 subtitle = listOfNotNull(size, DateFormat.getDateInstance().format(Date(f.lastModified()))).joinToString(" · "),
                 description = f.name.takeIf { f.isFile },
-                file = f
+                file = f,
+                enabled = !f.name.endsWith(DISABLED)
             )
         }.sortedBy { it.title.lowercase() }
     }
 }
+
+/** options.txt 里当前选中的资源包 id（如 "file/xxx.zip"）；游戏内「资源包」界面点完成后才会写入 */
+private fun selectedResourcePacks(gameDir: File): Set<String> = runCatching {
+    val line = File(gameDir, "options.txt").readLines().firstOrNull { it.startsWith("resourcePacks:") }
+        ?: return@runCatching emptySet<String>()
+    val arr = JSONArray(line.removePrefix("resourcePacks:"))
+    (0 until arr.length()).map { arr.getString(it) }.toSet()
+}.getOrDefault(emptySet())

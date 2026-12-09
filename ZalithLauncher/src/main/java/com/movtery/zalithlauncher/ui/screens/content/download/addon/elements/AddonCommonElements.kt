@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImagePainter
+import coil3.request.allowHardware
+import com.movtery.zalithlauncher.isGameProcess
 import coil3.compose.rememberAsyncImagePainter
 import coil3.imageLoader
 import coil3.request.ImageRequest
@@ -239,7 +241,9 @@ fun AddonIcon(
                 .listener(
                     onError = { _, result -> Logger.warning(TAG, "Coil: error = ${result.throwable}") }
                 )
-                .crossfade(true)
+                //game process shares GPU/RAM with the JVM: hardware bitmaps + crossfade there got the app killed while scrolling
+                .allowHardware(!isGameProcess())
+                .crossfade(!isGameProcess())
                 .build()
         }
     }
