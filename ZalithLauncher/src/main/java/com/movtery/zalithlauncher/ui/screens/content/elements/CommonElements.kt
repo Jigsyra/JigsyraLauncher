@@ -246,22 +246,6 @@ fun SideBarColumn(
                 .padding(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (collapsible) {
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = if (compact) Alignment.Center else Alignment.CenterEnd
-                ) {
-                    IconButton(onClick = { SideBarState.collapsed = !SideBarState.collapsed }) {
-                        Icon(
-                            painter = painterResource(
-                                if (compact) R.drawable.ic_keyboard_arrow_right else R.drawable.ic_keyboard_arrow_left
-                            ),
-                            contentDescription = stringResource(R.string.sidebar_toggle),
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                }
-            }
             content()
         }
     }
@@ -278,7 +262,7 @@ fun SideBarSection(
             Text(
                 modifier = Modifier.padding(start = 12.dp, bottom = 4.dp),
                 text = stringResource(title),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -309,12 +293,16 @@ fun SideBarRow(
     /** icon tile only, label hidden (the icon keeps its content description) */
     compact: Boolean = LocalSideBarCompact.current
 ) {
+    //selected shows ONE highlight box: the whole row when expanded, just the icon tile when collapsed
     val background by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+        if (selected && !compact) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
     )
     val tile by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.secondaryContainer
+        when {
+            !selected -> MaterialTheme.colorScheme.secondaryContainer
+            compact -> MaterialTheme.colorScheme.primaryContainer
+            else -> Color.Transparent
+        }
     )
     Row(
         modifier = Modifier
@@ -337,7 +325,7 @@ fun SideBarRow(
         ) {
             CompositionLocalProvider(
                 LocalContentColor provides
-                        if (selected) MaterialTheme.colorScheme.onPrimary
+                        if (selected) MaterialTheme.colorScheme.onPrimaryContainer
                         else MaterialTheme.colorScheme.onSecondaryContainer
             ) {
                 icon()
@@ -347,7 +335,7 @@ fun SideBarRow(
             MarqueeText(
                 modifier = Modifier.weight(1f),
                 text = label,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else onCardColor()
             )
         }
