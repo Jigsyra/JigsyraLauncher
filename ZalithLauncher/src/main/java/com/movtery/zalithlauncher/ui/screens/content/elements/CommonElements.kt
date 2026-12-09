@@ -25,7 +25,7 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.Dp
@@ -160,21 +160,22 @@ data class CategoryItem(
     val groupTitleRes: Int? = null
 )
 
-/**
- * Side menu: each [CategoryItem.division] starts a new titled group card
- * @param collapsible adds a toggle button and horizontal drag: right = full, left = icon-only rail
- * @param startCollapsed initial state when [collapsible]
- */
+/** Shared by every sidebar, so collapsing one collapses all of them */
+object SideBarState {
+    var collapsed by mutableStateOf(true)
+}
+
+/** True inside a collapsed [SideBarColumn]: rows show the icon tile only, sections drop their title */
+val LocalSideBarCompact = compositionLocalOf { false }
+
+/** Side menu: each [CategoryItem.division] starts a new titled group card */
 @Composable
 fun CategorySideBar(
     items: List<CategoryItem>,
     isSelected: (CategoryItem) -> Boolean,
     onSelect: (CategoryItem) -> Unit,
     modifier: Modifier = Modifier,
-    width: Dp = 168.dp,
-    collapsible: Boolean = false,
-    collapsedWidth: Dp = 64.dp,
-    startCollapsed: Boolean = true
+    width: Dp = 168.dp
 ) {
     val sections = remember(items) {
         val result = mutableListOf<MutableList<CategoryItem>>()
@@ -185,52 +186,16 @@ fun CategorySideBar(
         result
     }
 
-    var collapsed by rememberSaveable { mutableStateOf(startCollapsed) }
-    val compact = collapsible && collapsed
-    val barWidth by animateDpAsState(if (compact) collapsedWidth else width, label = "sideBarWidth")
-
-    //swipe right = expand, swipe left = collapse, once past the threshold
-    val dragThreshold = with(LocalDensity.current) { 24.dp.toPx() }
-    var dragged by remember { mutableFloatStateOf(0f) }
-    val dragModifier = if (collapsible) {
-        Modifier.draggable(
-            orientation = Orientation.Horizontal,
-            state = rememberDraggableState { dragged += it },
-            onDragStarted = { dragged = 0f },
-            onDragStopped = {
-                if (dragged > dragThreshold) collapsed = false
-                else if (dragged < -dragThreshold) collapsed = true
-            }
-        )
-    } else Modifier
-
-    SideBarColumn(modifier = modifier.width(barWidth).then(dragModifier)) {
-        if (collapsible) {
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = if (compact) Alignment.Center else Alignment.CenterEnd
-            ) {
-                IconButton(onClick = { collapsed = !collapsed }) {
-                    Icon(
-                        painter = painterResource(
-                            if (compact) R.drawable.ic_keyboard_arrow_right else R.drawable.ic_keyboard_arrow_left
-                        ),
-                        contentDescription = stringResource(R.string.sidebar_toggle),
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-        }
+    SideBarColumn(modifier = modifier, width = width, collapsible = true) {
         sections.forEach { section ->
-            SideBarSection(title = if (compact) null else section.first().groupTitleRes) {
+            SideBarSection(title = section.first().groupTitleRes) {
                 section.forEach { item ->
                     SideBarRow(
                         selected = isSelected(item),
                         onClick = { onSelect(item) },
                         icon = item.icon,
                         label = stringResource(item.textRes),
-                        role = Role.Tab,
-                        compact = compact
+                        role = Role.Tab
                     )
                 }
             }
@@ -238,21 +203,68 @@ fun CategorySideBar(
     }
 }
 
-/** Scrollable column that holds [SideBarSection]s */
+/**
+ * Scrollable column that holds [SideBarSection]s
+ * @param collapsible adds a toggle button and horizontal drag (right = full, left = icon-only rail),
+ * state is [SideBarState.collapsed]. When false the caller sizes the column itself.
+ */
 @Composable
 fun SideBarColumn(
     modifier: Modifier = Modifier,
+    width: Dp = 168.dp,
+    collapsedWidth: Dp = 64.dp,
+    collapsible: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val compact = collapsible && SideBarState.collapsed
     val scrollState = rememberScrollState()
-    Column(
-        modifier = modifier
-            .fadeEdge(scrollState)
-            .verticalScroll(scrollState, flingBehavior = LenisFling)
-            .padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        content = content
-    )
+
+    var sized = modifier
+    if (collapsible) {
+        val barWidth by animateDpAsState(if (compact) collapsedWidth else width, label = "sideBarWidth")
+        //swipe right = expand, swipe left = collapse, once past the threshold
+        val dragThreshold = with(LocalDensity.current) { 24.dp.toPx() }
+        var dragged by remember { mutableFloatStateOf(0f) }
+        sized = sized
+            .width(barWidth)
+            .draggable(
+                orientation = Orientation.Horizontal,
+                state = rememberDraggableState { dragged += it },
+                onDragStarted = { dragged = 0f },
+                onDragStopped = {
+                    if (dragged > dragThreshold) SideBarState.collapsed = false
+                    else if (dragged < -dragThreshold) SideBarState.collapsed = true
+                }
+            )
+    }
+
+    CompositionLocalProvider(LocalSideBarCompact provides compact) {
+        Column(
+            modifier = sized
+                .fadeEdge(scrollState)
+                .verticalScroll(scrollState, flingBehavior = LenisFling)
+                .padding(vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (collapsible) {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = if (compact) Alignment.Center else Alignment.CenterEnd
+                ) {
+                    IconButton(onClick = { SideBarState.collapsed = !SideBarState.collapsed }) {
+                        Icon(
+                            painter = painterResource(
+                                if (compact) R.drawable.ic_keyboard_arrow_right else R.drawable.ic_keyboard_arrow_left
+                            ),
+                            contentDescription = stringResource(R.string.sidebar_toggle),
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+            }
+            content()
+        }
+    }
 }
 
 /** One group: optional title above a rounded card of [SideBarRow]s */
@@ -262,7 +274,7 @@ fun SideBarSection(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (title != null) {
+        if (title != null && !LocalSideBarCompact.current) {
             Text(
                 modifier = Modifier.padding(start = 12.dp, bottom = 4.dp),
                 text = stringResource(title),
@@ -295,7 +307,7 @@ fun SideBarRow(
     enabled: Boolean = true,
     role: Role = Role.Button,
     /** icon tile only, label hidden (the icon keeps its content description) */
-    compact: Boolean = false
+    compact: Boolean = LocalSideBarCompact.current
 ) {
     val background by animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent

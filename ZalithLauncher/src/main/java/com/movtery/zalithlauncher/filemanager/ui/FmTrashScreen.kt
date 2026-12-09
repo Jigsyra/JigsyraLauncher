@@ -750,7 +750,7 @@ private fun FmTrashSideBar(
     list: TrashListView,
     updateTrashOperation: (FmTrashOperation) -> Unit
 ) {
-    SideBarColumn(modifier = Modifier.fillMaxHeight().width(152.dp)) {
+    SideBarColumn(modifier = Modifier.fillMaxHeight(), width = 152.dp, collapsible = true) {
         SideBarSection(
             title = if (list.multiSelect) R.string.sidebar_group_selection else R.string.sidebar_group_trash
         ) {

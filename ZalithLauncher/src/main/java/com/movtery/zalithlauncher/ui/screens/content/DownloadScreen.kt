@@ -183,8 +183,7 @@ private fun TabMenu(
         onSelect = { backStack.navigateOnce(it.key) },
         modifier = modifier
             .padding(start = 12.dp)
-            .animated(ctx, from = AnimatedDirection.Left),
-        collapsible = true
+            .animated(ctx, from = AnimatedDirection.Left)
     )
 }
 

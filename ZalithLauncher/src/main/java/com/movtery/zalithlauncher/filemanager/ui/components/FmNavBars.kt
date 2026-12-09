@@ -138,7 +138,7 @@ fun FmNavRail(
     onRangeSelectHelp: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    SideBarColumn(modifier = modifier.fillMaxHeight().width(152.dp)) {
+    SideBarColumn(modifier = modifier.fillMaxHeight(), width = 152.dp, collapsible = true) {
         if (multiSelect) {
             SideBarSection(title = R.string.sidebar_group_selection) {
                 RailItem(
