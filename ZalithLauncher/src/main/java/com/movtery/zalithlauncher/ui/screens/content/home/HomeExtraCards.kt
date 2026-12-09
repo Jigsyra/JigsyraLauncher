@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -72,7 +73,7 @@ private val changelog = listOf(
 @Composable
 private fun HomeInfoCard(content: @Composable () -> Unit) {
     BackgroundCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge
     ) {
         Column(
