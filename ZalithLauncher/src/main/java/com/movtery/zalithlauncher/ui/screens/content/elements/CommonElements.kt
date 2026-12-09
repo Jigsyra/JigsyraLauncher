@@ -19,6 +19,14 @@
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.ColumnScope
@@ -152,14 +160,21 @@ data class CategoryItem(
     val groupTitleRes: Int? = null
 )
 
-/** Side menu: each [CategoryItem.division] starts a new titled group card */
+/**
+ * Side menu: each [CategoryItem.division] starts a new titled group card
+ * @param collapsible adds a toggle button and horizontal drag: right = full, left = icon-only rail
+ * @param startCollapsed initial state when [collapsible]
+ */
 @Composable
 fun CategorySideBar(
     items: List<CategoryItem>,
     isSelected: (CategoryItem) -> Boolean,
     onSelect: (CategoryItem) -> Unit,
     modifier: Modifier = Modifier,
-    width: Dp = 168.dp
+    width: Dp = 168.dp,
+    collapsible: Boolean = false,
+    collapsedWidth: Dp = 64.dp,
+    startCollapsed: Boolean = true
 ) {
     val sections = remember(items) {
         val result = mutableListOf<MutableList<CategoryItem>>()
@@ -170,16 +185,52 @@ fun CategorySideBar(
         result
     }
 
-    SideBarColumn(modifier = modifier.width(width)) {
+    var collapsed by rememberSaveable { mutableStateOf(startCollapsed) }
+    val compact = collapsible && collapsed
+    val barWidth by animateDpAsState(if (compact) collapsedWidth else width, label = "sideBarWidth")
+
+    //swipe right = expand, swipe left = collapse, once past the threshold
+    val dragThreshold = with(LocalDensity.current) { 24.dp.toPx() }
+    var dragged by remember { mutableFloatStateOf(0f) }
+    val dragModifier = if (collapsible) {
+        Modifier.draggable(
+            orientation = Orientation.Horizontal,
+            state = rememberDraggableState { dragged += it },
+            onDragStarted = { dragged = 0f },
+            onDragStopped = {
+                if (dragged > dragThreshold) collapsed = false
+                else if (dragged < -dragThreshold) collapsed = true
+            }
+        )
+    } else Modifier
+
+    SideBarColumn(modifier = modifier.width(barWidth).then(dragModifier)) {
+        if (collapsible) {
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = if (compact) Alignment.Center else Alignment.CenterEnd
+            ) {
+                IconButton(onClick = { collapsed = !collapsed }) {
+                    Icon(
+                        painter = painterResource(
+                            if (compact) R.drawable.ic_keyboard_arrow_right else R.drawable.ic_keyboard_arrow_left
+                        ),
+                        contentDescription = stringResource(R.string.sidebar_toggle),
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+        }
         sections.forEach { section ->
-            SideBarSection(title = section.first().groupTitleRes) {
+            SideBarSection(title = if (compact) null else section.first().groupTitleRes) {
                 section.forEach { item ->
                     SideBarRow(
                         selected = isSelected(item),
                         onClick = { onSelect(item) },
                         icon = item.icon,
                         label = stringResource(item.textRes),
-                        role = Role.Tab
+                        role = Role.Tab,
+                        compact = compact
                     )
                 }
             }
@@ -242,7 +293,9 @@ fun SideBarRow(
     icon: @Composable () -> Unit,
     label: String,
     enabled: Boolean = true,
-    role: Role = Role.Button
+    role: Role = Role.Button,
+    /** icon tile only, label hidden (the icon keeps its content description) */
+    compact: Boolean = false
 ) {
     val background by animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
@@ -261,7 +314,7 @@ fun SideBarRow(
             .heightIn(min = 48.dp)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(10.dp)
     ) {
         Box(
             modifier = Modifier
@@ -278,12 +331,14 @@ fun SideBarRow(
                 icon()
             }
         }
-        MarqueeText(
-            modifier = Modifier.weight(1f),
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else onCardColor()
-        )
+        if (!compact) {
+            MarqueeText(
+                modifier = Modifier.weight(1f),
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else onCardColor()
+            )
+        }
     }
 }
 

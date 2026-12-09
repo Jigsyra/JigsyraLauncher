@@ -182,8 +182,9 @@ private fun TabMenu(
         isSelected = { backScreenViewModel.downloadScreen.currentKey == it.key },
         onSelect = { backStack.navigateOnce(it.key) },
         modifier = modifier
-            .padding(start = 8.dp)
-            .animated(ctx, from = AnimatedDirection.Left)
+            .padding(start = 12.dp)
+            .animated(ctx, from = AnimatedDirection.Left),
+        collapsible = true
     )
 }
 
