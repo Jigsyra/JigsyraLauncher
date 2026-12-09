@@ -109,7 +109,7 @@ private class SearchScreenViewModel(
         currentSearchMCMODSJob = viewModelScope.launch {
             val result = try {
                 searchName.searchMcMods(classes = platformClasses) ?: emptyList()
-            } catch (_: CancellationException) {
+            } catch (_: Exception) { //cancelled, offline or bad data: never crash on a suggestion lookup
                 emptyList()
             }.take(20) //仅展示20个搜索结果
             withContext(Dispatchers.Main) {

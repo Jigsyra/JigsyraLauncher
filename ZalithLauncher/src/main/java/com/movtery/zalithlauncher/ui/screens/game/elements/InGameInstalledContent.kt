@@ -45,6 +45,8 @@ import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.ByteArrayIcon
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.utils.file.formatFileSize
+import com.movtery.zalithlauncher.isGameProcess
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -100,7 +102,14 @@ fun InstalledContent(
     var toDelete by remember { mutableStateOf<InstalledItem?>(null) }
 
     LaunchedEffect(kind, refresh) {
-        items = withContext(Dispatchers.IO) { loadInstalled(version, kind) }
+        //a bad file must not crash the screen (an uncaught error here would close the game)
+        items = try {
+            withContext(Dispatchers.IO) { loadInstalled(version, kind) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            emptyList()
+        }
     }
 
     toDelete?.let { target ->
@@ -196,7 +205,8 @@ private suspend fun loadInstalled(version: Version, kind: InstalledKind): List<I
         InstalledKind.MOD -> AllModReader(File(gameDir, "mods")).readAllLocals().map { m ->
             InstalledItem(
                 key = m.file.name,
-                icon = m.icon,
+                //shortcut: no mod icons inside the game, hundreds of icon byte arrays share RAM with the JVM; peak while reading remains
+                icon = if (isGameProcess()) null else m.icon,
                 title = m.name.ifBlank { m.file.name },
                 subtitle = listOfNotNull(
                     m.version,

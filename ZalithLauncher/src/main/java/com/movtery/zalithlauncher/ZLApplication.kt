@@ -21,6 +21,7 @@ package com.movtery.zalithlauncher
 import android.app.Application
 import android.content.res.Configuration
 import android.os.Build
+import android.os.Looper
 import android.os.Process
 import android.util.Log
 import coil3.ImageLoader
@@ -80,7 +81,14 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
         //初始化任务保活控制器，需在任何任务开始前完成初始化
         TaskKeepAlive.initialize(this)
 
-        Thread.setDefaultUncaughtExceptionHandler { _, th ->
+        Thread.setDefaultUncaughtExceptionHandler { thread, th ->
+            //game process: a failed background job (download, image, scan) must not kill the running game
+            if (isGameProcess() && th !is SplashException && th !is OutOfMemoryError &&
+                thread !== Looper.getMainLooper().thread
+            ) {
+                Logger.error("Startup", "Uncaught exception on ${thread.name}, game kept alive", th)
+                return@setDefaultUncaughtExceptionHandler
+            }
             //停止所有任务
             TaskSystem.stopAll()
 
