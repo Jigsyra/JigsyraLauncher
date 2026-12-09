@@ -390,10 +390,10 @@ private fun GameActionContent(
                 modifier = Modifier.fillMaxWidth(),
                 title = stringResource(R.string.settings_launcher_gui_scale_title),
                 value = dragging,
-                valueRange = 1f..3f,
-                onValueChange = { dragging = it.coerceIn(1, 3) },
+                valueRange = 1f..GuiScale.entries.size.toFloat(),
+                onValueChange = { dragging = it.coerceIn(1, GuiScale.entries.size) },
                 onValueChangeFinished = {
-                    LauncherSettings.launcherGuiScale.save(GuiScale.entries[it.coerceIn(1, 3) - 1])
+                    LauncherSettings.launcherGuiScale.save(GuiScale.entries[it.coerceIn(1, GuiScale.entries.size) - 1])
                 },
                 color = color,
                 contentColor = contentColor,

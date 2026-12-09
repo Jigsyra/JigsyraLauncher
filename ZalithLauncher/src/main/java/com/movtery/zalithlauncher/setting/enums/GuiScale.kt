@@ -22,6 +22,8 @@ package com.movtery.zalithlauncher.setting.enums
  * 启动器 UI 缩放档位，[factor] 乘在系统 density 上
  */
 enum class GuiScale(val label: String, val factor: Float) {
+    Half("0.5", 0.6f),
+    ThreeQuarter("0.75", 0.72f),
     One("1", 0.85f),
     Two("2", 1f),
     Three("3", 1.15f)

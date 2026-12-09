@@ -25,5 +25,5 @@ data class PlatformSearchFilter(
     val categories: List<PlatformFilterCode> = emptyList(),
     val modloader: PlatformDisplayLabel? = null,
     val index: Int = 0,
-    val limit: Int = 20
+    val limit: Int = 32
 )
