@@ -3354,4 +3354,12 @@
     <string name="in_game_content_empty">Nothing installed yet</string>
     <string name="in_game_content_reload">Reload resource packs</string>
     <string name="in_game_content_reloaded">Reloading resource packs…</string>
+    <string name="launcher_brand_title">ZalithLauncher2 Plus</string>
+    <string name="launcher_brand_unofficial">unofficial</string>
+    <string name="home_notepad_title">Notepad</string>
+    <string name="home_notepad_hint">Write a note…</string>
+    <string name="home_playtime_title">Playtime</string>
+    <string name="home_playtime_value">%1$dh %2$dm</string>
+    <string name="home_playtime_sessions">%1$d sessions</string>
+    <string name="home_changelog_title">Changelog</string>
 </resources>

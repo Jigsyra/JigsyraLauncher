@@ -1730,4 +1730,12 @@
     <string name="in_game_content_empty">Belum ada yang terpasang</string>
     <string name="in_game_content_reload">Muat ulang resource pack</string>
     <string name="in_game_content_reloaded">Memuat ulang resource pack…</string>
+    <string name="launcher_brand_title">ZalithLauncher2 Plus</string>
+    <string name="launcher_brand_unofficial">unofficial</string>
+    <string name="home_notepad_title">Catatan</string>
+    <string name="home_notepad_hint">Tulis catatan…</string>
+    <string name="home_playtime_title">Waktu bermain</string>
+    <string name="home_playtime_value">%1$d j %2$d m</string>
+    <string name="home_playtime_sessions">%1$d sesi</string>
+    <string name="home_changelog_title">Changelog</string>
 </resources>

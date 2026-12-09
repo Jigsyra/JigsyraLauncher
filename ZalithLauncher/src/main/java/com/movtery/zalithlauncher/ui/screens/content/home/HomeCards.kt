@@ -100,6 +100,9 @@ object HomeCards {
         if (BuildConfig.DEBUG) {
             add(debugWarningCard())
         }
+        add(SystemCard(id = "system_playtime") { PlaytimeCard() })
+        add(SystemCard(id = "system_notepad") { NotepadCard() })
+        add(SystemCard(id = "system_changelog") { ChangelogCard() })
     }
 
     /**

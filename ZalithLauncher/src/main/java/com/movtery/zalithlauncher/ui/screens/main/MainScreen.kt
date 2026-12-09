@@ -63,6 +63,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -82,6 +83,7 @@ import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.LauncherSettings
+import com.movtery.zalithlauncher.setting.enums.ActionMenuSide
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
@@ -265,6 +267,7 @@ private fun <E: TitledNavKey> TopBar(
     changeExpandedState: () -> Unit,
 ) {
     val festivals = LocalFestivals.current
+    val menuSide = LauncherSettings.launcherActionMenuSide.state
 
     val inMultiplayerScreen = mainScreenKey is NormalNavKey.Multiplayer
     val inDownloadScreen = mainScreenKey is NestedNavKey.Download
@@ -343,6 +346,19 @@ private fun <E: TitledNavKey> TopBar(
                 val maxLines = 1
 
                 if (parent == null) {
+                    Column(modifier = Modifier.padding(start = 4.dp)) {
+                        Text(
+                            text = stringResource(R.string.launcher_brand_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1
+                        )
+                        Text(
+                            modifier = Modifier.alpha(0.7f),
+                            text = stringResource(R.string.launcher_brand_unofficial),
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1
+                        )
+                    }
                     if (festivals.isNotEmpty()) {
                         FestivalTitleText(
                             festivals = festivals,
@@ -373,9 +389,15 @@ private fun <E: TitledNavKey> TopBar(
                         top.linkTo(parent.top)
                         bottom.linkTo(parent.bottom)
                         if (parentRes == null) {
-                            //home screen: the four buttons sit centered
-                            start.linkTo(parent.start)
-                            end.linkTo(parent.end)
+                            //home screen: the four buttons sit above the player model, on the side the action menu is docked
+                            when (menuSide) {
+                                ActionMenuSide.END -> end.linkTo(parent.end, margin = 12.dp)
+                                ActionMenuSide.START -> start.linkTo(parent.start, margin = 200.dp)
+                                ActionMenuSide.CENTER -> {
+                                    start.linkTo(parent.start)
+                                    end.linkTo(parent.end)
+                                }
+                            }
                         } else {
                             end.linkTo(parent.end, margin = 12.dp)
                         }
@@ -410,7 +432,7 @@ private fun <E: TitledNavKey> TopBar(
                     }
                 }
 
-                Box(Modifier.widthIn(min = TopBarCellWidth), contentAlignment = Alignment.Center) {
+                Box(Modifier.widthIn(min = TopBarCellWidth * 1.5f), contentAlignment = Alignment.Center) {
                     IconButton(
                         onClick = openFileManager
                     ) {

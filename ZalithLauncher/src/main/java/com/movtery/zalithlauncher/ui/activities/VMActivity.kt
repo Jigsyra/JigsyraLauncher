@@ -98,6 +98,7 @@ import com.movtery.zalithlauncher.bridge.FliteTts
 import com.movtery.zalithlauncher.bridge.LoggerBridge
 import com.movtery.zalithlauncher.bridge.ZLBridge
 import com.movtery.zalithlauncher.bridge.ZLBridgeStates
+import com.movtery.zalithlauncher.game.playtime.PlaytimeStore
 import com.movtery.zalithlauncher.game.account.Account
 import com.movtery.zalithlauncher.game.input.AWTCharSender
 import com.movtery.zalithlauncher.game.input.CharacterSenderStrategy
@@ -512,6 +513,15 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
         getSystemService(DisplayManager::class.java)?.registerDisplayListener(displayListener, null)
         applyMaxRefreshRatePolicy()
+
+        //游玩时长：每 15 秒累加一次，进程被杀时最多丢 15 秒
+        PlaytimeStore.startSession()
+        lifecycleScope.launch {
+            while (true) {
+                delay(15_000)
+                PlaytimeStore.addSeconds(15)
+            }
+        }
 
         //错误信息展示
         lifecycleScope.launch {
