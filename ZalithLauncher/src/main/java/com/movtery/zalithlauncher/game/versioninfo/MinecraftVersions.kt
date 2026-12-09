@@ -73,8 +73,8 @@ object MinecraftVersions {
         return withContext(Dispatchers.IO) {
             val localManifestFile = PathManager.FILE_MINECRAFT_VERSIONS
             val isOutdated = !localManifestFile.exists() || !localManifestFile.isFile ||
-                    //一天更新一次版本信息列表
-                    localManifestFile.lastModified() + TimeUnit.DAYS.toMillis(1) < System.currentTimeMillis()
+                    //一小时更新一次版本信息列表，新版本发布后不用等一天
+                    localManifestFile.lastModified() + TimeUnit.HOURS.toMillis(1) < System.currentTimeMillis()
 
             val newManifest = if (force || isOutdated) {
                 downloadVersionManifest()
