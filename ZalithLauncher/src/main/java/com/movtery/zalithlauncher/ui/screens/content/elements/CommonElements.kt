@@ -260,9 +260,9 @@ fun SideBarSection(
     Column(modifier = Modifier.fillMaxWidth()) {
         if (title != null && !LocalSideBarCompact.current) {
             Text(
-                modifier = Modifier.padding(start = 12.dp, bottom = 4.dp),
+                modifier = Modifier.padding(start = 12.dp, bottom = 6.dp),
                 text = stringResource(title),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
