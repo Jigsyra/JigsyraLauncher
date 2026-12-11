@@ -156,7 +156,8 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
             }
             .components {
                 add(KtorNetworkFetcherFactory(IMAGE_LOADER_CLIENT))
-                add(GifDecoder.Factory())
+                //:game 进程内存紧张：动图图标只解码第一帧，不逐帧缓存与重绘
+                if (!isGameProcess()) add(GifDecoder.Factory())
                 add(SvgDecoder.Factory())
             }
             .addLastModifiedToFileCacheKey(true)
