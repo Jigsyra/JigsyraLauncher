@@ -2,7 +2,6 @@ package com.movtery.zalithlauncher.ui.screens.game.elements
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -10,7 +9,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.CompositionLocalProvider
@@ -18,11 +16,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.ui.toAndroidString
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.LocalCardQuickDownload
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -255,11 +248,6 @@ private fun DownloadPill(modifier: Modifier, tasks: List<Task>) {
         val task = shown ?: return@AnimatedVisibility
         val progress by task.progress.collectAsStateWithLifecycle()
         val message by task.message.collectAsStateWithLifecycle()
-        val bounce by rememberInfiniteTransition(label = "dl").animateFloat(
-            initialValue = 0f, targetValue = 6f,
-            animationSpec = infiniteRepeatable(tween(550, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-            label = "bounce"
-        )
         val animatedProgress by animateFloatAsState(progress.coerceAtLeast(0f), label = "progress")
         Surface(
             shape = RoundedCornerShape(28.dp),
@@ -270,7 +258,7 @@ private fun DownloadPill(modifier: Modifier, tasks: List<Task>) {
             Column(Modifier.width(300.dp).padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(
-                        modifier = Modifier.size(26.dp).offset(y = bounce.dp),
+                        modifier = Modifier.size(26.dp),
                         painter = painterResource(R.drawable.ic_download),
                         contentDescription = null
                     )

@@ -350,7 +350,7 @@
     <string name="account_supporting_microsoft_tip_link_purchase">Beli Minecraft</string>
     <string name="account_supporting_microsoft_tip_link_make_gameid">Buat Profil / Edit Nama Profil</string>
     <string name="account_supporting_microsoft_tip_hint_t1">Untuk menambahkan akun, ikuti langkah-langkah berikut:</string>
-    <string name="account_supporting_microsoft_tip_hint_t2">1. Klik tombol Login — launcher akan mencoba mengambil kode verifikasi;\n</string>
+    <string name="account_supporting_microsoft_tip_hint_t2">1. Klik tombol Login, lalu launcher akan mencoba mengambil kode verifikasi;\n</string>
     <string name="account_supporting_microsoft_tip_hint_t3">2. Masukkan kode yang diberikan oleh %s pada halaman web dan klik Izinkan akses;\n</string>
     <string name="account_supporting_microsoft_tip_hint_t4">3. Ikuti petunjuk di halaman web untuk menyelesaikan proses login;\n</string>
     <string name="account_supporting_microsoft_tip_hint_t5">4. Saat ditanya Biarkan aplikasi ini mengakses info Anda?, klik Terima;\n</string>
@@ -820,7 +820,7 @@
     <string name="version_summary_fools_one_block_at_time">Kami telah menyederhanakan permainan ini ke wujudnya yang paling murni: satu blok dalam satu waktu.</string>
     <string name="version_summary_fools_a_or_b">Penelitian menunjukkan pemain senang membuat pilihan, jadi kami membiarkan Anda menentukan segalanya!</string>
     <string name="version_summary_fools_potato">Selama bertahun-tahun, Poisonous Potato diabaikan dan diremehkan, jadi kami memberinya buff yang epik!</string>
-    <string name="version_summary_fools_creaft_mine">Sekarang Anda dapat membuat apa saja—bahkan seluruh dunia!</string>
+    <string name="version_summary_fools_creaft_mine">Sekarang Anda dapat membuat apa saja, bahkan seluruh dunia!</string>
     <string name="game_menu_option_switch_memory">Tampilan RAM</string>
     <string name="game_menu_option_controls_opacity">Opasitas Layout Kontrol</string>
     <string name="account_microsoft_exit_by_user">Anda meninggalkan halaman web, jadi proses login Microsoft telah dibatalkan untuk Anda.</string>
@@ -1109,7 +1109,7 @@
     <string name="plugin_unsupported_warning">Plugin %s tidak didukung untuk versi game ini. Jika tetap digunakan, game bisa crash! Yakin ingin mengabaikan risiko dan lanjut?</string>
     <string name="settings_game_native_lib_plugin_title">Plugin Native Library</string>
     <string name="settings_game_native_lib_plugin_summary">Menampilkan semua plugin native library yang dimuat. Anda dapat mengaktifkan atau menonaktifkannya di daftar.</string>
-    <string name="version_summary_fools_herd_craft">Berhentilah mengatur inventaris mu—barang dan blok milikmu ingin ikut bepergian bersamamu!</string>
+    <string name="version_summary_fools_herd_craft">Berhentilah mengatur inventaris mu, barang dan blok milikmu ingin ikut bepergian bersamamu!</string>
     <string name="festivals_new_year">Selamat Tahun Baru!</string>
     <string name="festivals_april_fools">Selamat Hari April Mop!</string>
     <string name="festivals_christmas">Selamat Natal!</string>

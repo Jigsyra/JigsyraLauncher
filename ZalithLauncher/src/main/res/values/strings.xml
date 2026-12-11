@@ -249,7 +249,7 @@
     <!-- Message asking returning users to review and accept the updated agreements -->
     <string name="agreement_update_message">The User Agreement or Privacy Policy has been updated. Please review and accept both documents again before continuing.</string>
     <!-- Button acknowledging the notice and continuing past the welcome screen -->
-    <string name="welcome_screen_start">Get Started</string>
+    <string name="welcome_screen_start">Accept and Continue</string>
     <!-- Description on the first run screen explaining bundled files must be extracted -->
     <string name="splash_screen_unpack_desc">The launcher needs to install these files to ensure Minecraft runs properly. They are included in the app and must be extracted first. Click the button below to start extraction and update.</string>
     <!-- Status text on the first run screen while the files are being extracted -->
@@ -785,9 +785,9 @@
     <!-- Description of the Poisonous Potato April Fools joke version in the game version download list -->
     <string name="version_summary_fools_potato">For years, the Poisonous Potato was ignored and underestimated, so we gave it an epic buff!</string>
     <!-- Description of the 25w14craftmine April Fools joke version in the game version download list -->
-    <string name="version_summary_fools_creaft_mine">Now you can craft anything—even an entire world!</string>
+    <string name="version_summary_fools_creaft_mine">Now you can craft anything, even an entire world!</string>
     <!-- Description of the 26w14a Herd Craft April Fools joke version in the game version download list -->
-    <string name="version_summary_fools_herd_craft">Stop organizing your inventory—your items and blocks want to run wild with you!</string>
+    <string name="version_summary_fools_herd_craft">Stop organizing your inventory: your items and blocks want to run wild with you!</string>
     <!-- Toast shown when launching the game with no version selected; the launcher then opens version management -->
     <string name="game_launch_no_version">No game version selected!</string>
     <!-- Toast shown when launching the game without a logged-in account; the launcher then opens account management -->
@@ -1101,7 +1101,7 @@
     <!-- Intro line of the sign-in steps in the Microsoft login help dialog -->
     <string name="account_supporting_microsoft_tip_hint_t1">Please follow the steps below to add your account:</string>
     <!-- Step 1 of the Microsoft sign-in instructions in the login help dialog -->
-    <string name="account_supporting_microsoft_tip_hint_t2">1. Click the "Login" button — the launcher will attempt to retrieve a verification code;\n</string>
+    <string name="account_supporting_microsoft_tip_hint_t2">1. Click the "Login" button, and the launcher will attempt to retrieve a verification code;\n</string>
     <!-- Step 2 of the Microsoft sign-in instructions; %s is the launcher name -->
     <string name="account_supporting_microsoft_tip_hint_t3">2. Enter the code provided by %s on the pop-up webpage and click "Allow access";\n</string>
     <!-- Step 3 of the Microsoft sign-in instructions in the login help dialog -->
@@ -1302,7 +1302,7 @@
     <!-- Title of the confirmation dialog for unlinking a game folder -->
     <string name="versions_manage_game_path_delete_title">Delete Game Folder</string>
     <!-- Message in the dialog for unlinking a game folder; files on disk are kept -->
-    <string name="versions_manage_game_path_delete_message">Are you sure you want to delete this game folder? Your files will not be deleted — they will simply be unlinked from the launcher.</string>
+    <string name="versions_manage_game_path_delete_message">Are you sure you want to delete this game folder? Your files will not be deleted. They will simply be unlinked from the launcher.</string>
     <!-- Title of the dialog shown when the game folder already exists -->
     <string name="versions_manage_game_path_exists_title">Folder Already Exists</string>
     <!-- Message in the dialog about a game directory conflicting with an existing one -->

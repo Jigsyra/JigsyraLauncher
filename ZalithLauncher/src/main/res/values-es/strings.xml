@@ -430,7 +430,7 @@
     <string name="account_supporting_microsoft_tip_link_purchase">Comprar Minecraft</string>
     <string name="account_supporting_microsoft_tip_link_make_gameid">Crear perfil / Editar nombre de perfil</string>
     <string name="account_supporting_microsoft_tip_hint_t1">Por favor, sigue los pasos a continuación para agregar tu cuenta:</string>
-    <string name="account_supporting_microsoft_tip_hint_t2">1. Haz clic en el botón Iniciar sesión — el launcher intentará recuperar un código de verificación;\n</string>
+    <string name="account_supporting_microsoft_tip_hint_t2">1. Haz clic en el botón Iniciar sesión y el launcher intentará recuperar un código de verificación;\n</string>
     <string name="account_supporting_microsoft_tip_hint_t3">2. Introduce el código proporcionado por %s en la página web emergente y haz clic en Permitir acceso;\n</string>
     <string name="account_supporting_microsoft_tip_hint_t4">3. Sigue las instrucciones en la página web para completar el proceso de inicio de sesión;\n</string>
     <string name="account_supporting_microsoft_tip_hint_t5">4. Cuando se te pregunte ¿Permitir que esta aplicación acceda a tu información?, haz clic en Aceptar;\n</string>

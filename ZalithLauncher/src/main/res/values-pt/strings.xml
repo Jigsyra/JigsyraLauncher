@@ -383,7 +383,7 @@
     <string name="account_supporting_username_invalid_long">Nome de usuário muito longo</string>
     <string name="account_supporting_username_invalid_illegal_characters">Caracteres não permitidos foram detectados</string>
     <string name="account_supporting_microsoft_tip_link_text">Atalhos:</string>
-    <string name="account_supporting_microsoft_tip_hint_t2">1. Clique no botão de login — o launcher tentará recuperar o código de verificação;\n</string>
+    <string name="account_supporting_microsoft_tip_hint_t2">1. Clique no botão de login e o launcher tentará recuperar o código de verificação;\n</string>
     <string name="account_supporting_microsoft_tip_hint_t3">2. Insira o código disponibilizado pelo %s na página pop-up e clique em Permitir acesso;\n</string>
     <string name="account_supporting_microsoft_tip_hint_t4">3. Siga as instruções da página para completar o registro;\n</string>
     <string name="account_supporting_microsoft_tip_hint_t5">4. Quando solicitado a opção \"Permitir que este aplicativo acesse suas informações?\", clique em Aceitar;\n</string>

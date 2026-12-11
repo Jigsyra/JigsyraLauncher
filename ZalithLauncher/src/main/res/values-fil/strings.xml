@@ -293,7 +293,7 @@
     <string name="control_editor_style_cabinet_delete">Sigurado ka bang gusto mong burahin ang naka-save na estilo na %s?</string>
 
     <string name="guide_editor_style_cabinet_title">Maaari mo ring idagdag ang mga paborito mong estilo sa pinagsasamang koleksyon ng estilo!</string>
-    <string name="guide_editor_style_cabinet_text">Pangkalahatan ang koleksyon ng estilo — anuman ang control layout na ine-edit mo, makikita mo palagi ang mga estilo rito~</string>
+    <string name="guide_editor_style_cabinet_text">Pangkalahatan ang koleksyon ng estilo: anuman ang control layout na ine-edit mo, makikita mo palagi ang mga estilo rito~</string>
     <string name="guide_editor_style_cabinet_note">Dito maaari mong idagdag ang mga naka-save na estilo sa kasalukuyang control layout para magamit~</string>
     <string name="guide_editor_preview">Gamitin ang preview mode para subukan ang control layout mo</string>
     <string name="guide_editor_save">Kapag tapos nang mag-edit, huwag kalimutang i-save ang control layout!</string>
