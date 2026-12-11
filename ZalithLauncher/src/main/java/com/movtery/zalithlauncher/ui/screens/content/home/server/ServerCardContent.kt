@@ -715,31 +715,26 @@ private fun ServerCardSettingsDialog(
                         )
                     }
 
-                    CompositionLocalProvider(
-                        LocalMinimumInteractiveComponentSize provides 0.dp
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            FilterChip(
-                                enabled = quickLaunch,
-                                selected = mode == ServerCardVersionMode.CURRENT,
-                                onClick = { mode = ServerCardVersionMode.CURRENT },
-                                label = {
-                                    Text(text = stringResource(R.string.home_server_card_version_current))
-                                }
-                            )
-                            FilterChip(
-                                enabled = quickLaunch,
-                                selected = mode == ServerCardVersionMode.SPECIFIC,
-                                onClick = { mode = ServerCardVersionMode.SPECIFIC },
-                                label = {
-                                    Text(text = stringResource(R.string.home_server_card_version_specific))
-                                }
-                            )
-                        }
+                        FilterChip(
+                            enabled = quickLaunch,
+                            selected = mode == ServerCardVersionMode.CURRENT,
+                            onClick = { mode = ServerCardVersionMode.CURRENT },
+                            label = {
+                                Text(text = stringResource(R.string.home_server_card_version_current))
+                            }
+                        )
+                        FilterChip(
+                            enabled = quickLaunch,
+                            selected = mode == ServerCardVersionMode.SPECIFIC,
+                            onClick = { mode = ServerCardVersionMode.SPECIFIC },
+                            label = {
+                                Text(text = stringResource(R.string.home_server_card_version_specific))
+                            }
+                        )
                     }
 
                     //选择版本
