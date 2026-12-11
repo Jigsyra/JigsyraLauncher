@@ -79,7 +79,7 @@ class GameHandler(
     private val _inputArea = MutableStateFlow<IntRect?>(null)
     override val inputArea = _inputArea.asStateFlow()
 
-    private var isGameRendering = false
+    private var isGameRendering by mutableStateOf(false)
     private var showGameInfo by mutableStateOf(true)
 
     /**
@@ -237,6 +237,7 @@ class GameHandler(
             version = version,
             gameHandler = this,
             showGameInfo = showGameInfo,
+            isGameRendering = isGameRendering,
             onInfoBoxClose = { showGameInfo = false },
             logState = logState,
             onLogStateChange = { logState = it },

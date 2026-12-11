@@ -595,6 +595,7 @@ fun GameScreen(
     version: Version,
     gameHandler: GameHandler,
     showGameInfo: Boolean,
+    isGameRendering: Boolean,
     onInfoBoxClose: () -> Unit,
     logState: LogState,
     onLogStateChange: (LogState) -> Unit,
@@ -644,8 +645,8 @@ fun GameScreen(
     )
 
     var showContentDialog by remember { mutableStateOf(false) }
-    //游戏还在加载（showGameInfo）时内存吃紧，不允许打开下载内容
-    if (showContentDialog && !showGameInfo) {
+    //游戏还没开始渲染时内存吃紧，不允许打开下载内容（关闭信息框不代表加载完成）
+    if (showContentDialog && isGameRendering) {
         InGameContentDialog(
             version = version,
             onDismiss = { showContentDialog = false },
@@ -818,7 +819,7 @@ fun GameScreen(
             },
             onSendKeycode = { viewModel.sendKeycodeState = SendKeycodeState.ShowDialog },
             onReplacementControl = { viewModel.replacementControlState = ReplacementControlState.Show },
-            onOpenContent = { if (!showGameInfo) showContentDialog = true },
+            onOpenContent = if (isGameRendering) ({ showContentDialog = true }) else null,
             onEditLayout = {
                 viewModel.startControlEditor(
                     editorVM = editorViewModel
