@@ -525,9 +525,7 @@ private fun modsComparator(sortByEnum: SortByEnum, isAscending: Boolean): Compar
 }
 
 
-// ------------
 // 模组更新
-// ------------
 private class ModsUpdaterViewModel(
     private val modsDir: File,
     private val version: Version

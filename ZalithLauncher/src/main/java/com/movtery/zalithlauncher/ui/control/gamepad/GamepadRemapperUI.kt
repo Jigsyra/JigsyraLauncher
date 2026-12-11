@@ -240,9 +240,7 @@ fun GamepadRemapperDialog(
                 }
             }
 
-            //----------------------
             //UI交互页面，这里无法使用Dialog，因为这里不应该获得焦点
-            //----------------------
 
             AnimatedVisibility(
                 modifier = Modifier.fillMaxSize(),

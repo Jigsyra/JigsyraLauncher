@@ -175,7 +175,7 @@ class FileManagerViewModel @Inject constructor(
         }
     }
 
-    // ---------------- 浏览 / 导航 ----------------
+    // 浏览 / 导航
 
     fun refresh() {
         browseCtr.refreshDir()
@@ -190,7 +190,7 @@ class FileManagerViewModel @Inject constructor(
     fun setSortConfig(config: SortConfig) = browseCtr.setSortConfig(config)
     fun toggleHidden() = browseCtr.toggleHidden()
 
-    // ---------------- 选择 / 多选 ----------------
+    // 选择 / 多选
     fun toggleSelection(entry: FmEntry) = selectionCtr.toggleSelection(entry)
     fun swipeRangeSelect(entry: FmEntry) = selectionCtr.swipeRangeSelect(entry)
     fun selectAll() = selectionCtr.selectAll()
@@ -212,19 +212,19 @@ class FileManagerViewModel @Inject constructor(
         return false
     }
 
-    // ---------------- 目录属性扫描 ----------------
+    // 目录属性扫描
 
     fun startDirectoryScan(path: Path) = directoryScanCtr.startDirectoryScan(path)
     fun stopDirectoryScan() = directoryScanCtr.stopDirectoryScan()
 
-    // ---------------- 搜索 ----------------
+    // 搜索
 
     fun showSearchDialog() = searchCtr.showSearchDialog()
     fun submitSearch(keyword: String, caseSensitive: Boolean) = searchCtr.submitSearch(keyword, caseSensitive)
     fun clearSearch() = searchCtr.clearSearch()
     fun backToSearchSetup() = searchCtr.backToSearchSetup()
 
-    // ---------------- 剪贴板 / 粘贴 ----------------
+    // 剪贴板 / 粘贴
     fun copyEntry(entry: FmEntry) {
         store.setClipboard(FmClipboard(listOf(entry.path), false))
     }
@@ -250,7 +250,7 @@ class FileManagerViewModel @Inject constructor(
         store.dismissDialog()
     }
 
-    // ---------------- 压缩 ----------------
+    // 压缩
 
     fun bulkCompress() = compressCtr.bulkCompress()
     fun compressEntry(entry: FmEntry) = compressCtr.compressEntry(entry)
@@ -262,7 +262,7 @@ class FileManagerViewModel @Inject constructor(
     fun onCompressOutputPicked(treeUri: Uri) = compressCtr.onCompressOutputPicked(treeUri)
     fun resolveCompressConflict(resolution: ConflictResolution) = compressCtr.resolveCompressConflict(resolution)
 
-    // ---------------- 解压 ----------------
+    // 解压
 
     fun showExtract(entry: FmEntry) = extractCtr.showExtract(entry)
     fun onExtractSetupConfirmed(independentFolder: Boolean) = extractCtr.onExtractSetupConfirmed(independentFolder)
@@ -273,7 +273,7 @@ class FileManagerViewModel @Inject constructor(
     fun onExtractOutputPickedCancelled() = extractCtr.onExtractOutputPickedCancelled()
     fun resolveExtractConflict(resolution: ConflictResolution) = extractCtr.resolveExtractConflict(resolution)
 
-    // ---------------- 导入 ----------------
+    // 导入
 
     fun showImportFilesDialog() {
         store.dismissDialog()
@@ -293,7 +293,7 @@ class FileManagerViewModel @Inject constructor(
         store.dismissDialog()
     }
 
-    // ---------------- 删除 / 重命名 / 新建 / 分享 ----------------
+    // 删除 / 重命名 / 新建 / 分享
 
     fun stageSingleDelete(entry: FmEntry) = entryCtr.stageSingleDelete(entry)
     fun cancelStagedDelete() = entryCtr.cancelStagedDelete()
@@ -304,7 +304,7 @@ class FileManagerViewModel @Inject constructor(
     fun validateRename(entry: FmEntry, newName: String): String? = entryCtr.validateRename(entry, newName)
     fun showShare(entry: FmEntry) = entryCtr.showShare(entry)
 
-    // ---------------- 回收站 ----------------
+    // 回收站
 
     fun loadTrashList() = trashCtr.loadTrashList()
     fun refreshTrashList() = trashCtr.refreshTrashList()
@@ -324,7 +324,7 @@ class FileManagerViewModel @Inject constructor(
     fun trashRangeSelect(swipeItem: TrashItem) = trashCtr.trashRangeSelect(swipeItem)
     fun selectedTrashItems(): List<TrashItem> = trashCtr.selectedTrashItems()
 
-    // ---------------- 文本编辑器 ----------------
+    // 文本编辑器
 
     /** 打开文件并异步加载内容 */
     fun editorOpen(path: Path) = editorCtr.open(path)
@@ -347,13 +347,13 @@ class FileManagerViewModel @Inject constructor(
         shareFile(context, File(dir))
     }
 
-    // ---------------- 对话框 / Snackbar ----------------
+    // 对话框 / Snackbar
 
     fun dismissDialog() = store.dismissDialog()
     fun consumeSnackbar() = store.updateState { it.copy(snackbar = null) }
     fun consumeLocateHighlight() = store.updateState { it.copy(locateHighlightPath = null) }
 
-    // ---------------- 任务进度同步 ----------------
+    // 任务进度同步
 
     /** 订阅 [TaskManager] 的任务状态与进度，同步到状态集合。 */
     fun observeTasks() {
