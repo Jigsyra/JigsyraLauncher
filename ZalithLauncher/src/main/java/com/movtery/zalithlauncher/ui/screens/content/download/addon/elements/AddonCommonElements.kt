@@ -234,7 +234,8 @@ fun AddonIcon(
     val pxSize = with(density) { size.roundToPx() }
 
     val imageRequest = remember(iconUrl, pxSize) {
-        iconUrl?.takeIf { it.isNotBlank() }?.let {
+        //:game 进程与 JVM 共用内存，滚动时解码图标会被系统杀进程，该进程不加载图标
+        iconUrl?.takeIf { it.isNotBlank() && !isGameProcess() }?.let {
             ImageRequest.Builder(context)
                 .data(it)
                 .size(pxSize) //固定大小
