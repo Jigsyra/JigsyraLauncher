@@ -69,6 +69,7 @@ import com.movtery.cardgrid.ui.CardGrid
 import com.movtery.cardgrid.ui.CardGridAutoScroll
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.LauncherSettings
+import com.movtery.zalithlauncher.setting.enums.ActionMenuSide
 import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.screens.content.home.server.ServerCardManager
 import com.movtery.zalithlauncher.ui.screens.content.home.server.ServerCardSettingsHost
@@ -208,6 +209,7 @@ fun HomeGrid(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             val systemCards = HomeCards.systemCards()
+            val cardsAtEnd = LauncherSettings.launcherActionMenuSide.state == ActionMenuSide.START
             if (!systemCards.isEmpty()) {
                 Column(
                     modifier = Modifier
@@ -217,7 +219,11 @@ fun HomeGrid(
                 ) {
                     systemCards.forEach { systemCard ->
                         key(systemCard.id) {
-                            Box(modifier = Modifier.padding(horizontal = 6.dp)) {
+                            //player panel on the left: cards hug the right edge; panel on the right: left edge
+                            Box(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+                                contentAlignment = if (cardsAtEnd) Alignment.TopEnd else Alignment.TopStart
+                            ) {
                                 systemCard.content()
                             }
                         }
