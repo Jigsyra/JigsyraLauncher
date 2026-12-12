@@ -280,9 +280,8 @@ private fun <E: TitledNavKey> TopBar(
     ) {
         ConstraintLayout(modifier = modifier) {
             val (backCenter, title, endButtons) = createRefs()
-            //the action menu (player model) column spans this share of the width; the four buttons are centered over it
+            //the action menu (player model) column spans this share of the width; with the menu at the end the buttons are centered over it
             val menuShare = ActionMenuWeight / (ActionMenuWeight + ContentWeight)
-            val menuEdge = createGuidelineFromStart(menuShare)
             val contentEdge = createGuidelineFromStart(1f - menuShare)
 
             val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
@@ -401,10 +400,8 @@ private fun <E: TitledNavKey> TopBar(
                                     start.linkTo(contentEdge)
                                     end.linkTo(parent.end)
                                 }
-                                ActionMenuSide.START -> {
-                                    start.linkTo(parent.start)
-                                    end.linkTo(menuEdge)
-                                }
+                                //the title occupies the top-left corner, so the buttons start after it instead of centering over the column
+                                ActionMenuSide.START -> start.linkTo(parent.start, margin = 200.dp)
                                 ActionMenuSide.CENTER -> {
                                     start.linkTo(parent.start)
                                     end.linkTo(parent.end)
