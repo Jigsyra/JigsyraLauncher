@@ -45,7 +45,6 @@ import com.movtery.zalithlauncher.game.account.wardrobe.SkinGallery
 import com.movtery.zalithlauncher.game.account.wardrobe.SkinModelType
 import com.movtery.zalithlauncher.game.account.wardrobe.SkinType
 import com.movtery.zalithlauncher.game.account.wardrobe.capeLocalRes
-import com.movtery.zalithlauncher.game.account.wardrobe.getLocalUUIDWithSkinModel
 import com.movtery.zalithlauncher.game.account.wardrobe.isSlimModel
 import com.movtery.zalithlauncher.game.account.wardrobe.isValid
 import com.movtery.zalithlauncher.game.account.wardrobe.validateSkinFile
@@ -814,7 +813,6 @@ class AccountManageViewModel @AssistedInject constructor(
             if (validateSkinFile(file).isValid()) {
                 SkinGallery.backup(account)
                 account.skinModelType = model
-                account.profileId = getLocalUUIDWithSkinModel(account.username, model)
                 file.copyTo(skinFile, true)
                 FileUtils.deleteQuietly(file)
                 SkinGallery.add(skinFile.readBytes(), model)
@@ -854,7 +852,6 @@ class AccountManageViewModel @AssistedInject constructor(
             account.apply {
                 FileUtils.deleteQuietly(getSkinFile())
                 skinModelType = SkinModelType.NONE
-                profileId = getLocalUUIDWithSkinModel(username, skinModelType)
                 AccountsManager.suspendSaveAccount(this)
                 AccountsManager.refreshWardrobe()
             }

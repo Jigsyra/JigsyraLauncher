@@ -96,7 +96,7 @@ fun DeleteAllOperation(
     operation: DeleteAllOperation,
     changeOperation: (DeleteAllOperation) -> Unit,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
-    onRefresh: () -> Unit
+    onDeleted: () -> Unit
 ) {
     when (operation) {
         is DeleteAllOperation.None -> {}
@@ -125,7 +125,7 @@ fun DeleteAllOperation(
                     }
 
                     changeOperation(DeleteAllOperation.Success)
-                    onRefresh()
+                    onDeleted()
                 },
                 context = Dispatchers.IO,
                 onDismiss = {},

@@ -62,10 +62,8 @@ import androidx.compose.material3.nonInteractiveScrollbar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,6 +78,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.movtery.zalithlauncher.R
@@ -92,7 +91,6 @@ import com.movtery.zalithlauncher.ui.components.CardTitleLayout
 import com.movtery.zalithlauncher.ui.components.EdgeDirection
 import com.movtery.zalithlauncher.ui.components.IconTextButton
 import com.movtery.zalithlauncher.ui.components.MarqueeText
-import com.movtery.zalithlauncher.ui.components.ProgressDialog
 import com.movtery.zalithlauncher.ui.components.PullToRefreshLayout
 import com.movtery.zalithlauncher.ui.components.ScalingLabel
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
@@ -112,19 +110,15 @@ import com.movtery.zalithlauncher.ui.screens.content.versions.elements.FileNameI
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.LoadingState
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.ShaderOperation
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.ShaderPackInfo
-import com.movtery.zalithlauncher.ui.screens.content.versions.elements.filterShaders
 import com.movtery.zalithlauncher.ui.screens.content.versions.layouts.VersionChunkBackground
+import com.movtery.zalithlauncher.ui.screens.content.versions.manager.ContentManager
 import com.movtery.zalithlauncher.ui.theme.itemColor
 import com.movtery.zalithlauncher.ui.theme.onItemColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
-import com.movtery.zalithlauncher.utils.file.FolderFileCounter
 import com.movtery.zalithlauncher.utils.file.formatFileSize
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.apache.commons.io.FileUtils
@@ -134,142 +128,53 @@ import com.movtery.zalithlauncher.ui.screens.content.versions.elements.UpdateAva
 import java.io.File
 
 private class ShadersManageViewModel(
-    val shadersDir: File
+    shadersDir: File
 ) : ViewModel() {
-    var nameFilter by mutableStateOf("")
-
-    var allShaders by mutableStateOf<List<ShaderPackInfo>>(emptyList())
-        private set
-    var filteredShaders by mutableStateOf<List<ShaderPackInfo>?>(null)
-        private set
-
-    var shadersState by mutableStateOf<LoadingState>(LoadingState.None)
-        private set
-
     val updateChecker = ContentUpdateChecker()
 
-    /**
-     * 已选择的文件
-     */
-    val selectedPacks = mutableStateListOf<ShaderPackInfo>()
+    val contentManager = ContentManager<ShaderPackInfo>(
+        scope = viewModelScope,
+        contentDir = shadersDir,
+        readAll = {
+            withContext(Dispatchers.IO) {
+                // 光影包只能是后缀为 .zip 的压缩包
+                shadersDir.listFiles()?.filter {
+                    it.isFile && it.extension.equals("zip", true)
+                }?.map { file ->
+                    ShaderPackInfo(
+                        file = file,
+                        fileSize = FileUtils.sizeOf(file)
+                    )
+                } ?: emptyList()
+            }
+        },
+        supportedSortBy = listOf(SortByEnum.FileName, SortByEnum.FileModifiedTime),
+        sortKeyProvider = { info, sortBy ->
+            val file = info.file
+            when (sortBy) {
+                SortByEnum.FileName -> listOf(file.name)
+                SortByEnum.FileModifiedTime -> listOf(-file.lastModified())
+                else -> error("This sorting method is not supported: $sortBy")
+            }
+        },
+        sortByUnit = MiscSettings.shadersSortBy,
+        ascendingUnit = MiscSettings.shadersSortAscending
+    )
 
     /**
      * 删除所有已选择文件的操作流程
      */
     var deleteAllOperation by mutableStateOf<DeleteAllOperation>(DeleteAllOperation.None)
 
-    /** 临时记录的光影包数量 */
-    private var packCount = FolderFileCounter(shadersDir)
-
-    /**
-     * 全选所有文件
-     */
-    fun selectAllFiles() {
-        filteredShaders?.forEach { pack ->
-            if (!selectedPacks.contains(pack)) selectedPacks.add(pack)
+    /** 在 ViewModel 的生命周期协程内调用 */
+    fun doInScope(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            block()
         }
     }
 
-    fun clearSelected() {
-        filteredShaders?.let {
-            selectedPacks.removeAll(it)
-        }
-    }
-
-    private var job: Job? = null
-    /**
-     * @param checkCount 刷新目录内文件数量记录
-     */
-    fun refresh(
-        checkCount: Boolean = true
-    ) {
-        job = viewModelScope.launch {
-            shadersState = LoadingState.Loading
-            selectedPacks.clear()
-            if (checkCount) packCount.checkDir()
-
-            withContext(Dispatchers.IO) {
-                try {
-                    val list = shadersDir.listFiles()?.filter {
-                        //光影包只能是后缀为.zip的压缩包
-                        it.isFile && it.extension.equals("zip", true)
-                    }?.map { file ->
-                        ensureActive()
-                        ShaderPackInfo(
-                            file = file,
-                            fileSize = FileUtils.sizeOf(file)
-                        )
-                    } ?: emptyList()
-                    allShaders = list.sortedBy { it.file.name }
-                    filterShaders()
-                } catch (_: CancellationException) {
-                    return@withContext
-                }
-            }
-
-            shadersState = LoadingState.None
-            job = null
-        }
-    }
-
-    fun checkCountAndRefresh() {
-        val isUnchecked = packCount.isUnchecked()
-        if (packCount.checkDir() && !isUnchecked && job == null) {
-            refresh(checkCount = false)
-        }
-    }
-
-    init {
-        refresh(checkCount = false)
-    }
-
-    fun updateFilter(name: String) {
-        this.nameFilter = name
-        filterShaders()
-    }
-
-    fun updateSortBy(sortByEnum: SortByEnum) {
-        MiscSettings.shadersSortBy.save(sortByEnum)
-        filterShaders()
-    }
-
-    fun updateSortOrder() {
-        val ascending = MiscSettings.shadersSortAscending
-        ascending.save(!ascending.flow.value)
-        filterShaders()
-    }
-
-    val supportedSortByEnums = listOf(
-        SortByEnum.FileName, SortByEnum.FileModifiedTime
-    )
-
-    private var filterJob: Job? = null
-
-    private fun filterShaders() {
-        filterJob?.cancel()
-        filterJob = viewModelScope.launch(Dispatchers.Default) {
-            val sortByEnum = MiscSettings.shadersSortBy.flow.value
-            val isAscending = MiscSettings.shadersSortAscending.flow.value
-            val result = allShaders
-                .takeIf { it.isNotEmpty() }
-                ?.filterShaders(nameFilter)
-                ?.sortedWith { o1, o2 ->
-                    val file1 = o1.file
-                    val file2 = o2.file
-                    val value = when (sortByEnum) {
-                        SortByEnum.FileName -> file1.name.compareTo(file2.name)
-                        SortByEnum.FileModifiedTime -> file2.lastModified().compareTo(file1.lastModified())
-                        else -> error("This sorting method is not supported: $sortByEnum")
-                    }
-                    if (isAscending) {
-                        value
-                    } else {
-                        -value
-                    }
-                }
-            if (!isActive) return@launch
-            filteredShaders = result
-        }
+    override fun onCleared() {
+        viewModelScope.cancel()
     }
 }
 
@@ -311,42 +216,47 @@ fun ShadersManagerScreen(
         val viewModel = rememberShadersManageViewModel(shadersDir, version)
         val checkScope = rememberCoroutineScope()
 
+        val contentManager = viewModel.contentManager
+
+        val loadingState by contentManager.loadingState.collectAsStateWithLifecycle()
+        val filteredItems by contentManager.filteredItems.collectAsStateWithLifecycle()
+        val selectedItems by contentManager.selected.collectAsStateWithLifecycle()
+        val nameQuery by contentManager.nameQuery.collectAsStateWithLifecycle()
+
         LaunchedEffect(Unit) {
-            viewModel.checkCountAndRefresh()
+            contentManager.checkCountAndRefresh()
         }
 
         DeleteAllOperation(
             operation = viewModel.deleteAllOperation,
             changeOperation = { viewModel.deleteAllOperation = it },
             submitError = submitError,
-            onRefresh = { viewModel.refresh() }
+            onDeleted = {
+                contentManager.removeAllByFile(selectedItems.map { it.file })
+            }
         )
 
         val ctx = rememberAnimatedContext(isVisible = isVisible)
-        val operationScope = rememberCoroutineScope()
 
         var shaderOperation by remember { mutableStateOf<ShaderOperation>(ShaderOperation.None) }
-        fun runProgress(task: () -> Unit) {
-            operationScope.launch(Dispatchers.IO) {
-                shaderOperation = ShaderOperation.Progress
-                task()
-                shaderOperation = ShaderOperation.None
-                viewModel.refresh()
-            }
-        }
         ShaderOperation(
             shaderOperation = shaderOperation,
             updateOperation = { shaderOperation = it },
             shadersDir = shadersDir,
             renameShaderPack = { info, newName ->
-                runProgress {
-                    val file = info.file
-                    file.renameTo(File(shadersDir, "$newName.${file.extension}"))
+                viewModel.doInScope {
+                    withContext(Dispatchers.IO) {
+                        val file = info.file
+                        val newFile = File(shadersDir, "$newName.${file.extension}")
+                        if (file.renameTo(newFile)) {
+                            contentManager.replaceItem(info, info.copy(file = newFile))
+                        }
+                    }
                 }
             },
             deleteShaderPack = { info ->
-                runProgress {
-                    FileUtils.deleteQuietly(info.file)
+                viewModel.doInScope {
+                    contentManager.delete(info)
                 }
             }
         )
@@ -361,43 +271,42 @@ fun ShadersManagerScreen(
             Column(modifier = Modifier.fillMaxSize()) {
                 ShadersActionsHeader(
                     modifier = Modifier.fillMaxWidth(),
-                    nameFilter = viewModel.nameFilter,
-                    onNameFilterChange = { viewModel.updateFilter(it) },
-                    supportedSortByEnums = viewModel.supportedSortByEnums,
+                    nameFilter = nameQuery,
+                    onNameFilterChange = { contentManager.updateQuery(it) },
+                    supportedSortByEnums = contentManager.supportedSortBy,
                     sortByEnum = MiscSettings.shadersSortBy.state,
-                    onSortByChanged = { viewModel.updateSortBy(it) },
+                    onSortByChanged = { contentManager.updateSortBy(it) },
                     isAscending = MiscSettings.shadersSortAscending.state,
-                    onToggleSortOrder = { viewModel.updateSortOrder() },
+                    onToggleSortOrder = { contentManager.toggleSortOrder() },
                     shadersDir = shadersDir,
                     onDeleteAll = {
-                        val selected = viewModel.selectedPacks
                         if (
                             viewModel.deleteAllOperation == DeleteAllOperation.None &&
-                            selected.isNotEmpty()
+                            selectedItems.isNotEmpty()
                         ) {
                             viewModel.deleteAllOperation = DeleteAllOperation.Warning(
-                                files = selected.map { pack ->
+                                files = selectedItems.map { pack ->
                                     pack.file
                                 }
                             )
                         }
                     },
-                    isFilesSelected = viewModel.selectedPacks.isNotEmpty(),
-                    onSelectAll = { viewModel.selectAllFiles() },
-                    onClearFilesSelected = { viewModel.clearSelected() },
+                    isFilesSelected = selectedItems.isNotEmpty(),
+                    onSelectAll = { contentManager.selectAll() },
+                    onClearFilesSelected = { contentManager.clearSelection() },
                     swapToDownload = swapToDownload,
-                    refresh = { viewModel.refresh() },
+                    refresh = { contentManager.refresh() },
                     updateChecker = viewModel.updateChecker,
                     onCheckUpdates = {
                         version.getVersionInfo()?.minecraftVersion?.let { mc ->
-                            viewModel.updateChecker.check(checkScope, viewModel.allShaders.map { it.file }, mc)
+                            viewModel.updateChecker.check(checkScope, contentManager.allItems.value.map { it.file }, mc)
                         }
                     },
                     onUpdateAll = {
-                        viewModel.updateChecker.updateAll(checkScope, viewModel.allShaders.map { it.file }) { viewModel.refresh() }
+                        viewModel.updateChecker.updateAll(checkScope, contentManager.allItems.value.map { it.file }) { contentManager.refresh() }
                     },
                     submitError = submitError,
-                    enabled = viewModel.shadersState is LoadingState.None,
+                    enabled = loadingState is LoadingState.None,
                 )
 
                 //kept outside the loading switch so the scroll position survives a reload (e.g. after deleting)
@@ -408,19 +317,18 @@ fun ShadersManagerScreen(
                         .fillMaxWidth()
                         .weight(1f),
                     isRefreshing = false,
-                    enabled = viewModel.shadersState !is LoadingState.Loading,
-                    onRefresh = viewModel::refresh,
+                    enabled = loadingState !is LoadingState.Loading,
+                    onRefresh = { contentManager.refresh() },
                 ) {
-                    when (viewModel.shadersState) {
+                    when (loadingState) {
                         LoadingState.None -> {
                             ShadersList(
                                 modifier = Modifier.fillMaxSize(),
                                 scrollState = listState,
-                                shadersList = viewModel.filteredShaders,
-                                selectedPacks = viewModel.selectedPacks,
+                                shadersList = filteredItems,
+                                selectedPacks = selectedItems,
                                 updateChecker = viewModel.updateChecker,
-                                removeFromSelected = { viewModel.selectedPacks.remove(it) },
-                                addToSelected = { viewModel.selectedPacks.add(it) },
+                                onToggleSelect = { contentManager.toggleSelected(it) },
                                 updateOperation = { shaderOperation = it }
                             )
                         }
@@ -624,10 +532,9 @@ private fun ShadersList(
     modifier: Modifier = Modifier,
     scrollState: LazyListState,
     shadersList: List<ShaderPackInfo>?,
-    selectedPacks: List<ShaderPackInfo>,
+    selectedPacks: Set<ShaderPackInfo>,
     updateChecker: ContentUpdateChecker,
-    removeFromSelected: (ShaderPackInfo) -> Unit,
-    addToSelected: (ShaderPackInfo) -> Unit,
+    onToggleSelect: (ShaderPackInfo) -> Unit,
     updateOperation: (ShaderOperation) -> Unit
 ) {
     shadersList?.let { list ->
@@ -640,7 +547,10 @@ private fun ShadersList(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 state = scrollState, flingBehavior = LenisFling,
             ) {
-                items(list) { info ->
+                items(
+                    items = list,
+                    key = { it.key }
+                ) { info ->
                     ShaderPackItem(
                         modifier = Modifier
                             .zoomFadeIn()
@@ -650,11 +560,7 @@ private fun ShadersList(
                         selected = selectedPacks.contains(info),
                         hasUpdate = updateChecker.hasUpdate(info.file),
                         onClick = {
-                            if (selectedPacks.contains(info)) {
-                                removeFromSelected(info)
-                            } else {
-                                addToSelected(info)
-                            }
+                            onToggleSelect(info)
                         },
                         updateOperation = updateOperation
                     )
@@ -836,9 +742,6 @@ private fun ShaderOperation(
 ) {
     when (shaderOperation) {
         is ShaderOperation.None -> {}
-        is ShaderOperation.Progress -> {
-            ProgressDialog()
-        }
         is ShaderOperation.Rename -> {
             val info = shaderOperation.info
             FileNameInputDialog(

@@ -65,10 +65,8 @@ import androidx.compose.material3.nonInteractiveScrollbar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,6 +81,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.movtery.zalithlauncher.R
@@ -97,7 +96,6 @@ import com.movtery.zalithlauncher.ui.components.CardTitleLayout
 import com.movtery.zalithlauncher.ui.components.ContentCheckBox
 import com.movtery.zalithlauncher.ui.components.EdgeDirection
 import com.movtery.zalithlauncher.ui.components.IconTextButton
-import com.movtery.zalithlauncher.ui.components.ProgressDialog
 import com.movtery.zalithlauncher.ui.components.PullToRefreshLayout
 import com.movtery.zalithlauncher.ui.components.ScalingLabel
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
@@ -121,18 +119,15 @@ import com.movtery.zalithlauncher.ui.screens.content.versions.elements.LoadingSt
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.MinecraftColorTextNormal
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.ResourcePackFilter
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.ResourcePackOperation
-import com.movtery.zalithlauncher.ui.screens.content.versions.elements.filterPacks
 import com.movtery.zalithlauncher.ui.screens.content.versions.layouts.VersionChunkBackground
+import com.movtery.zalithlauncher.ui.screens.content.versions.manager.ContentManager
 import com.movtery.zalithlauncher.ui.theme.itemColor
 import com.movtery.zalithlauncher.ui.theme.onItemColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
-import com.movtery.zalithlauncher.utils.file.FolderFileCounter
 import com.movtery.zalithlauncher.utils.file.formatFileSize
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.apache.commons.io.FileUtils
@@ -142,136 +137,58 @@ import com.movtery.zalithlauncher.ui.screens.content.versions.elements.UpdateAva
 import java.io.File
 
 private class ResourcePackManageViewModel(
-    val resourcePackDir: File
+    private val resourcePackDir: File
 ) : ViewModel() {
+    val contentManager = ContentManager<ResourcePackInfo>(
+        scope = viewModelScope,
+        contentDir = resourcePackDir,
+        readAll = {
+            withContext(Dispatchers.IO) {
+                buildList {
+                    resourcePackDir.listFiles()?.forEach { file ->
+                        parseResourcePack(file)?.let { add(it) }
+                    }
+                }
+            }
+        },
+        supportedSortBy = listOf(SortByEnum.Name, SortByEnum.FileModifiedTime),
+        sortKeyProvider = { info, sortBy ->
+            when (sortBy) {
+                SortByEnum.Name -> listOf(info.displayName)
+                // 修改时间在升序时最新优先，保持原有展示行为
+                SortByEnum.FileModifiedTime -> listOf(-info.file.lastModified())
+                else -> error("This sorting method is not supported: $sortBy")
+            }
+        },
+        sortByUnit = MiscSettings.resourcePackSortBy,
+        ascendingUnit = MiscSettings.resourcePackSortAscending
+    )
+
     var packFilter by mutableStateOf(ResourcePackFilter(false, ""))
-        private set
-
-    var allPacks by mutableStateOf<List<ResourcePackInfo>>(emptyList())
-        private set
-    var filteredPacks by mutableStateOf<List<ResourcePackInfo>?>(null)
-        private set
-
-    var packState by mutableStateOf<LoadingState>(LoadingState.None)
         private set
 
     val updateChecker = ContentUpdateChecker()
 
-    /**
-     * 已选择的文件
-     */
-    val selectedPacks = mutableStateListOf<ResourcePackInfo>()
+    fun updateFilter(filter: ResourcePackFilter) {
+        packFilter = filter
+        contentManager.updateQuery(filter.filterName)
+        contentManager.setExtraFilter { !filter.onlyShowValid || it.isValid }
+    }
 
     /**
      * 删除所有已选择文件的操作流程
      */
     var deleteAllOperation by mutableStateOf<DeleteAllOperation>(DeleteAllOperation.None)
 
-    /** 临时记录的资源包数量 */
-    private var packCount = FolderFileCounter(resourcePackDir)
-
-    /**
-     * 全选所有文件
-     */
-    fun selectAllFiles() {
-        filteredPacks?.forEach { pack ->
-            if (!selectedPacks.contains(pack)) selectedPacks.add(pack)
+    /** 在 ViewModel 的生命周期协程内调用 */
+    fun doInScope(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            block()
         }
-    }
-
-    fun clearSelected() {
-        filteredPacks?.let {
-            selectedPacks.removeAll(it)
-        }
-    }
-
-    private var job: Job? = null
-    /**
-     * @param checkCount 刷新目录内文件数量记录
-     */
-    fun refresh(
-        checkCount: Boolean = true
-    ) {
-        job = viewModelScope.launch {
-            packState = LoadingState.Loading
-            selectedPacks.clear()
-            if (checkCount) packCount.checkDir()
-
-            withContext(Dispatchers.IO) {
-                val tempList = mutableListOf<ResourcePackInfo>()
-                try {
-                    resourcePackDir.listFiles()?.forEach { file ->
-                        parseResourcePack(file)?.let {
-                            ensureActive()
-                            tempList.add(it)
-                        }
-                    }
-                } catch (_: CancellationException) {
-                    return@withContext
-                }
-                allPacks = tempList.sortedBy { it.rawName }
-                filterPacks()
-            }
-
-            packState = LoadingState.None
-            job = null
-        }
-    }
-
-    fun checkCountAndRefresh() {
-        val isUnchecked = packCount.isUnchecked()
-        if (packCount.checkDir() && !isUnchecked && job == null) {
-            refresh(checkCount = false)
-        }
-    }
-
-    init {
-        refresh(checkCount = false)
-    }
-
-    fun updateFilter(filter: ResourcePackFilter) {
-        this.packFilter = filter
-        filterPacks()
-    }
-
-    fun updateSortBy(sortByEnum: SortByEnum) {
-        MiscSettings.resourcePackSortBy.save(sortByEnum)
-        filterPacks()
-    }
-
-    fun updateSortOrder() {
-        val ascending = MiscSettings.resourcePackSortAscending
-        ascending.save(!ascending.flow.value)
-        filterPacks()
-    }
-
-    val supportedSortByEnums = listOf(
-        SortByEnum.Name, SortByEnum.FileModifiedTime
-    )
-
-    private fun filterPacks() {
-        val sortByEnum = MiscSettings.resourcePackSortBy.flow.value
-        val isAscending = MiscSettings.resourcePackSortAscending.flow.value
-        filteredPacks = allPacks
-            .takeIf { it.isNotEmpty() }
-            ?.filterPacks(packFilter)
-            ?.sortedWith { o1, o2 ->
-                val value = when (sortByEnum) {
-                    SortByEnum.Name -> o1.displayName.compareTo(o2.displayName)
-                    SortByEnum.FileModifiedTime -> o2.file.lastModified().compareTo(o1.file.lastModified())
-                    else -> error("This sorting method is not supported: $sortByEnum")
-                }
-                if (isAscending) {
-                    value
-                } else {
-                    -value
-                }
-            }
     }
 
     override fun onCleared() {
-        job?.cancel()
-        job = null
+        viewModelScope.cancel()
     }
 }
 
@@ -313,44 +230,50 @@ fun ResourcePackManageScreen(
         val viewModel = rememberResourcePackManageViewModel(resourcePackDir, version)
         val checkScope = rememberCoroutineScope()
 
+        val contentManager = viewModel.contentManager
+
+        val loadingState by contentManager.loadingState.collectAsStateWithLifecycle()
+        val filteredItems by contentManager.filteredItems.collectAsStateWithLifecycle()
+        val selectedItems by contentManager.selected.collectAsStateWithLifecycle()
+
         LaunchedEffect(Unit) {
-            viewModel.checkCountAndRefresh()
+            contentManager.checkCountAndRefresh()
         }
 
         DeleteAllOperation(
             operation = viewModel.deleteAllOperation,
             changeOperation = { viewModel.deleteAllOperation = it },
             submitError = submitError,
-            onRefresh = { viewModel.refresh() }
+            onDeleted = {
+                contentManager.removeAllByFile(selectedItems.map { it.file })
+            }
         )
 
         val ctx = rememberAnimatedContext(isVisible = isVisible)
-        val operationScope = rememberCoroutineScope()
 
         var resourcePackOperation by remember { mutableStateOf<ResourcePackOperation>(ResourcePackOperation.None) }
-        fun runProgress(task: () -> Unit) {
-            operationScope.launch(Dispatchers.IO) {
-                resourcePackOperation = ResourcePackOperation.Progress
-                task()
-                resourcePackOperation = ResourcePackOperation.None
-                viewModel.refresh()
-            }
-        }
         ResourcePackOperation(
             resourcePackDir = resourcePackDir,
             resourcePackOperation = resourcePackOperation,
             updateOperation = { resourcePackOperation = it },
             onRename = { newName, packInfo ->
-                runProgress {
-                    val extension = if (packInfo.file.isFile) {
-                        ".${packInfo.file.extension}"
-                    } else ""
-                    packInfo.file.renameTo(File(resourcePackDir, "$newName$extension"))
+                viewModel.doInScope {
+                    withContext(Dispatchers.IO) {
+                        val file = packInfo.file
+                        val extension = if (file.isFile) {
+                            ".${file.extension}"
+                        } else ""
+                        val newFile = File(resourcePackDir, "$newName$extension")
+                        if (file.renameTo(newFile)) {
+                            val newInfo = parseResourcePack(newFile) ?: packInfo.copy(file = newFile)
+                            contentManager.replaceItem(packInfo, newInfo)
+                        }
+                    }
                 }
             },
             onDelete = { packInfo ->
-                runProgress {
-                    FileUtils.deleteQuietly(packInfo.file)
+                viewModel.doInScope {
+                    contentManager.delete(packInfo)
                 }
             }
         )
@@ -367,43 +290,42 @@ fun ResourcePackManageScreen(
                     modifier = Modifier.fillMaxWidth(),
                     packFilter = viewModel.packFilter,
                     changePackFilter = { viewModel.updateFilter(it) },
-                    supportedSortByEnums = viewModel.supportedSortByEnums,
+                    supportedSortByEnums = contentManager.supportedSortBy,
                     sortByEnum = MiscSettings.resourcePackSortBy.state,
-                    onSortByChanged = { viewModel.updateSortBy(it) },
+                    onSortByChanged = { contentManager.updateSortBy(it) },
                     isAscending = MiscSettings.resourcePackSortAscending.state,
-                    onToggleSortOrder = { viewModel.updateSortOrder() },
+                    onToggleSortOrder = { contentManager.toggleSortOrder() },
                     resourcePackDir = resourcePackDir,
                     onDeleteAll = {
-                        val selected = viewModel.selectedPacks
                         if (
                             viewModel.deleteAllOperation == DeleteAllOperation.None &&
-                            selected.isNotEmpty()
+                            selectedItems.isNotEmpty()
                         ) {
                             viewModel.deleteAllOperation = DeleteAllOperation.Warning(
-                                files = selected.map { pack ->
+                                files = selectedItems.map { pack ->
                                     pack.file
                                 }
                             )
                         }
                     },
-                    isFilesSelected = viewModel.selectedPacks.isNotEmpty(),
-                    onSelectAll = { viewModel.selectAllFiles() },
-                    onClearFilesSelected = { viewModel.clearSelected() },
+                    isFilesSelected = selectedItems.isNotEmpty(),
+                    onSelectAll = { contentManager.selectAll() },
+                    onClearFilesSelected = { contentManager.clearSelection() },
                     swapToDownload = swapToDownload,
                     onRefresh = {
-                        viewModel.refresh()
+                        contentManager.refresh()
                     },
                     updateChecker = viewModel.updateChecker,
                     onCheckUpdates = {
                         version.getVersionInfo()?.minecraftVersion?.let { mc ->
-                            viewModel.updateChecker.check(checkScope, viewModel.allPacks.map { it.file }, mc)
+                            viewModel.updateChecker.check(checkScope, contentManager.allItems.value.map { it.file }, mc)
                         }
                     },
                     onUpdateAll = {
-                        viewModel.updateChecker.updateAll(checkScope, viewModel.allPacks.map { it.file }) { viewModel.refresh() }
+                        viewModel.updateChecker.updateAll(checkScope, contentManager.allItems.value.map { it.file }) { contentManager.refresh() }
                     },
                     submitError = submitError,
-                    enabled = viewModel.packState is LoadingState.None,
+                    enabled = loadingState is LoadingState.None,
                 )
 
                 //kept outside the loading switch so the scroll position survives a reload (e.g. after deleting)
@@ -414,19 +336,18 @@ fun ResourcePackManageScreen(
                         .fillMaxWidth()
                         .weight(1f),
                     isRefreshing = false,
-                    enabled = viewModel.packState !is LoadingState.Loading,
-                    onRefresh = viewModel::refresh,
+                    enabled = loadingState !is LoadingState.Loading,
+                    onRefresh = { contentManager.refresh() },
                 ) {
-                    when (viewModel.packState) {
+                    when (loadingState) {
                         is LoadingState.None -> {
                             ResourcePackList(
                                 modifier = Modifier.fillMaxSize(),
                                 scrollState = listState,
-                                packList = viewModel.filteredPacks,
-                                selectedPacks = viewModel.selectedPacks,
+                                packList = filteredItems,
+                                selectedPacks = selectedItems,
                                 updateChecker = viewModel.updateChecker,
-                                removeFromSelected = { viewModel.selectedPacks.remove(it) },
-                                addToSelected = { viewModel.selectedPacks.add(it) },
+                                onToggleSelect = { contentManager.toggleSelected(it) },
                                 updateOperation = { resourcePackOperation = it }
                             )
                         }
@@ -643,10 +564,9 @@ private fun ResourcePackList(
     modifier: Modifier = Modifier,
     scrollState: LazyListState,
     packList: List<ResourcePackInfo>?,
-    selectedPacks: List<ResourcePackInfo>,
+    selectedPacks: Set<ResourcePackInfo>,
     updateChecker: ContentUpdateChecker,
-    removeFromSelected: (ResourcePackInfo) -> Unit,
-    addToSelected: (ResourcePackInfo) -> Unit,
+    onToggleSelect: (ResourcePackInfo) -> Unit,
     updateOperation: (ResourcePackOperation) -> Unit
 ) {
     packList?.let { list ->
@@ -659,7 +579,10 @@ private fun ResourcePackList(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 state = scrollState, flingBehavior = LenisFling,
             ) {
-                items(list) { pack ->
+                items(
+                    items = list,
+                    key = { it.key }
+                ) { pack ->
                     ResourcePackItemLayout(
                         modifier = Modifier
                             .zoomFadeIn()
@@ -669,11 +592,7 @@ private fun ResourcePackList(
                         selected = selectedPacks.contains(pack),
                         hasUpdate = updateChecker.hasUpdate(pack.file),
                         onClick = {
-                            if (selectedPacks.contains(pack)) {
-                                removeFromSelected(pack)
-                            } else {
-                                addToSelected(pack)
-                            }
+                            onToggleSelect(pack)
                         },
                         updateOperation = updateOperation
                     )
@@ -898,9 +817,6 @@ private fun ResourcePackOperation(
 ) {
     when (resourcePackOperation) {
         is ResourcePackOperation.None -> {}
-        is ResourcePackOperation.Progress -> {
-            ProgressDialog()
-        }
         is ResourcePackOperation.RenamePack -> {
             val packInfo = resourcePackOperation.packInfo
             FileNameInputDialog(
