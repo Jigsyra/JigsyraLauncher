@@ -81,6 +81,8 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
         //初始化任务保活控制器，需在任何任务开始前完成初始化
         TaskKeepAlive.initialize(this)
 
+        if (!isGameProcess()) logLastGameExit()
+
         Thread.setDefaultUncaughtExceptionHandler { thread, th ->
             //game process: a failed background job (download, image, scan) must not kill the running game
             if (isGameProcess() && th !is SplashException && th !is OutOfMemoryError &&
@@ -163,6 +165,19 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
             .addLastModifiedToFileCacheKey(true)
             .crossfade(true)
             .build()
+    }
+
+    /** 记录系统上一次结束 :game 进程的原因（内存不足、原生崩溃等），用于排查强制关闭 */
+    private fun logLastGameExit() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        runCatching {
+            val am = getSystemService(android.app.ActivityManager::class.java)
+            am.getHistoricalProcessExitReasons(packageName, 0, 5)
+                .firstOrNull { it.processName.endsWith(":game") }
+                ?.let {
+                    Logger.info("GameExit", "reason=${it.reason} status=${it.status} rssKb=${it.rss} pssKb=${it.pss} desc=${it.description}")
+                }
+        }
     }
 
     private fun initializeData() {
