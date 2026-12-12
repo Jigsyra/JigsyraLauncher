@@ -156,8 +156,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-private const val ContentWeight = 7f
-private const val ActionMenuWeight = 3f
+internal const val ContentWeight = 7f
+internal const val ActionMenuWeight = 3f
 
 /**
  * 操作菜单停泊槽位与屏幕边缘的间距

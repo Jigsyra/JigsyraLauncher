@@ -75,6 +75,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
+import com.movtery.zalithlauncher.ui.screens.content.ActionMenuWeight
+import com.movtery.zalithlauncher.ui.screens.content.ContentWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import com.movtery.zalithlauncher.R
@@ -278,6 +280,10 @@ private fun <E: TitledNavKey> TopBar(
     ) {
         ConstraintLayout(modifier = modifier) {
             val (backCenter, title, endButtons) = createRefs()
+            //the action menu (player model) column spans this share of the width; the four buttons are centered over it
+            val menuShare = ActionMenuWeight / (ActionMenuWeight + ContentWeight)
+            val menuEdge = createGuidelineFromStart(menuShare)
+            val contentEdge = createGuidelineFromStart(1f - menuShare)
 
             val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
 
@@ -391,8 +397,14 @@ private fun <E: TitledNavKey> TopBar(
                         if (parentRes == null) {
                             //home screen: the four buttons sit above the player model, on the side the action menu is docked
                             when (menuSide) {
-                                ActionMenuSide.END -> end.linkTo(parent.end, margin = 12.dp)
-                                ActionMenuSide.START -> start.linkTo(parent.start, margin = 200.dp)
+                                ActionMenuSide.END -> {
+                                    start.linkTo(contentEdge)
+                                    end.linkTo(parent.end)
+                                }
+                                ActionMenuSide.START -> {
+                                    start.linkTo(parent.start)
+                                    end.linkTo(menuEdge)
+                                }
                                 ActionMenuSide.CENTER -> {
                                     start.linkTo(parent.start)
                                     end.linkTo(parent.end)
