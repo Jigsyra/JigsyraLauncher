@@ -139,92 +139,107 @@ fun InGameContentDialog(
             color = backgroundColor() //与启动器页面同底色，卡片才有层次
         ) {
             Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-            Column(Modifier.fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onDismiss) {
-                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.generic_close))
-                }
-                Text(
-                    modifier = Modifier.padding(start = 12.dp),
-                    text = stringResource(R.string.in_game_content_title),
-                    style = MaterialTheme.typography.titleLarge
-                )
-            }
-            Row(Modifier.weight(1f).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SideBarColumn(Modifier.fillMaxHeight(), width = 168.dp, collapsible = true) {
-                    listOf(
-                        R.string.sidebar_group_content to downloadTabs,
-                        R.string.in_game_content_group_installed to installedTabs
-                    ).forEach { (title, group) ->
-                        SideBarSection(title) {
-                            group.forEach { t ->
-                                val i = tabs.indexOf(t)
-                                SideBarRow(
-                                    selected = i == tab,
-                                    onClick = { tab = i },
-                                    icon = { Icon(painterResource(t.icon), stringResource(t.label)) },
-                                    label = stringResource(t.label)
-                                )
+                Column(Modifier.fillMaxSize()) {
+                    //标题栏
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = onDismiss) {
+                            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.generic_close))
+                        }
+                        Text(
+                            modifier = Modifier.padding(start = 8.dp),
+                            text = stringResource(R.string.in_game_content_title),
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    }
+                    //侧边栏 + 内容区，底部留出与两侧相同的间距
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        SideBarColumn(Modifier.fillMaxHeight(), width = 168.dp, collapsible = true) {
+                            listOf(
+                                R.string.sidebar_group_content to downloadTabs,
+                                R.string.in_game_content_group_installed to installedTabs
+                            ).forEach { (title, group) ->
+                                SideBarSection(title) {
+                                    group.forEach { t ->
+                                        val i = tabs.indexOf(t)
+                                        SideBarRow(
+                                            selected = i == tab,
+                                            onClick = { tab = i },
+                                            icon = { Icon(painterResource(t.icon), stringResource(t.label)) },
+                                            label = stringResource(t.label)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        Box(Modifier.weight(1f).fillMaxHeight()) {
+                            CompositionLocalProvider(LocalCardQuickDownload provides true) {
+                                val installedKind = tabs[tab].installed
+                                if (installedKind != null) {
+                                    InstalledContent(version, installedKind, onToast)
+                                } else {
+                                    when (tabs[tab].classes) {
+                                        PlatformClasses.MOD -> {
+                                            val key = remember { NestedNavKey.DownloadMod() }
+                                            SearchModScreen(
+                                                mainScreenKey = downloadKey,
+                                                downloadScreenKey = key,
+                                                downloadModScreenKey = key,
+                                                downloadModScreenCurrentKey = NormalNavKey.SearchMod,
+                                                onQuickDownload = onQuick(PlatformClasses.MOD)
+                                            )
+                                        }
+                                        PlatformClasses.RESOURCE_PACK -> {
+                                            val key = remember { NestedNavKey.DownloadResourcePack() }
+                                            SearchResourcePackScreen(
+                                                mainScreenKey = downloadKey,
+                                                downloadScreenKey = key,
+                                                downloadResourcePackScreenKey = key,
+                                                downloadResourcePackScreenCurrentKey = NormalNavKey.SearchResourcePack,
+                                                onQuickDownload = onQuick(PlatformClasses.RESOURCE_PACK)
+                                            )
+                                        }
+                                        PlatformClasses.SAVES -> {
+                                            val key = remember { NestedNavKey.DownloadSaves() }
+                                            SearchSavesScreen(
+                                                mainScreenKey = downloadKey,
+                                                downloadScreenKey = key,
+                                                downloadSavesScreenKey = key,
+                                                downloadSavesScreenCurrentKey = NormalNavKey.SearchSaves,
+                                                onQuickDownload = onQuick(PlatformClasses.SAVES)
+                                            )
+                                        }
+                                        PlatformClasses.SHADERS -> {
+                                            val key = remember { NestedNavKey.DownloadShaders() }
+                                            SearchShadersScreen(
+                                                mainScreenKey = downloadKey,
+                                                downloadScreenKey = key,
+                                                downloadShadersScreenKey = key,
+                                                downloadShadersScreenCurrentKey = NormalNavKey.SearchShaders,
+                                                onQuickDownload = onQuick(PlatformClasses.SHADERS)
+                                            )
+                                        }
+                                        else -> Unit
+                                    }
+                                }
                             }
                         }
                     }
                 }
-                Box(Modifier.weight(1f).fillMaxSize()) {
-                    CompositionLocalProvider(LocalCardQuickDownload provides true) {
-                    val installedKind = tabs[tab].installed
-                    if (installedKind != null) InstalledContent(version, installedKind, onToast) else
-                    when (tabs[tab].classes) {
-                        PlatformClasses.MOD -> {
-                            val key = remember { NestedNavKey.DownloadMod() }
-                            SearchModScreen(
-                                mainScreenKey = downloadKey,
-                                downloadScreenKey = key,
-                                downloadModScreenKey = key,
-                                downloadModScreenCurrentKey = NormalNavKey.SearchMod,
-                                onQuickDownload = onQuick(PlatformClasses.MOD)
-                            )
-                        }
-                        PlatformClasses.RESOURCE_PACK -> {
-                            val key = remember { NestedNavKey.DownloadResourcePack() }
-                            SearchResourcePackScreen(
-                                mainScreenKey = downloadKey,
-                                downloadScreenKey = key,
-                                downloadResourcePackScreenKey = key,
-                                downloadResourcePackScreenCurrentKey = NormalNavKey.SearchResourcePack,
-                                onQuickDownload = onQuick(PlatformClasses.RESOURCE_PACK)
-                            )
-                        }
-                        PlatformClasses.SAVES -> {
-                            val key = remember { NestedNavKey.DownloadSaves() }
-                            SearchSavesScreen(
-                                mainScreenKey = downloadKey,
-                                downloadScreenKey = key,
-                                downloadSavesScreenKey = key,
-                                downloadSavesScreenCurrentKey = NormalNavKey.SearchSaves,
-                                onQuickDownload = onQuick(PlatformClasses.SAVES)
-                            )
-                        }
-                        PlatformClasses.SHADERS -> {
-                            val key = remember { NestedNavKey.DownloadShaders() }
-                            SearchShadersScreen(
-                                mainScreenKey = downloadKey,
-                                downloadScreenKey = key,
-                                downloadShadersScreenKey = key,
-                                downloadShadersScreenCurrentKey = NormalNavKey.SearchShaders,
-                                onQuickDownload = onQuick(PlatformClasses.SHADERS)
-                            )
-                        }
-                        else -> Unit
-                    }
-                    }
-                }
-            }
-            }
-            // shortcut: pill dimatikan sementara untuk bisect force close saat Install; nyalakan lagi bila bukan penyebab
-            if (SHOW_DOWNLOAD_PILL) DownloadPill(
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
-                tasks = running
-            )
+                // shortcut: pill dimatikan sementara untuk bisect force close saat Install; nyalakan lagi bila bukan penyebab
+                if (SHOW_DOWNLOAD_PILL) DownloadPill(
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
+                    tasks = running
+                )
             }
         }
     }

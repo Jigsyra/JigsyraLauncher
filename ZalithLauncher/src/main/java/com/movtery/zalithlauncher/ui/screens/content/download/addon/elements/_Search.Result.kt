@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.showAddonIcons
 import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import com.movtery.zalithlauncher.ui.components.zoomFadeIn
@@ -476,14 +477,16 @@ fun ResultProjectLayout(
                 .height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
-                modifier = Modifier.align(Alignment.CenterVertically),
-            ) {
-                AddonIcon(
-                    modifier = Modifier.clip(shape = RoundedCornerShape(10.dp)),
-                    size = 72.dp,
-                    iconUrl = iconUrl
-                )
+            if (showAddonIcons) {
+                Box(
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                ) {
+                    AddonIcon(
+                        modifier = Modifier.clip(shape = RoundedCornerShape(10.dp)),
+                        size = 72.dp,
+                        iconUrl = iconUrl
+                    )
+                }
             }
 
             Column(

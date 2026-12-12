@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.favorites
 
+import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.showAddonIcons
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -120,13 +121,15 @@ fun FavoriteProjectLayout(
                 .alpha(if (invalid) 0.5f else 1f),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            AddonIcon(
-                modifier = Modifier
-                    .clip(shape = RoundedCornerShape(10.dp))
-                    .align(Alignment.CenterVertically),
-                size = 72.dp,
-                iconUrl = iconUrl
-            )
+            if (showAddonIcons) {
+                AddonIcon(
+                    modifier = Modifier
+                        .clip(shape = RoundedCornerShape(10.dp))
+                        .align(Alignment.CenterVertically),
+                    size = 72.dp,
+                    iconUrl = iconUrl
+                )
+            }
 
             Column(
                 modifier = Modifier.weight(1f),

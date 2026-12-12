@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.showAddonIcons
 import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.components.LenisFling
@@ -661,13 +662,15 @@ private fun ResourcePackItemLayout(
             modifier = Modifier.padding(all = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            ByteArrayIcon(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(shape = RoundedCornerShape(10.dp)),
-                triggerRefresh = resourcePackInfo,
-                icon = resourcePackInfo.icon
-            )
+            if (showAddonIcons) {
+                ByteArrayIcon(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(shape = RoundedCornerShape(10.dp)),
+                    triggerRefresh = resourcePackInfo,
+                    icon = resourcePackInfo.icon
+                )
+            }
 
             Column(
                 modifier = Modifier.weight(1f),

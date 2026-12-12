@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.showAddonIcons
 import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.components.LenisFling
@@ -1211,11 +1212,13 @@ private fun ModItemLayout(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             //模组的封面图标
-            ModIcon(
-                modifier = Modifier.clip(shape = RoundedCornerShape(10.dp)),
-                mod = mod,
-                iconSize = 48.dp
-            )
+            if (showAddonIcons) {
+                ModIcon(
+                    modifier = Modifier.clip(shape = RoundedCornerShape(10.dp)),
+                    mod = mod,
+                    iconSize = 48.dp
+                )
+            }
 
             val isDisabled = mod.localMod.file.isDisabled()
 

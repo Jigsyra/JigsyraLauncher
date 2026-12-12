@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.download
 
+import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.showAddonIcons
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
@@ -647,14 +648,16 @@ private fun ProjectInfo(
                                     .padding(top = 32.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                AddonIcon(
-                                    modifier = Modifier.clip(shape = RoundedCornerShape(10.dp)),
-                                    size = 72.dp,
-                                    iconUrl = iconUrl
-                                )
+                                if (showAddonIcons) {
+                                    AddonIcon(
+                                        modifier = Modifier.clip(shape = RoundedCornerShape(10.dp)),
+                                        size = 72.dp,
+                                        iconUrl = iconUrl
+                                    )
+                                }
                                 //标题、简介
                                 Column(
-                                    modifier = Modifier.padding(top = 8.dp),
+                                    modifier = Modifier.padding(top = if (showAddonIcons) 8.dp else 0.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.showAddonIcons
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.annotation.StringRes
 import androidx.compose.foundation.gestures.Orientation
@@ -617,11 +618,13 @@ private fun AddonUnavailableDependencyItem(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                AddonIcon(
-                    modifier = Modifier.clip(shape = RoundedCornerShape(10.dp)),
-                    size = 48.dp,
-                    iconUrl = null
-                )
+                if (showAddonIcons) {
+                    AddonIcon(
+                        modifier = Modifier.clip(shape = RoundedCornerShape(10.dp)),
+                        size = 48.dp,
+                        iconUrl = null
+                    )
+                }
                 Text(
                     modifier = Modifier.weight(1f),
                     text = title,
@@ -695,12 +698,14 @@ private fun AddonVersionDependencyItem(
             Column(
                 modifier = Modifier.fillMaxHeight()
             ) {
-                AddonIcon(
-                    modifier = Modifier.clip(shape = RoundedCornerShape(10.dp)),
-                    size = 48.dp,
-                    iconUrl = iconUrl
-                )
-                Spacer(modifier = Modifier.weight(1f))
+                if (showAddonIcons) {
+                    AddonIcon(
+                        modifier = Modifier.clip(shape = RoundedCornerShape(10.dp)),
+                        size = 48.dp,
+                        iconUrl = iconUrl
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                }
                 Checkbox(
                     modifier = Modifier.height(24.dp),
                     checked = checked,

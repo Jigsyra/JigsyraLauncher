@@ -219,6 +219,11 @@ private fun BasicIdentifier(
 }
 
 /**
+ * 游戏内（:game 进程）不显示任何封面图标，布局随之收紧
+ */
+val showAddonIcons: Boolean = !isGameProcess()
+
+/**
  * 资源封面网络图标
  * @param iconUrl 图标链接
  */

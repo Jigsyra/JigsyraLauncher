@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions.elements
 
+import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.showAddonIcons
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.content.Context
 import androidx.compose.foundation.gestures.Orientation
@@ -379,11 +380,13 @@ private fun ModsUpdateEntryItem(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AddonIcon(
-                    modifier = Modifier.clip(shape = RoundedCornerShape(12.dp)),
-                    size = 52.dp,
-                    iconUrl = data.project.iconUrl
-                )
+                if (showAddonIcons) {
+                    AddonIcon(
+                        modifier = Modifier.clip(shape = RoundedCornerShape(12.dp)),
+                        size = 52.dp,
+                        iconUrl = data.project.iconUrl
+                    )
+                }
 
                 Column(
                     modifier = Modifier.weight(1f)
