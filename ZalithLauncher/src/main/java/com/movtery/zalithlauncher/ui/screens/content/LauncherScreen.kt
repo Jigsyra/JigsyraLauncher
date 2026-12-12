@@ -184,7 +184,8 @@ fun LauncherScreen(
         currentKey = backStackViewModel.mainScreen.currentKey
     ) { isVisible ->
         val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-        val dockedSide = LauncherSettings.launcherActionMenuSide.state
+        //CENTER was removed; a saved CENTER falls back to END
+        val dockedSide = LauncherSettings.launcherActionMenuSide.state.takeUnless { it == ActionMenuSide.CENTER } ?: ActionMenuSide.END
         val dragState = rememberActionMenuDragState(
             onCommit = { side -> LauncherSettings.launcherActionMenuSide.save(side) }
         )

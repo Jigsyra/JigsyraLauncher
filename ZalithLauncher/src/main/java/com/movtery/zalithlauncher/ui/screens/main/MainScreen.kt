@@ -269,7 +269,7 @@ private fun <E: TitledNavKey> TopBar(
     changeExpandedState: () -> Unit,
 ) {
     val festivals = LocalFestivals.current
-    val menuSide = LauncherSettings.launcherActionMenuSide.state
+    val menuSide = LauncherSettings.launcherActionMenuSide.state.takeUnless { it == ActionMenuSide.CENTER } ?: ActionMenuSide.END
 
     val inMultiplayerScreen = mainScreenKey is NormalNavKey.Multiplayer
     val inDownloadScreen = mainScreenKey is NestedNavKey.Download

@@ -268,14 +268,9 @@ class ActionMenuDragState(
         if (!floating) return
         val finger = position - parentOrigin
         cardPosition = cardPositionAtGrab + (finger - fingerAtGrab)
-        //手指位于屏幕左/中/右三分之一来判断预览停泊侧
-        val physicalLeft = finger.x < parentWidthPx / 3f
-        val physicalRight = finger.x > parentWidthPx * 2f / 3f
-        val side = when {
-            !physicalLeft && !physicalRight -> ActionMenuSide.CENTER
-            isRtl == physicalLeft -> ActionMenuSide.END
-            else -> ActionMenuSide.START
-        }
+        //手指位于屏幕左/右半边来判断预览停泊侧
+        val physicalLeft = finger.x < parentWidthPx / 2f
+        val side = if (isRtl == physicalLeft) ActionMenuSide.END else ActionMenuSide.START
         if (side != previewSide) {
             previewSide = side
             animatePreviewTo(previewShiftTargetOf(side))

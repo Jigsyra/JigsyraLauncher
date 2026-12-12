@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.R
@@ -61,12 +62,12 @@ private object NotepadStore {
  * shortcut: 写死在代码里，发版时手动加一条；条目多了再改成读 assets。
  */
 private val changelog = listOf(
-    "Unofficial build: ZalithLauncher2 Plus" to listOf(
-        "In-game content download: mods, resource packs, saves and shaders without leaving the game",
-        "Installed list in game: toggle, delete, and reload resource packs with F3+T",
-        "Modpack and datapack update check",
+    "Plus" to listOf(
+        "Updated to upstream ZalithLauncher2 2.9.3",
+        "In-game download content for mods, resource packs, saves and shaders, without icons",
+        "In-game installed list: toggle, delete, and reload resource packs with F3+T",
+        "Update check for mods, resource packs, shaders, saves and datapacks",
         "Notepad, playtime and changelog cards on the home screen",
-        "Game version filter lists 26.4; 32 results per page; GUI scale below 1",
     ),
 )
 
@@ -93,6 +94,7 @@ fun NotepadCard() = HomeInfoCard {
     )
     OutlinedTextField(
         modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
         value = text,
         onValueChange = {
             text = it
@@ -161,7 +163,9 @@ fun ChangelogCard() = HomeInfoCard {
     if (!expanded) {
         Text(
             modifier = Modifier.alpha(0.7f),
-            text = changelog.first().first,
+            text = changelog.first().second.first(),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.bodySmall
         )
     }
