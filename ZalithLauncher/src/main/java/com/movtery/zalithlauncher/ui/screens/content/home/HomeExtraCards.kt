@@ -75,7 +75,7 @@ private val changelog = listOf(
 private fun HomeInfoCard(content: @Composable () -> Unit) {
     BackgroundCard(
         modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge
+        shape = MaterialTheme.shapes.medium
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

@@ -142,6 +142,7 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.CommonVersionInfoL
 import com.movtery.zalithlauncher.ui.screens.content.elements.PlayerFace
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
 import com.movtery.zalithlauncher.ui.screens.content.home.HomeGrid
+import com.movtery.zalithlauncher.ui.screens.content.home.ActionMenuDragState
 import com.movtery.zalithlauncher.ui.screens.content.home.LocalActionMenuDrag
 import com.movtery.zalithlauncher.ui.screens.content.home.actionMenuDragAnchor
 import com.movtery.zalithlauncher.ui.screens.content.home.actionMenuDragExclusion
@@ -671,6 +672,7 @@ private fun PetModelContent(
     var showAnimMenu by remember { mutableStateOf(false) }
     var playRequest by remember { mutableStateOf<PetPlayRequest?>(null) }
 
+    val menuDrag = LocalActionMenuDrag.current as? ActionMenuDragState
     BoxWithConstraints(
         modifier = modifier.pointerInput(Unit) {
             var dragged = 0f
@@ -678,10 +680,10 @@ private fun PetModelContent(
                 onDragStart = { dragged = 0f },
                 onDragEnd = {
                     //swipe left brings the right-hand skin to the middle
-                    if (abs(dragged) > 56.dp.toPx()) onSwipe(if (dragged < 0) 1 else -1)
+                    if (menuDrag?.floating != true && abs(dragged) > 56.dp.toPx()) onSwipe(if (dragged < 0) 1 else -1)
                 }
-            ) { change, amount ->
-                change.consume()
+            ) { _, amount ->
+                //do not consume: the card long-press drag on the parent must keep receiving these moves
                 dragged += amount
             }
         }
