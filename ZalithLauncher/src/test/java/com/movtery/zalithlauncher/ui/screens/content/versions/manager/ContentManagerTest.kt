@@ -352,6 +352,8 @@ class ContentManagerTest {
         assertTrue(b.delete())
         manager.removeAllByFile(listOf(File(dir, "a.jar"), File(dir, "b.jar")))
 
+        //filteredItems is derived on Dispatchers.Default, so wait for it instead of reading right away
+        manager.awaitFilteredNames(listOf("c.jar"))
         assertEquals(listOf("c.jar"), manager.filteredNames())
         assertEquals(setOf("c.jar"), manager.selected.value.map { it.file.name }.toSet())
     }
