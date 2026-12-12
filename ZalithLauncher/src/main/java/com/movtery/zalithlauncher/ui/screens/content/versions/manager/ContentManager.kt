@@ -27,6 +27,7 @@ import com.movtery.zalithlauncher.utils.file.FolderFileCounter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -138,7 +139,9 @@ class ContentManager<T : ManagedContent>(
      */
     fun refresh(checkCount: Boolean = true) {
         refreshJob?.cancel()
-        refreshJob = scope.launch {
+        // LAZY: refreshJob must be assigned before the body runs, otherwise a fast read finishes first,
+        // finally sees a stale refreshJob and leaves loadingState stuck on Loading
+        val job = scope.launch(start = CoroutineStart.LAZY) {
             val currentJob = coroutineContext[Job]
             _loadingState.value = LoadingState.Loading
             _selected.value = emptySet()
@@ -156,6 +159,8 @@ class ContentManager<T : ManagedContent>(
                 }
             }
         }
+        refreshJob = job
+        job.start()
     }
 
     /**
