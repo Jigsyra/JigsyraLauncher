@@ -30,7 +30,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,7 +41,6 @@ import com.movtery.zalithlauncher.game.version.mod.DISABLED_MOD_SUFFIX
 import com.movtery.zalithlauncher.game.version.resource_pack.parseResourcePack
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
-import com.movtery.zalithlauncher.ui.screens.content.versions.elements.ByteArrayIcon
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.utils.file.formatFileSize
 import com.movtery.zalithlauncher.isGameProcess
@@ -131,12 +129,6 @@ fun InstalledContent(
         )
     }
 
-    val defaultIcon = when (kind) {
-        InstalledKind.MOD -> R.drawable.ic_extension_outlined
-        InstalledKind.RESOURCE_PACK -> R.drawable.ic_unknown_pack
-        InstalledKind.SHADER -> R.drawable.ic_lightbulb
-    }
-
     Column(Modifier.fillMaxSize().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val list = items
         if (kind == InstalledKind.RESOURCE_PACK) {
@@ -159,11 +151,6 @@ fun InstalledContent(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                ByteArrayIcon(
-                                    modifier = Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)),
-                                    icon = item.icon,
-                                    defaultIcon = defaultIcon
-                                )
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(item.subtitle, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -171,13 +158,14 @@ fun InstalledContent(
                                         Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
-                                Switch(checked = item.enabled, enabled = kind != InstalledKind.RESOURCE_PACK, onCheckedChange = { on ->
+                                Switch(checked = item.enabled, onCheckedChange = { on ->
                                     scope.launch(Dispatchers.IO) {
                                         val f = item.file
                                         val target = File(f.parentFile, if (on) f.name.removeSuffix(DISABLED) else f.name + DISABLED)
                                         if (f.renameTo(target)) {
                                             refresh++
-                                            onToast(androidText(R.string.in_game_content_restart_needed), 0)
+                                            if (kind == InstalledKind.RESOURCE_PACK) reloadResourcePacks()
+                                            else onToast(androidText(R.string.in_game_content_restart_needed), 0)
                                         }
                                     }
                                 })
@@ -221,7 +209,6 @@ private suspend fun loadInstalled(version: Version, kind: InstalledKind): List<I
         }.sortedBy { it.title.lowercase() }
 
         InstalledKind.RESOURCE_PACK -> File(gameDir, "resourcepacks").listFiles().orEmpty().let { files ->
-          val selected = selectedResourcePacks(gameDir)
           files.mapNotNull { f ->
             if (f.name.endsWith(DISABLED)) return@mapNotNull InstalledItem(
                 key = f.name, icon = null, title = f.name.removeSuffix(DISABLED).substringBeforeLast('.'),
@@ -239,7 +226,7 @@ private suspend fun loadInstalled(version: Version, kind: InstalledKind): List<I
                     ).joinToString(" · "),
                     description = p.description,
                     file = f,
-                    enabled = "file/${f.name}" in selected
+                    enabled = true
                 )
             }
           }.sortedWith(compareByDescending<InstalledItem> { it.enabled }.thenBy { it.title.lowercase() })
@@ -259,11 +246,3 @@ private suspend fun loadInstalled(version: Version, kind: InstalledKind): List<I
         }.sortedBy { it.title.lowercase() }
     }
 }
-
-/** options.txt 里当前选中的资源包 id（如 "file/xxx.zip"）；游戏内「资源包」界面点完成后才会写入 */
-private fun selectedResourcePacks(gameDir: File): Set<String> = runCatching {
-    val line = File(gameDir, "options.txt").readLines().firstOrNull { it.startsWith("resourcePacks:") }
-        ?: return@runCatching emptySet<String>()
-    val arr = JSONArray(line.removePrefix("resourcePacks:"))
-    (0 until arr.length()).map { arr.getString(it) }.toSet()
-}.getOrDefault(emptySet())

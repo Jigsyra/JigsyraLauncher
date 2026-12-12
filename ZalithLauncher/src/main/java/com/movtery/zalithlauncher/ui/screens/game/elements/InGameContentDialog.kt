@@ -11,11 +11,9 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.ui.toAndroidString
-import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.LocalCardQuickDownload
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -182,7 +180,7 @@ fun InGameContentDialog(
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxHeight()) {
-                            CompositionLocalProvider(LocalCardQuickDownload provides true) {
+                            run {
                                 val installedKind = tabs[tab].installed
                                 if (installedKind != null) {
                                     InstalledContent(version, installedKind, onToast)
