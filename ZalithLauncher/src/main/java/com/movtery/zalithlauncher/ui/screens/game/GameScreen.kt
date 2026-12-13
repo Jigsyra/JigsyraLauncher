@@ -649,6 +649,7 @@ fun GameScreen(
     if (showContentDialog && isGameRendering) {
         InGameContentDialog(
             version = version,
+            eventViewModel = eventViewModel,
             onDismiss = { showContentDialog = false },
             onToast = { text, duration -> eventViewModel.sendToast(text, duration) }
         )

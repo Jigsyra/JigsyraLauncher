@@ -257,6 +257,7 @@ private fun PageController(
                         .padding(start = 2.dp, end = 8.dp)
                         .width(72.dp),
                     value = numberText,
+                    textStyle = MaterialTheme.typography.labelLarge,
                     onValueChange = onValueChange@ { value ->
                         if (page.totalPage <= 0) return@onValueChange
                         val number0 = if (value.isEmptyOrBlank()) {

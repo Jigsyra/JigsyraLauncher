@@ -54,6 +54,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.viewmodel.EventViewModel
+import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
+import com.movtery.zalithlauncher.ui.screens.content.download.DownloadShadersScreen
+import com.movtery.zalithlauncher.ui.screens.content.download.DownloadSavesScreen
+import com.movtery.zalithlauncher.ui.screens.content.download.DownloadResourcePackScreen
+import com.movtery.zalithlauncher.ui.screens.content.download.DownloadModScreen
+import com.movtery.zalithlauncher.ui.screens.TitledNavKey
+import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.activity.compose.BackHandler
 import com.movtery.zalithlauncher.ui.theme.backgroundColor
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformClasses
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformSearchData
@@ -105,24 +120,41 @@ private val tabs = downloadTabs + installedTabs
 @Composable
 fun InGameContentDialog(
     version: Version,
+    eventViewModel: EventViewModel,
     onDismiss: () -> Unit,
     onToast: (AndroidStringText, Int) -> Unit
 ) {
     var tab by remember { mutableIntStateOf(0) }
-    var quickOperation by remember { mutableStateOf<QuickDownloadOperation>(QuickDownloadOperation.None) }
-    QuickDownloadOperation(
-        operation = quickOperation,
-        changeOperation = { quickOperation = it },
-        submitError = { onToast(androidText(R.string.in_game_content_failed), 1) }
-    )
+    val submitError: (ErrorViewModel.ThrowableMessage) -> Unit = { onToast(androidText(R.string.in_game_content_failed), 1) }
 
-    //搜索屏幕通过「屏幕 Key == 当前 Key」判断可见性，这里让两者相同即可
+    //复用启动器的 Download*Screen（详情页、已安装标记、快捷下载），屏幕通过「屏幕 Key == 当前 Key」判断可见性
     val downloadKey = remember { NestedNavKey.Download() }
-    val onQuick: (PlatformClasses) -> (PlatformSearchData) -> Unit = { classes ->
-        { data ->
-            data.toQuickDownloadRequest(classes)?.let { quickOperation = QuickDownloadOperation.SelectVersion(it) }
-        }
+    val modKey = remember { NestedNavKey.DownloadMod() }
+    val packKey = remember { NestedNavKey.DownloadResourcePack() }
+    val savesKey = remember { NestedNavKey.DownloadSaves() }
+    val shadersKey = remember { NestedNavKey.DownloadShaders() }
+    var modCurrent by remember { mutableStateOf<TitledNavKey?>(null) }
+    var packCurrent by remember { mutableStateOf<TitledNavKey?>(null) }
+    var savesCurrent by remember { mutableStateOf<TitledNavKey?>(null) }
+    var shadersCurrent by remember { mutableStateOf<TitledNavKey?>(null) }
+
+    //已安装标记需要当前版本；游戏进程里 VersionsManager 默认没有加载
+    LaunchedEffect(Unit) {
+        if (VersionsManager.currentVersion.value == null) VersionsManager.refresh("InGameContentDialog")
     }
+
+    //详情页里返回上一级，否则关闭对话框
+    val detailStack = when (tabs[tab].classes) {
+        PlatformClasses.MOD -> modKey.backStack
+        PlatformClasses.RESOURCE_PACK -> packKey.backStack
+        PlatformClasses.SAVES -> savesKey.backStack
+        PlatformClasses.SHADERS -> shadersKey.backStack
+        else -> null
+    }
+    val goBack = {
+        if (detailStack != null && detailStack.size > 1) detailStack.removeLastOrNull() else onDismiss()
+    }
+    BackHandler(onBack = { goBack() })
 
     //正在进行的下载任务数（任务结束后会从列表移除）
     val running by TaskSystem.tasksFlow.collectAsStateWithLifecycle()
@@ -136,7 +168,7 @@ fun InGameContentDialog(
             shape = RectangleShape,
             color = backgroundColor() //与启动器页面同底色，卡片才有层次
         ) {
-            Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))) {
                 Column(Modifier.fillMaxSize()) {
                     //标题栏
                     Row(
@@ -145,7 +177,7 @@ fun InGameContentDialog(
                             .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = onDismiss) {
+                        IconButton(onClick = { goBack() }) {
                             Icon(painterResource(R.drawable.ic_close), stringResource(R.string.generic_close))
                         }
                         Text(
@@ -185,46 +217,42 @@ fun InGameContentDialog(
                                     InstalledContent(version, installedKind, onToast)
                                 } else {
                                     when (tabs[tab].classes) {
-                                        PlatformClasses.MOD -> {
-                                            val key = remember { NestedNavKey.DownloadMod() }
-                                            SearchModScreen(
-                                                mainScreenKey = downloadKey,
-                                                downloadScreenKey = key,
-                                                downloadModScreenKey = key,
-                                                downloadModScreenCurrentKey = NormalNavKey.SearchMod,
-                                                onQuickDownload = onQuick(PlatformClasses.MOD)
-                                            )
-                                        }
-                                        PlatformClasses.RESOURCE_PACK -> {
-                                            val key = remember { NestedNavKey.DownloadResourcePack() }
-                                            SearchResourcePackScreen(
-                                                mainScreenKey = downloadKey,
-                                                downloadScreenKey = key,
-                                                downloadResourcePackScreenKey = key,
-                                                downloadResourcePackScreenCurrentKey = NormalNavKey.SearchResourcePack,
-                                                onQuickDownload = onQuick(PlatformClasses.RESOURCE_PACK)
-                                            )
-                                        }
-                                        PlatformClasses.SAVES -> {
-                                            val key = remember { NestedNavKey.DownloadSaves() }
-                                            SearchSavesScreen(
-                                                mainScreenKey = downloadKey,
-                                                downloadScreenKey = key,
-                                                downloadSavesScreenKey = key,
-                                                downloadSavesScreenCurrentKey = NormalNavKey.SearchSaves,
-                                                onQuickDownload = onQuick(PlatformClasses.SAVES)
-                                            )
-                                        }
-                                        PlatformClasses.SHADERS -> {
-                                            val key = remember { NestedNavKey.DownloadShaders() }
-                                            SearchShadersScreen(
-                                                mainScreenKey = downloadKey,
-                                                downloadScreenKey = key,
-                                                downloadShadersScreenKey = key,
-                                                downloadShadersScreenCurrentKey = NormalNavKey.SearchShaders,
-                                                onQuickDownload = onQuick(PlatformClasses.SHADERS)
-                                            )
-                                        }
+                                        PlatformClasses.MOD -> DownloadModScreen(
+                                            key = modKey,
+                                            mainScreenKey = downloadKey,
+                                            downloadScreenKey = modKey,
+                                            downloadModScreenKey = modCurrent,
+                                            onCurrentKeyChange = { modCurrent = it },
+                                            submitError = submitError,
+                                            eventViewModel = eventViewModel
+                                        )
+                                        PlatformClasses.RESOURCE_PACK -> DownloadResourcePackScreen(
+                                            key = packKey,
+                                            mainScreenKey = downloadKey,
+                                            downloadScreenKey = packKey,
+                                            downloadResourcePackScreenKey = packCurrent,
+                                            onCurrentKeyChange = { packCurrent = it },
+                                            submitError = submitError,
+                                            eventViewModel = eventViewModel
+                                        )
+                                        PlatformClasses.SAVES -> DownloadSavesScreen(
+                                            key = savesKey,
+                                            mainScreenKey = downloadKey,
+                                            downloadScreenKey = savesKey,
+                                            downloadSavesScreenKey = savesCurrent,
+                                            onCurrentKeyChange = { savesCurrent = it },
+                                            submitError = submitError,
+                                            eventViewModel = eventViewModel
+                                        )
+                                        PlatformClasses.SHADERS -> DownloadShadersScreen(
+                                            key = shadersKey,
+                                            mainScreenKey = downloadKey,
+                                            downloadScreenKey = shadersKey,
+                                            downloadShadersScreenKey = shadersCurrent,
+                                            onCurrentKeyChange = { shadersCurrent = it },
+                                            submitError = submitError,
+                                            eventViewModel = eventViewModel
+                                        )
                                         else -> Unit
                                     }
                                 }
