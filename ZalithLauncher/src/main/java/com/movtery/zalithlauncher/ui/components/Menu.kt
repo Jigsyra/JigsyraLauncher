@@ -90,6 +90,7 @@ import com.movtery.zalithlauncher.ui.theme.onItemColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
 import com.movtery.zalithlauncher.utils.animation.getEnterTween
 import java.text.DecimalFormat
+import kotlin.math.roundToInt
 
 /**
  * 菜单状态
@@ -563,6 +564,7 @@ fun MenuSliderLayout(
     enabled: Boolean = true,
     onValueChangeFinished: (Int) -> Unit = {},
     suffix: String? = null,
+    valueText: ((Int) -> String)? = null,
     influencedByBackground: Boolean = false,
     colors: SliderColors = SliderDefaults.colors(),
     shape: Shape = MaterialTheme.shapes.large,
@@ -603,17 +605,19 @@ fun MenuSliderLayout(
                     modifier = Modifier.clickable(enabled = enabled) {
                         showInputDialog = true
                     },
-                    text = "$value${suffix ?: ""}",
+                    text = valueText?.invoke(value) ?: "$value${suffix ?: ""}",
                     style = MaterialTheme.typography.titleSmall
                 )
             }
             IndicatorSlider(
                 modifier = Modifier.fillMaxWidth(),
                 value = value.toFloat(),
-                onValueChange = { onValueChange(it.toInt()) },
+                onValueChange = { onValueChange(it.roundToInt()) },
                 onValueChangeFinished = { onValueChangeFinished(value) },
                 interactionSource = interactionSource,
                 valueRange = valueRange,
+                //few discrete values: snap the thumb to them so it always matches the shown number
+                steps = (valueRange.endInclusive - valueRange.start).roundToInt().let { if (it in 2..10) it - 1 else 0 },
                 colors = colors,
                 enabled = enabled
             )

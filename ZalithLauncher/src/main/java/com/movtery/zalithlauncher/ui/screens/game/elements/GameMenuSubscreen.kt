@@ -391,6 +391,7 @@ private fun GameActionContent(
                 title = stringResource(R.string.settings_launcher_gui_scale_title),
                 value = dragging,
                 valueRange = 1f..GuiScale.entries.size.toFloat(),
+                valueText = { GuiScale.entries[it.coerceIn(1, GuiScale.entries.size) - 1].label },
                 onValueChange = { dragging = it.coerceIn(1, GuiScale.entries.size) },
                 onValueChangeFinished = {
                     LauncherSettings.launcherGuiScale.save(GuiScale.entries[it.coerceIn(1, GuiScale.entries.size) - 1])

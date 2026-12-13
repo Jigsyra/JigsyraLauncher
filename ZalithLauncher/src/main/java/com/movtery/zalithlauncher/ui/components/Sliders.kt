@@ -219,6 +219,8 @@ fun IndicatorSlider(
                 steps = steps,
                 trackRange = valueRange,
             )
+            //keep the thumb in step with the value the caller holds (e.g. a reset or a rounded value)
+            LaunchedEffect(value) { if (state.value != value) state.value = value }
             Slider(
                 state = state,
                 onValueChange = { value ->

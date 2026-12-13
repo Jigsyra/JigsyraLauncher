@@ -1706,6 +1706,8 @@
     <string name="modpack_update_available">Versi baru tersedia: %1$s</string>
     <string name="modpack_update_failed">Gagal cek pembaruan.</string>
     <string name="in_game_content_title">Unduh Konten</string>
+    <string name="in_game_content_title_download">Unduh - %1$s</string>
+    <string name="in_game_content_title_installed">Terpasang - %1$s</string>
     <string name="in_game_content_mod">Mod</string>
     <string name="in_game_content_resource_pack">Resource Pack</string>
     <string name="in_game_content_saves">Dunia</string>

@@ -182,7 +182,19 @@ fun InGameContentDialog(
                         }
                         Text(
                             modifier = Modifier.padding(start = 8.dp),
-                            text = stringResource(R.string.in_game_content_title),
+                            text = tabs[tab].let { t ->
+                                //"Download - Mod" / "Installed - Mod", same wording as the launcher pages
+                                val category = when (t.installed) {
+                                    InstalledKind.MOD -> R.string.download_category_mod
+                                    InstalledKind.RESOURCE_PACK -> R.string.download_category_resource_pack
+                                    InstalledKind.SHADER -> R.string.download_category_shaders
+                                    null -> t.label
+                                }
+                                stringResource(
+                                    if (t.installed == null) R.string.in_game_content_title_download else R.string.in_game_content_title_installed,
+                                    stringResource(category)
+                                )
+                            },
                             style = MaterialTheme.typography.titleLarge
                         )
                     }

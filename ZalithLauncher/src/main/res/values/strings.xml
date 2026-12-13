@@ -3335,6 +3335,8 @@
     <string name="modpack_update_available">New version available: %1$s</string>
     <string name="modpack_update_failed">Update check failed.</string>
     <string name="in_game_content_title">Download Content</string>
+    <string name="in_game_content_title_download">Download - %1$s</string>
+    <string name="in_game_content_title_installed">Installed - %1$s</string>
     <string name="in_game_content_mod">Mod</string>
     <string name="in_game_content_resource_pack">Resource Pack</string>
     <string name="in_game_content_saves">Saves</string>
