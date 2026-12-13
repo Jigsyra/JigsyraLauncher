@@ -177,7 +177,7 @@ fun ResultListLayout(
         ) {
             when (searchState) {
                 is SearchAddonState.Searching -> {
-                    SkeletonList()
+                    SkeletonList(showIcon = showAddonIcons)
                 }
                 is SearchAddonState.Success -> {
                     val page = searchState.page

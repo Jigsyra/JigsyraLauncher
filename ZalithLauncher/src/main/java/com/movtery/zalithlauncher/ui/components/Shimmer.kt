@@ -111,7 +111,7 @@ fun ShimmerBox(
  * 列表加载时的骨架屏，尺寸与搜索结果卡片（ResultProjectLayout）保持一致
  */
 @Composable
-fun SkeletonList(modifier: Modifier = Modifier) {
+fun SkeletonList(modifier: Modifier = Modifier, showIcon: Boolean = true) {
     val line = RoundedCornerShape(7.dp)
     Column(
         modifier = modifier
@@ -129,7 +129,7 @@ fun SkeletonList(modifier: Modifier = Modifier) {
                     .padding(all = 8.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ShimmerBox(Modifier.size(72.dp), shape = RoundedCornerShape(10.dp))
+                    if (showIcon) ShimmerBox(Modifier.size(72.dp), shape = RoundedCornerShape(10.dp))
                     Column(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(4.dp)

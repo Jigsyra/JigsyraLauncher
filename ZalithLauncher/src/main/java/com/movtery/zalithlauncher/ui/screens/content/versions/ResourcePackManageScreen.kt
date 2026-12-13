@@ -358,7 +358,7 @@ fun ResourcePackManageScreen(
                                 Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
                             ) {
-                                SkeletonList()
+                                SkeletonList(showIcon = showAddonIcons)
                             }
                         }
                     }
