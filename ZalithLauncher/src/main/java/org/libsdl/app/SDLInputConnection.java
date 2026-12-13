@@ -84,9 +84,15 @@ class SDLInputConnection extends BaseInputConnection
         // and https://bugzilla.libsdl.org/show_bug.cgi?id=2265
         if (beforeLength > 0 && afterLength == 0) {
             // backspace(s)
-            while (beforeLength-- > 0) {
+            int count = beforeLength;
+            while (count-- > 0) {
                 nativeGenerateScancodeForUnichar('\b');
             }
+            // 同步本地编辑缓冲与已提交快照：否则输入法随后的 setComposingText/commitText
+            // 会拿旧快照比对，把已删除的字符当作差异再退格、再提交，造成聊天栏文字重叠错乱
+            super.deleteSurroundingText(beforeLength, 0);
+            final Editable content = getEditable();
+            mCommittedText = content == null ? "" : content.toString();
             return true;
        }
 
