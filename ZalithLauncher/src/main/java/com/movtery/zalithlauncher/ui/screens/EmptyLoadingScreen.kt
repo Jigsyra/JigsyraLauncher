@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.ui.screens
 
+import com.movtery.zalithlauncher.ui.components.easedColorStops
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -72,7 +73,7 @@ fun EmptyLoadingScreen(
         //柔和光晕
         Canvas(Modifier.size(220.dp).scale(pulse)) {
             drawCircle(
-                brush = Brush.radialGradient(listOf(primary.copy(alpha = 0.22f), Color.Transparent)),
+                brush = Brush.radialGradient(*easedColorStops(primary.copy(alpha = 0.22f), Color.Transparent)),
             )
         }
         //旋转渐变弧环

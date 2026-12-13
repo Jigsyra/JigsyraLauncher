@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.easedColorStops
 import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.os.Environment
@@ -707,4 +708,4 @@ private fun Modifier.topFade(heightPx: () -> Float): Modifier = this
     }
 
 /** 顶部渐隐使用的固定渐变 */
-private val TopFadeBrush = Brush.verticalGradient(0f to Color.Black, 1f to Color.Transparent)
+private val TopFadeBrush = Brush.verticalGradient(*easedColorStops(Color.Black, Color.Transparent))

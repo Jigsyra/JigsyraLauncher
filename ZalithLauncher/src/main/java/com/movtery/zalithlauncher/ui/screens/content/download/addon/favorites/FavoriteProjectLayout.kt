@@ -326,7 +326,7 @@ private fun UnavailableIdentifier(
             )
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp)
             )
         }
     }

@@ -88,7 +88,7 @@ private fun niceFpsBounds(fpsMin: Int, fpsMax: Int): Pair<Int, Int> {
 }
 
 /** 纵轴标注字号：尽可能小但可读 */
-private val FpsLabelStyle = TextStyle(fontSize = 9.sp)
+private val FpsLabelStyle = TextStyle(fontSize = 12.sp)
 
 /** 纵轴标注框高度，数字在其中垂直居中，使中心与对应分割线对齐 */
 private val FpsLabelHeight = 12.dp

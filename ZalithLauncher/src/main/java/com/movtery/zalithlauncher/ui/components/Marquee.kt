@@ -266,7 +266,7 @@ private class MarqueeModifierNode(
         if (leftWidth > 1f) {
             drawRect(
                 brush = Brush.horizontalGradient(
-                    colors = listOf(Color.Black, Color.Transparent),
+                    *easedColorStops(Color.Black, Color.Transparent),
                     startX = 0f,
                     endX = leftWidth
                 ),
@@ -279,7 +279,7 @@ private class MarqueeModifierNode(
         if (rightWidth > 1f) {
             drawRect(
                 brush = Brush.horizontalGradient(
-                    colors = listOf(Color.Transparent, Color.Black),
+                    *easedColorStops(Color.Transparent, Color.Black),
                     startX = containerWidthPx - rightWidth,
                     endX = containerWidthPx
                 ),

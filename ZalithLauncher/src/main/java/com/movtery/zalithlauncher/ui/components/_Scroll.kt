@@ -233,10 +233,7 @@ fun createDefaultFadeStyle(
     direction: EdgeDirection
 ): FadeStyle {
     //黑色 -> 透明
-    val colorStops = arrayOf(
-        0f to Color.Black,
-        1f to Color.Transparent
-    )
+    val colorStops = easedColorStops(Color.Black, Color.Transparent)
 
     return FadeStyle(
         brush = when (direction) {

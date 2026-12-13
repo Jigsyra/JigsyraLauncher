@@ -102,7 +102,7 @@ fun FavoriteIdentifier(
     modifier: Modifier = Modifier,
     iconSize: Dp = 12.dp,
     shape: Shape = MaterialTheme.shapes.large,
-    textStyle: TextStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)
+    textStyle: TextStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp)
 ) {
     val color = if (isFavorite) {
         MaterialTheme.colorScheme.tertiary

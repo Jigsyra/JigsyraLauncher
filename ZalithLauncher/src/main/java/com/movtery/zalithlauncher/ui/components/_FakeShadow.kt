@@ -46,10 +46,7 @@ fun FakeShadowUp(
             .height(height)
             .background(
                 brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color.Transparent,
-                        Color(0x3A000000),
-                    )
+                    *easedColorStops(Color.Transparent, Color(0x3A000000))
                 )
             )
     )
@@ -65,10 +62,7 @@ fun FakeShadowDown(
             .height(height)
             .background(
                 brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0x3A000000),
-                        Color.Transparent,
-                    )
+                    *easedColorStops(Color(0x3A000000), Color.Transparent)
                 )
             )
     )
@@ -84,10 +78,7 @@ fun FakeShadowLeft(
             .width(width)
             .background(
                 brush = Brush.horizontalGradient(
-                    colors = listOf(
-                        Color(0x1A000000),
-                        Color.Transparent,
-                    )
+                    *easedColorStops(Color(0x1A000000), Color.Transparent)
                 )
             )
     )
@@ -103,10 +94,7 @@ fun FakeShadowRight(
             .width(width)
             .background(
                 brush = Brush.horizontalGradient(
-                    colors = listOf(
-                        Color.Transparent,
-                        Color(0x1A000000),
-                    )
+                    *easedColorStops(Color.Transparent, Color(0x1A000000))
                 )
             )
     )
