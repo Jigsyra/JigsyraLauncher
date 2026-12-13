@@ -154,12 +154,11 @@ fun InGameContentDialog(
                             style = MaterialTheme.typography.titleLarge
                         )
                     }
-                    //侧边栏 + 内容区，底部留出与两侧相同的间距
+                    //与启动器下载页一致：侧栏左侧 12dp，内容区紧贴侧栏，间距由各页面自身提供
                     Row(
                         modifier = Modifier
                             .weight(1f)
-                            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            .padding(start = 12.dp)
                     ) {
                         SideBarColumn(Modifier.fillMaxHeight(), width = 168.dp, collapsible = true) {
                             listOf(

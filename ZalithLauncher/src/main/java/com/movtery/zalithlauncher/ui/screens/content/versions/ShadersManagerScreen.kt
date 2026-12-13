@@ -20,6 +20,7 @@ package com.movtery.zalithlauncher.ui.screens.content.versions
 
 import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.SkeletonList
+import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.showAddonIcons
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -338,7 +339,7 @@ fun ShadersManagerScreen(
                                 Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
                             ) {
-                                SkeletonList()
+                                SkeletonList(showIcon = showAddonIcons)
                             }
                         }
                     }

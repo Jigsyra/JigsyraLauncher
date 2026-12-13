@@ -20,6 +20,7 @@ package com.movtery.zalithlauncher.ui.screens.content.versions
 
 import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.SkeletonList
+import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.showAddonIcons
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.content.Context
 import androidx.compose.animation.core.Animatable
@@ -426,7 +427,7 @@ fun SavesManagerScreen(
                                 Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
                             ) {
-                                SkeletonList()
+                                SkeletonList(showIcon = showAddonIcons)
                             }
                         }
                     }
@@ -682,12 +683,14 @@ private fun SaveItemLayout(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             //存档的封面图标
-            SaveIcon(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(shape = RoundedCornerShape(10.dp)),
-                saveData = saveData
-            )
+            if (showAddonIcons) {
+                SaveIcon(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(shape = RoundedCornerShape(10.dp)),
+                    saveData = saveData
+                )
+            }
 
             Column(
                 modifier = Modifier
