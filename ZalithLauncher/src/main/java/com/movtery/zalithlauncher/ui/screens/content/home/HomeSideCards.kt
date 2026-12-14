@@ -1,0 +1,285 @@
+package com.movtery.zalithlauncher.ui.screens.content.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.game.version.installed.PlayTimeRepository
+import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.MarkdownView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Locale
+
+private const val CHANGELOG_URL = "https://raw.githubusercontent.com/Star1xr/ZalithLauncher2Plus/refs/heads/main/CHANGELOGS_UPDATE.md"
+
+/** Left of the player panel: weekly chart (-> game statistics) and today's play time (-> play time statistics) */
+@Composable
+fun HomeStatsColumn(
+    onNavigateToStats: () -> Unit,
+    onNavigateToPlayTimeStats: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val versions by VersionsManager.versions.collectAsStateWithLifecycle()
+    val names = remember(versions) { versions.map { it.getVersionName() } }
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        WeeklyChartCard(Modifier.weight(1f).fillMaxWidth(), names, onNavigateToStats)
+        TodayCard(Modifier.weight(1f).fillMaxWidth(), names, onNavigateToPlayTimeStats)
+    }
+}
+
+/** Right of the player panel: changelog and latest game log */
+@Composable
+fun HomeInfoColumn(
+    onNavigateToLog: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PlusChangelogCard(Modifier.weight(1f).fillMaxWidth())
+        LatestLogCard(Modifier.weight(1f).fillMaxWidth(), onNavigateToLog)
+    }
+}
+
+@Composable
+private fun WeeklyChartCard(modifier: Modifier, names: List<String>, onClick: () -> Unit) {
+    //re-read every few seconds: the game process adds time while it runs
+    val week by produceState(emptyList<Pair<String, Long>>(), names) {
+        while (true) {
+            value = PlayTimeRepository.lastNDays(7).reversed()
+                .map { it to PlayTimeRepository.getDailyTotalPlayTime(it, names) }
+            kotlinx.coroutines.delay(5_000)
+        }
+    }
+    val max = (week.maxOfOrNull { it.second } ?: 0L).coerceAtLeast(1L)
+    val labels = remember(week) {
+        val out = SimpleDateFormat("EEE", Locale.getDefault())
+        val inn = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        week.map { (d, _) -> inn.parse(d)?.let(out::format) ?: d.takeLast(5) }
+    }
+    BackgroundCard(modifier = modifier, shape = MaterialTheme.shapes.extraLarge, onClick = onClick) {
+        Column(Modifier.fillMaxSize().padding(12.dp)) {
+            Row(
+                Modifier.fillMaxWidth().weight(1f),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.Bottom
+            ) {
+                week.forEachIndexed { i, (_, ms) ->
+                    val f = ms.toFloat() / max
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Bottom
+                    ) {
+                        Text("%.1f".format(PlayTimeRepository.hours(ms)), fontSize = 12.sp, modifier = Modifier.alpha(0.8f), maxLines = 1)
+                        Spacer(Modifier.height(2.dp))
+                        Box(
+                            Modifier.fillMaxWidth(0.55f).weight(f.coerceAtLeast(0.03f))
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.4f + 0.6f * f), RoundedCornerShape(4.dp))
+                        )
+                        Spacer(Modifier.weight((1f - f).coerceAtLeast(0.001f)))
+                        Spacer(Modifier.height(2.dp))
+                        Text(labels.getOrElse(i) { "" }, fontSize = 12.sp, modifier = Modifier.alpha(0.6f), maxLines = 1)
+                    }
+                }
+            }
+            Text(
+                stringResource(R.string.stats_play_time_graph),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.fillMaxWidth().alpha(0.6f).padding(top = 4.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun TodayCard(modifier: Modifier, names: List<String>, onClick: () -> Unit) {
+    val todayMs by produceState(0L, names) {
+        while (true) {
+            value = PlayTimeRepository.getDailyTotalPlayTime(PlayTimeRepository.today(), names)
+            kotlinx.coroutines.delay(5_000)
+        }
+    }
+    BackgroundCard(modifier = modifier, shape = MaterialTheme.shapes.extraLarge, onClick = onClick) {
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("%.1f h".format(PlayTimeRepository.hours(todayMs)), fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.stats_today), style = MaterialTheme.typography.labelSmall, modifier = Modifier.alpha(0.7f))
+            Spacer(Modifier.weight(1f))
+            Text(
+                stringResource(R.string.stats_statistics),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                stringResource(R.string.stats_click_for_more),
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun LatestLogCard(modifier: Modifier, onNavigateToLog: (String) -> Unit) {
+    val version by VersionsManager.currentVersion.collectAsStateWithLifecycle()
+    val file: File? = remember(version) { version?.getLatestLog() }
+    //only the head of the log is read, and off the main thread
+    val head by produceState<String?>(null, file) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                file?.takeIf { it.exists() }?.bufferedReader()?.use { r ->
+                    val buf = CharArray(2000)
+                    String(buf, 0, r.read(buf).coerceAtLeast(0))
+                }
+            }.getOrNull()
+        }
+    }
+    val exists = head != null
+    BackgroundCard(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraLarge,
+        enabled = exists,
+        onClick = { file?.absolutePath?.let(onNavigateToLog) }
+    ) {
+        Column(Modifier.fillMaxSize().padding(12.dp)) {
+            Text(stringResource(R.string.stats_last_log), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            if (!exists) {
+                Text(stringResource(R.string.stats_no_log), style = MaterialTheme.typography.bodySmall, modifier = Modifier.alpha(0.6f))
+            } else {
+                Text(
+                    head.orEmpty(),
+                    fontSize = 12.sp,
+                    modifier = Modifier.weight(1f).fillMaxWidth().alpha(0.6f).bottomFade(36.dp)
+                )
+                Text(
+                    stringResource(R.string.stats_click_for_more),
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlusChangelogCard(modifier: Modifier) {
+    var content by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var showDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        content = runCatching { withContext(Dispatchers.IO) { URL(CHANGELOG_URL).readText() } }.getOrNull()
+        loading = false
+    }
+
+    BackgroundCard(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraLarge,
+        enabled = content != null,
+        onClick = { showDialog = true }
+    ) {
+        Column(Modifier.fillMaxSize().padding(12.dp)) {
+            Text(stringResource(R.string.stats_changelog), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            when {
+                loading -> Text(stringResource(R.string.stats_changelog_loading), style = MaterialTheme.typography.labelSmall, modifier = Modifier.alpha(0.6f))
+                content == null -> Text(stringResource(R.string.generic_error), style = MaterialTheme.typography.labelSmall, modifier = Modifier.alpha(0.6f))
+                else -> {
+                    Text(
+                        //plain preview: strip markdown heading/bullet marks
+                        content.orEmpty().replace(Regex("(?m)^\\s*(#+|[-*])\\s*"), ""),
+                        fontSize = 12.sp,
+                        modifier = Modifier.weight(1f).fillMaxWidth().alpha(0.7f).bottomFade(48.dp)
+                    )
+                    Text(
+                        stringResource(R.string.stats_click_for_more),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+
+    if (showDialog && content != null) {
+        Dialog(onDismissRequest = { showDialog = false }) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(0.9f).fillMaxHeight(0.85f),
+                shape = MaterialTheme.shapes.extraLarge,
+                tonalElevation = 6.dp
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    MarkdownView(
+                        content = "# ${stringResource(R.string.stats_changelog)}\n\n$content",
+                        modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())
+                    )
+                    Button(onClick = { showDialog = false }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                        Text(stringResource(R.string.generic_close))
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun Modifier.bottomFade(edge: Dp): Modifier = this
+    .graphicsLayer {
+        clip = true
+        compositingStrategy = CompositingStrategy.Offscreen
+    }
+    .drawWithContent {
+        drawContent()
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color.Black, Color.Transparent),
+                startY = size.height - edge.toPx(),
+                endY = size.height
+            ),
+            blendMode = BlendMode.DstIn
+        )
+    }

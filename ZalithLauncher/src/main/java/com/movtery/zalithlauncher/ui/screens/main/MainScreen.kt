@@ -103,7 +103,9 @@ import com.movtery.zalithlauncher.ui.screens.content.DownloadScreen
 import com.movtery.zalithlauncher.ui.screens.content.FileSelectorScreen
 import com.movtery.zalithlauncher.ui.screens.content.LauncherScreen
 import com.movtery.zalithlauncher.ui.screens.content.LicenseScreen
+import com.movtery.zalithlauncher.ui.screens.content.GameStatsScreen
 import com.movtery.zalithlauncher.ui.screens.content.LogViewScreen
+import com.movtery.zalithlauncher.ui.screens.content.PlayTimeStatsScreen
 import com.movtery.zalithlauncher.ui.screens.content.MultiplayerScreen
 import com.movtery.zalithlauncher.ui.screens.content.SettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.VersionExportScreen
@@ -269,7 +271,8 @@ private fun <E: TitledNavKey> TopBar(
     changeExpandedState: () -> Unit,
 ) {
     val festivals = LocalFestivals.current
-    val menuSide = LauncherSettings.launcherActionMenuSide.state.takeUnless { it == ActionMenuSide.CENTER } ?: ActionMenuSide.END
+    //player panel is fixed in the middle, buttons center over the whole bar
+    val menuSide = ActionMenuSide.CENTER
 
     val inMultiplayerScreen = mainScreenKey is NormalNavKey.Multiplayer
     val inDownloadScreen = mainScreenKey is NestedNavKey.Download
@@ -574,6 +577,9 @@ private fun NavigationUI(
                             )
                         },
                         onShareLog = { eventViewModel.sendEvent(EventViewModel.Event.LogShare.ShareGameLog(it)) },
+                        onNavigateToStats = { screenBackStackModel.mainScreen.navigateTo(NormalNavKey.GameStats) },
+                        onNavigateToPlayTimeStats = { screenBackStackModel.mainScreen.navigateTo(NormalNavKey.PlayTimeStats) },
+                        onNavigateToLog = { screenBackStackModel.mainScreen.navigateTo(NormalNavKey.LogView(it)) },
                         onQuickPlayServer = { version, address ->
                             val target = (version ?: VersionsManager.currentVersion.value)?.takeIf { it.isValid() }
                             if (target != null) {
@@ -696,6 +702,12 @@ private fun NavigationUI(
                         key = key,
                         backStackViewModel = screenBackStackModel,
                     )
+                }
+                entry<NormalNavKey.GameStats> {
+                    GameStatsScreen(backStackViewModel = screenBackStackModel)
+                }
+                entry<NormalNavKey.PlayTimeStats> {
+                    PlayTimeStatsScreen(backStackViewModel = screenBackStackModel)
                 }
             }
         )

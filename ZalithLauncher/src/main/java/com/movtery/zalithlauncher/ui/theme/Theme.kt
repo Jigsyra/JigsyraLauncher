@@ -21,6 +21,7 @@ package com.movtery.zalithlauncher.ui.theme
 import com.movtery.zalithlauncher.ui.components.PressScaleIndication
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
 import android.os.Build
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.material3.ColorScheme
@@ -75,8 +76,27 @@ fun presetColorScheme(theme: ColorThemeType, isDark: Boolean): ColorScheme {
             surfaceContainerHigh = Color(0xFF101010),
             surfaceContainerHighest = Color(0xFF181818)
         )
-        else -> scheme
+        else -> scheme.brighter(dark)
     }
+}
+
+/** Preset schemes came out dim: lift primary and surfaces toward white (light: surfaces only) */
+private fun ColorScheme.brighter(dark: Boolean): ColorScheme {
+    fun Color.up(f: Float) = lerp(this, Color.White, f)
+    val s = if (dark) 0.07f else 0.45f
+    return copy(
+        primary = if (dark) primary.up(0.18f) else primary,
+        primaryContainer = if (dark) primaryContainer.up(0.12f) else primaryContainer,
+        surface = surface.up(s), background = background.up(s),
+        surfaceDim = surfaceDim.up(s),
+        surfaceBright = surfaceBright.up(s),
+        surfaceContainerLowest = surfaceContainerLowest.up(s),
+        surfaceContainerLow = surfaceContainerLow.up(s),
+        surfaceContainer = surfaceContainer.up(s),
+        surfaceContainerHigh = surfaceContainerHigh.up(s),
+        surfaceContainerHighest = surfaceContainerHighest.up(s),
+        surfaceVariant = surfaceVariant.up(s),
+    )
 }
 
 private fun ColorScheme.neutral(argb: Long): ColorScheme {

@@ -1739,4 +1739,19 @@
     <string name="home_playtime_value">%1$d j %2$d m</string>
     <string name="home_playtime_sessions">%1$d sesi</string>
     <string name="home_changelog_title">Changelog</string>
+    <string name="stats_game_stats">Statistik Game</string>
+    <string name="stats_play_time_graph">Waktu Bermain (7 Hari Terakhir)</string>
+    <string name="stats_last_log">Log Game Terbaru</string>
+    <string name="stats_no_log">Belum ada log</string>
+    <string name="stats_no_data">Belum ada data</string>
+    <string name="stats_today">Hari Ini</string>
+    <string name="stats_month">Bulan Ini</string>
+    <string name="stats_all_time">Sepanjang Waktu</string>
+    <string name="stats_most_played">Paling Sering Dimainkan</string>
+    <string name="stats_play_time_title">Statistik Waktu Bermain</string>
+    <string name="stats_changelog">Changelog</string>
+    <string name="stats_changelog_loading">Memuat changelog…</string>
+    <string name="stats_click_for_more">Ketuk untuk detail</string>
+    <string name="stats_statistics">STATISTIK</string>
+    <string name="play_time_format">Waktu Bermain: %s Jam</string>
 </resources>

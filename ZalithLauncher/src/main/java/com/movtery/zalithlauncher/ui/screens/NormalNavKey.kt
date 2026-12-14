@@ -203,4 +203,14 @@ sealed interface NormalNavKey : TitledNavKey {
     @Serializable data class License(
         val raw: Int
     ): NormalNavKey
+
+    /** 游戏统计屏幕 */
+    @Serializable data object GameStats : NormalNavKey {
+        @Contextual override val title: AndroidStringText = androidText(R.string.stats_game_stats)
+    }
+
+    /** 游玩时长统计屏幕 */
+    @Serializable data object PlayTimeStats : NormalNavKey {
+        @Contextual override val title: AndroidStringText = androidText(R.string.stats_play_time_title)
+    }
 }

@@ -99,6 +99,7 @@ import com.movtery.zalithlauncher.bridge.LoggerBridge
 import com.movtery.zalithlauncher.bridge.ZLBridge
 import com.movtery.zalithlauncher.bridge.ZLBridgeStates
 import com.movtery.zalithlauncher.game.playtime.PlaytimeStore
+import com.movtery.zalithlauncher.game.version.installed.PlayTimeRepository
 import com.movtery.zalithlauncher.game.account.Account
 import com.movtery.zalithlauncher.game.input.AWTCharSender
 import com.movtery.zalithlauncher.game.input.CharacterSenderStrategy
@@ -198,6 +199,9 @@ private val vmInitializationMutex = Mutex()
  * 一些关键状态须在此存放
  */
 class VMViewModel : ViewModel() {
+    /** Version being played, for per-version play time */
+    @Volatile var gameVersionName: String? = null
+
     var isRunning = false
 
     /**
@@ -261,6 +265,7 @@ class VMViewModel : ViewModel() {
             bundle.getBoolean(INTENT_RUN_GAME) -> {
                 val config: LaunchConfig = bundle.getParcelableSafely(INTENT_GAME_CONFIG, LaunchConfig::class.java)
                     ?: throw IllegalStateException("No launch config has been set.")
+                gameVersionName = config.version.getVersionName()
 
                 val launcher = GameLauncher(
                     activity = activity,
@@ -520,6 +525,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
             while (true) {
                 delay(15_000)
                 PlaytimeStore.addSeconds(15)
+                vmViewModel.gameVersionName?.let { PlayTimeRepository.addPlayTime(it, 15_000) }
             }
         }
 
