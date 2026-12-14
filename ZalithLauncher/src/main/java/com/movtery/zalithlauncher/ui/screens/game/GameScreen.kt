@@ -881,6 +881,22 @@ fun GameScreen(
                     }
                 }
 
+                val thermalContext = androidx.compose.ui.platform.LocalContext.current
+                val showThermalHud = GameUiSettings.showThermalHud.state
+                var thermalSnapshot by remember { mutableStateOf<com.movtery.zalithlauncher.utils.device.ThermalSnapshot?>(null) }
+                LaunchedEffect(showThermalHud) {
+                    if (!showThermalHud) {
+                        thermalSnapshot = null
+                    } else {
+                        while (true) {
+                            thermalSnapshot = withContext(Dispatchers.IO) {
+                                com.movtery.zalithlauncher.utils.device.ThermalMonitor.read(thermalContext)
+                            }
+                            delay(5_000L)
+                        }
+                    }
+                }
+
                 DraggableGameBall(
                     position = GameUiSettings.menuBallPos.state,
                     onPositionChanged = {
@@ -895,6 +911,7 @@ fun GameScreen(
                     fpsMax = { viewModel.fpsMax },
                     fpsMin = { viewModel.fpsMin },
                     showMemory = GameUiSettings.showMemory.state,
+                    thermalSnapshot = thermalSnapshot,
                     opened = viewModel.gameMenuState == MenuState.SHOW,
                     alpha = GameUiSettings.menuBallOpacity.state / 100f,
                     onClick = {

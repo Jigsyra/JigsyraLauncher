@@ -1756,4 +1756,5 @@
     <string name="play_time_format">Waktu Bermain: %s Jam</string>
     <string name="game_menu_option_controls_button_size">Ukuran Tombol Kontrol Keseluruhan</string>
     <string name="game_menu_option_power_profile">Profil Daya &amp; Suhu</string>
+    <string name="game_menu_option_switch_thermal_hud">Tampilkan HUD Suhu &amp; Baterai</string>
 </resources>

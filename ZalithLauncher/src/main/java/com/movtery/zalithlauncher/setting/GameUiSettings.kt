@@ -41,6 +41,11 @@ object GameUiSettings : SettingsRegistry() {
     val showMemory = boolSetting("showMemory", false)
 
     /**
+     * 在游戏菜单悬浮窗上显示设备温度与电量
+     */
+    val showThermalHud = boolSetting("showThermalHud", false)
+
+    /**
      * 控制布局按钮整体大小 (%)
      */
     val controlsButtonScale = intSetting("controlsButtonScale", 100, 50..200)

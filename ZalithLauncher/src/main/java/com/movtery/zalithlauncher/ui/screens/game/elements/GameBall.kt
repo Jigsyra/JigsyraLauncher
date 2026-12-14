@@ -53,7 +53,10 @@ import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.enums.FpsDisplayMode
 import com.movtery.zalithlauncher.ui.components.FloatingBall
+import androidx.compose.ui.graphics.Color
 import com.movtery.zalithlauncher.ui.screens.content.elements.MemoryPreview
+import com.movtery.zalithlauncher.utils.device.ThermalLevel
+import com.movtery.zalithlauncher.utils.device.ThermalSnapshot
 
 @Composable
 fun DraggableGameBall(
@@ -66,6 +69,7 @@ fun DraggableGameBall(
     fpsMax: () -> Int,
     fpsMin: () -> Int,
     showMemory: Boolean,
+    thermalSnapshot: ThermalSnapshot? = null,
     opened: Boolean,
     alpha: Float = 1f,
     onClick: () -> Unit = {}
@@ -87,6 +91,7 @@ fun DraggableGameBall(
             fpsMax = fpsMax,
             fpsMin = fpsMin,
             showMemory = showMemory,
+            thermalSnapshot = thermalSnapshot,
             opened = opened,
         )
     }
@@ -100,8 +105,10 @@ private fun GameBallContent(
     fpsMax: () -> Int,
     fpsMin: () -> Int,
     showMemory: Boolean,
+    thermalSnapshot: ThermalSnapshot?,
     opened: Boolean,
 ) {
+    val showThermal = thermalSnapshot != null
     val fps = gameFps()
     val history = fpsHistory()
     val fpsMaxValue = fpsMax()
@@ -115,7 +122,7 @@ private fun GameBallContent(
         modifier = Modifier.padding(all = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val showIcon = !(showMemory || (showFps && fpsDisplayMode == FpsDisplayMode.CHART))
+        val showIcon = !(showMemory || showThermal || (showFps && fpsDisplayMode == FpsDisplayMode.CHART))
 
         AnimatedVisibility(
             visible = showIcon
@@ -141,7 +148,7 @@ private fun GameBallContent(
         }
 
         AnimatedVisibility(
-            visible = showFps || showMemory
+            visible = showFps || showMemory || showThermal
         ) {
             Spacer(Modifier.width(4.dp))
         }
@@ -154,7 +161,7 @@ private fun GameBallContent(
                 .width(IntrinsicSize.Max)
         ) {
             CustomAnimatedVisibility(
-                visible = showFps || showMemory
+                visible = showFps || showMemory || showThermal
             ) {
                 Spacer(Modifier.height(4.dp))
             }
@@ -200,8 +207,27 @@ private fun GameBallContent(
                     }
                 )
             }
+            //温度与电量显示
             CustomAnimatedVisibility(
-                visible = showFps || showMemory
+                visible = showThermal
+            ) {
+                thermalSnapshot?.let { snap ->
+                    val tint = when (snap.level) {
+                        ThermalLevel.NORMAL -> Color.White.copy(alpha = 0.9f)
+                        ThermalLevel.WARM -> Color(0xFFFFCA28)
+                        ThermalLevel.HOT -> Color(0xFFFF7043)
+                        ThermalLevel.CRITICAL -> Color(0xFFEF5350)
+                    }
+                    Text(
+                        modifier = Modifier.padding(end = 4.dp),
+                        text = snap.formatHudText(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = tint
+                    )
+                }
+            }
+            CustomAnimatedVisibility(
+                visible = showFps || showMemory || showThermal
             ) {
                 Spacer(Modifier.height(4.dp))
             }

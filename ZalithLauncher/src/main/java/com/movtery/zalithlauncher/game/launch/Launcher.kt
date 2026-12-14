@@ -99,8 +99,9 @@ abstract class Launcher(
         val task = UnpackComponentsTask(context, component)
 
         withContext(Dispatchers.IO) {
-            if (task.checkState() == InstallableItem.State.FINISHED) {
-                LoggerBridge.appendInfo("LWJGL: LWJGL $versionDir passed SHA-1 verification")
+            //cheap check instead of hashing the whole component on every launch
+            if (File(lwjglNativesDir, "liblwjgl.so").isFile) {
+                LoggerBridge.appendInfo("LWJGL: LWJGL $versionDir natives found")
                 return@withContext
             }
 

@@ -343,6 +343,18 @@ private fun GameActionContent(
                 enabled = GameUiSettings.showMenuBall.state
             )
         }
+        //设备温度与电量显示
+        item {
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.game_menu_option_switch_thermal_hud),
+                switch = GameUiSettings.showThermalHud.state,
+                onSwitch = { GameUiSettings.showThermalHud.save(it) },
+                color = color,
+                contentColor = contentColor,
+                enabled = GameUiSettings.showMenuBall.state
+            )
+        }
         //性能与功耗预设
         item {
             MenuListLayout(

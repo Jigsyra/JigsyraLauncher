@@ -3386,4 +3386,5 @@
     <string name="play_time_format">Play Time: %s Hours</string>
     <string name="game_menu_option_controls_button_size">Overall Controls Button Size</string>
     <string name="game_menu_option_power_profile">Power &amp; Thermal Profile</string>
+    <string name="game_menu_option_switch_thermal_hud">Show Temp &amp; Battery HUD</string>
 </resources>

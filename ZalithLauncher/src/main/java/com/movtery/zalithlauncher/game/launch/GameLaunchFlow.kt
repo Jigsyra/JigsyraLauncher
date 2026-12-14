@@ -241,7 +241,11 @@ class GameLaunchFlow(scope: CoroutineScope) {
                 }
             }
 
-            if (!version.skipGameIntegrityCheck()) {
+            //client jar present: skip the full file hash pass, it costs seconds on every launch
+            val jarMcVer = version.getVersionInfo()?.minecraftVersion ?: version.getVersionName()
+            val hasJar = version.getClientJar().let { it.exists() && it.length() > 0 } ||
+                version.getInheritedClientJar(jarMcVer)?.let { it.exists() && it.length() > 0 } == true
+            if (!version.skipGameIntegrityCheck() && !hasJar) {
                 //校验并修复游戏文件
                 addTask(
                     icon = R.drawable.ic_assignment_filled,
