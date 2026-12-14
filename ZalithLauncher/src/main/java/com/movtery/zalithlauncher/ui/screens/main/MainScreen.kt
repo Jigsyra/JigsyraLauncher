@@ -30,8 +30,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,6 +90,7 @@ import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
+import com.movtery.zalithlauncher.ui.components.TextRailItem
 import com.movtery.zalithlauncher.ui.guide.sendStartGuideOnce
 import com.movtery.zalithlauncher.ui.screens.BackStackNavKey
 import com.movtery.zalithlauncher.ui.screens.NavStateHost
@@ -177,40 +176,9 @@ fun MainScreen(
         color = backgroundColor,
         contentColor = onBackgroundColor()
     ) {
-        Row(modifier = Modifier.fillMaxSize()) {
-        SideRail(
-            modifier = Modifier.fillMaxHeight().width(SideRailWidth),
-            mainScreenKey = mainScreenKey,
-            inLauncherScreen = inLauncherScreen,
-            taskRunning = taskRunning,
-            isTasksExpanded = isTaskMenuExpanded,
-            toMainScreen = toMainScreen,
-            toSettingsScreen = {
-                screenBackStackModel.mainScreen.removeAndNavigateTo(
-                    removes = screenBackStackModel.clearBeforeNavKeys,
-                    screenKey = screenBackStackModel.settingsScreen
-                )
-            },
-            toDownloadScreen = { screenBackStackModel.navigateToDownload() },
-            toMultiplayerScreen = {
-                screenBackStackModel.mainScreen.removeAndNavigateTo(
-                    removes = screenBackStackModel.clearBeforeNavKeys,
-                    screenKey = NormalNavKey.Multiplayer
-                )
-            },
-            openFileManager = {
-                eventViewModel.sendEvent(
-                    EventViewModel.Event.OpenFileManager(
-                        rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath
-                    )
-                )
-            },
-            changeExpandedState = { changeTasksExpandedState() },
-        )
         Column(
             modifier = Modifier
-                .fillMaxHeight()
-                .weight(1f)
+                .fillMaxSize()
         ) {
             TopBar(
                 modifier = Modifier
@@ -218,11 +186,38 @@ fun MainScreen(
                     .height(40.dp),
                 mainScreenKey = mainScreenKey,
                 inLauncherScreen = inLauncherScreen,
+                taskRunning = taskRunning,
+                isTasksExpanded = isTaskMenuExpanded,
                 contentColor = onBackgroundColor(),
                 onScreenBack = {
                     screenBackStackModel.mainScreen.backStack.removeFirstOrNull()
                 },
                 toMainScreen = toMainScreen,
+                toSettingsScreen = {
+                    screenBackStackModel.mainScreen.removeAndNavigateTo(
+                        removes = screenBackStackModel.clearBeforeNavKeys,
+                        screenKey = screenBackStackModel.settingsScreen
+                    )
+                },
+                toDownloadScreen = {
+                    screenBackStackModel.navigateToDownload()
+                },
+                toMultiplayerScreen = {
+                    screenBackStackModel.mainScreen.removeAndNavigateTo(
+                        removes = screenBackStackModel.clearBeforeNavKeys,
+                        screenKey = NormalNavKey.Multiplayer
+                    )
+                },
+                openFileManager = {
+                    eventViewModel.sendEvent(
+                        EventViewModel.Event.OpenFileManager(
+                            rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath
+                        )
+                    )
+                },
+                changeExpandedState = {
+                    changeTasksExpandedState()
+                },
             )
 
             Box(
@@ -254,7 +249,6 @@ fun MainScreen(
                 }
             }
         }
-        }
     }
 }
 
@@ -262,18 +256,34 @@ fun MainScreen(
 private fun <E: TitledNavKey> TopBar(
     mainScreenKey: E?,
     inLauncherScreen: Boolean,
+    taskRunning: Boolean,
+    isTasksExpanded: Boolean,
     modifier: Modifier = Modifier,
     contentColor: Color,
     onScreenBack: () -> Unit,
     toMainScreen: () -> Unit,
+    toSettingsScreen: () -> Unit,
+    toDownloadScreen: () -> Unit,
+    toMultiplayerScreen: () -> Unit,
+    openFileManager: () -> Unit,
+    changeExpandedState: () -> Unit,
 ) {
     val festivals = LocalFestivals.current
+    val menuSide = LauncherSettings.launcherActionMenuSide.state.takeUnless { it == ActionMenuSide.CENTER } ?: ActionMenuSide.END
+
+    val inMultiplayerScreen = mainScreenKey is NormalNavKey.Multiplayer
+    val inDownloadScreen = mainScreenKey is NestedNavKey.Download
+    val inSettingsScreen = mainScreenKey is NestedNavKey.Settings
 
     CompositionLocalProvider(
         LocalContentColor provides contentColor
     ) {
         ConstraintLayout(modifier = modifier) {
-            val (backCenter, title) = createRefs()
+            val (backCenter, title, endButtons) = createRefs()
+            //the action menu (player model) column spans this share of the width; with the menu at the end the buttons are centered over it
+            val menuShare = ActionMenuWeight / (ActionMenuWeight + ContentWeight)
+            val contentEdge = createGuidelineFromStart(1f - menuShare)
+
             val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
 
             Row(
@@ -377,100 +387,137 @@ private fun <E: TitledNavKey> TopBar(
                     )
                 }
             }
+
+            Row(
+                modifier = Modifier
+                    .constrainAs(endButtons) {
+                        top.linkTo(parent.top)
+                        bottom.linkTo(parent.bottom)
+                        if (parentRes == null) {
+                            //home screen: the four buttons sit above the player model, on the side the action menu is docked
+                            when (menuSide) {
+                                ActionMenuSide.END -> {
+                                    start.linkTo(contentEdge)
+                                    end.linkTo(parent.end)
+                                }
+                                //the title occupies the top-left corner, so the buttons start after it instead of centering over the column
+                                ActionMenuSide.START -> start.linkTo(parent.start, margin = 200.dp)
+                                ActionMenuSide.CENTER -> {
+                                    start.linkTo(parent.start)
+                                    end.linkTo(parent.end)
+                                }
+                            }
+                        } else {
+                            end.linkTo(parent.end, margin = 12.dp)
+                        }
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                AnimatedVisibility(
+                    visible = !(isTasksExpanded || taskRunning),
+                    enter = slideInVertically(
+                        initialOffsetY = { -50 }
+                    ) + fadeIn(),
+                    exit = slideOutVertically(
+                        targetOffsetY = { -50 }
+                    ) + fadeOut()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .clip(shape = MaterialTheme.shapes.large)
+                            .clickable { changeExpandedState() }
+                            .padding(all = 8.dp)
+                            .width(120.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        LinearProgressIndicator(modifier = Modifier.weight(1f))
+                        Icon(
+                            modifier = Modifier.size(22.dp),
+                            painter = painterResource(R.drawable.ic_assignment_filled),
+                            contentDescription = stringResource(R.string.main_task_menu)
+                        )
+                    }
+                }
+
+                Box(Modifier.widthIn(min = TopBarCellWidth * 1.5f), contentAlignment = Alignment.Center) {
+                    IconButton(
+                        onClick = openFileManager
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_folder_filled),
+                            contentDescription = null
+                        )
+                    }
+                }
+
+                TopBarRailItem(
+                    selected = inMultiplayerScreen,
+                    painter = painterResource(R.drawable.ic_group_filled),
+                    text = stringResource(R.string.terracotta),
+                    onClick = {
+                        if (!inMultiplayerScreen) toMultiplayerScreen()
+                    },
+                )
+
+                TopBarRailItem(
+                    selected = inDownloadScreen,
+                    painter = painterResource(R.drawable.ic_download_2_filled),
+                    text = stringResource(R.string.generic_download),
+                    onClick = {
+                        if (!inDownloadScreen) toDownloadScreen()
+                    },
+                )
+
+                TopBarRailItem(
+                    selected = inSettingsScreen,
+                    painter = painterResource(R.drawable.ic_settings_filled),
+                    text = stringResource(R.string.generic_setting),
+                    onClick = {
+                        if (!inSettingsScreen) toSettingsScreen()
+                    },
+                )
+            }
         }
     }
 }
 
-private val SideRailWidth = 76.dp
-
-/** Minecraft Launcher style: tabs in a left rail, tasks pinned to the bottom. */
-@Composable
-private fun <E: TitledNavKey> SideRail(
-    mainScreenKey: E?,
-    inLauncherScreen: Boolean,
-    taskRunning: Boolean,
-    isTasksExpanded: Boolean,
-    modifier: Modifier = Modifier,
-    toMainScreen: () -> Unit,
-    toSettingsScreen: () -> Unit,
-    toDownloadScreen: () -> Unit,
-    toMultiplayerScreen: () -> Unit,
-    openFileManager: () -> Unit,
-    changeExpandedState: () -> Unit,
-) {
-    val inMultiplayerScreen = mainScreenKey is NormalNavKey.Multiplayer
-    val inDownloadScreen = mainScreenKey is NestedNavKey.Download
-    val inSettingsScreen = mainScreenKey is NestedNavKey.Settings
-
-    Surface(
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        contentColor = MaterialTheme.colorScheme.onSurface
-    ) {
-        Column(
-            modifier = Modifier.padding(vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
-                text = stringResource(R.string.launcher_brand_title),
-                style = MaterialTheme.typography.labelMedium,
-                textAlign = TextAlign.Center,
-                maxLines = 2
-            )
-            SideRailItem(inLauncherScreen, R.drawable.ic_home_filled, stringResource(R.string.generic_main_menu)) {
-                if (!inLauncherScreen) toMainScreen()
-            }
-            SideRailItem(inDownloadScreen, R.drawable.ic_download_2_filled, stringResource(R.string.generic_download)) {
-                if (!inDownloadScreen) toDownloadScreen()
-            }
-            SideRailItem(inMultiplayerScreen, R.drawable.ic_group_filled, stringResource(R.string.terracotta)) {
-                if (!inMultiplayerScreen) toMultiplayerScreen()
-            }
-            SideRailItem(false, R.drawable.ic_folder_filled, null, onClick = openFileManager)
-            SideRailItem(inSettingsScreen, R.drawable.ic_settings_filled, stringResource(R.string.generic_setting)) {
-                if (!inSettingsScreen) toSettingsScreen()
-            }
-            Spacer(Modifier.weight(1f))
-            if (taskRunning && !isTasksExpanded) {
-                LinearProgressIndicator(modifier = Modifier.width(40.dp))
-            }
-            SideRailItem(isTasksExpanded, R.drawable.ic_assignment_filled, stringResource(R.string.main_task_menu), onClick = changeExpandedState)
-        }
-    }
-}
+private val TopBarCellWidth = 56.dp
 
 @Composable
-private fun SideRailItem(
+private fun TopBarRailItem(
     selected: Boolean,
-    icon: Int,
-    label: String?,
-    onClick: () -> Unit
+    painter: Painter,
+    text: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
+    textStyle: TextStyle = MaterialTheme.typography.labelMedium
 ) {
-    val container = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
-    Column(
-        modifier = Modifier
-            .width(64.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .background(container)
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Icon(
-            modifier = Modifier.size(24.dp),
-            painter = painterResource(icon),
-            contentDescription = label
-        )
-        if (label != null) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1
+    TextRailItem(
+        modifier = modifier.widthIn(min = TopBarCellWidth),
+        onClick = onClick,
+        text = {
+            AnimatedVisibility(visible = selected) {
+                Row {
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = text,
+                        style = textStyle
+                    )
+                }
+            }
+        },
+        icon = {
+            Icon(
+                painter = painter,
+                contentDescription = text
             )
-        }
-    }
+        },
+        selected = selected,
+        selectedPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+        unSelectedPadding = PaddingValues(all = 8.dp),
+    )
 }
 
 @Composable
