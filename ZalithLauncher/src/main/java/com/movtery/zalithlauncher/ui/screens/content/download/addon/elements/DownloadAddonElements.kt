@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import com.movtery.zalithlauncher.game.download.addon.platform.PlatformReleaseType
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.movtery.zalithlauncher.ui.components.parallax
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.AnimatedVisibility
@@ -393,15 +396,26 @@ private fun AddonVersionListItem(
         Box(
             modifier = Modifier
                 .padding(start = 12.dp, end = 8.dp)
-                .size(34.dp)
-                .clip(shape = CircleShape)
-                .background(releaseType.color),
+                .size(38.dp)
+                .clip(shape = RoundedCornerShape(12.dp))
+                .background(
+                    Brush.linearGradient(
+                        listOf(releaseType.color.copy(alpha = 0.75f), releaseType.color)
+                    )
+                ),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = releaseType.name.take(1),
-                style = MaterialTheme.typography.labelLarge,
-                color = Color.White
+            Icon(
+                modifier = Modifier.size(22.dp),
+                painter = painterResource(
+                    when (releaseType) {
+                        PlatformReleaseType.RELEASE -> R.drawable.ic_release_verified
+                        PlatformReleaseType.BETA -> R.drawable.ic_release_beta
+                        PlatformReleaseType.ALPHA -> R.drawable.ic_release_alpha
+                    }
+                ),
+                contentDescription = stringResource(releaseType.textRes),
+                tint = Color.White
             )
         }
 

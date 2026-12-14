@@ -86,7 +86,7 @@ fun HomeInfoColumn(
     )
 }
 
-/** Two square cards stacked and centered, sized by the smaller of width and half the height, with a gap */
+/** Two square cards stacked and centered, each half the height, width up to 1.1x the height, with a gap */
 @Composable
 private fun SquareCards(
     modifier: Modifier,
@@ -94,14 +94,15 @@ private fun SquareCards(
     bottom: @Composable (Modifier) -> Unit,
 ) {
     BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
-        val gap = 14.dp
-        val side = minOf(maxWidth, (maxHeight - gap) / 2)
+        val gap = 10.dp
+        val h = (maxHeight - gap) / 2
+        val w = minOf(maxWidth, h * 1.1f)
         Column(
             verticalArrangement = Arrangement.spacedBy(gap),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            top(Modifier.size(side))
-            bottom(Modifier.size(side))
+            top(Modifier.size(w, h))
+            bottom(Modifier.size(w, h))
         }
     }
 }

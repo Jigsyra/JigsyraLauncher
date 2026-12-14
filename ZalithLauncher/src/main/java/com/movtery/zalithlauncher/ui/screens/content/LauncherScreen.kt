@@ -211,8 +211,8 @@ fun LauncherScreen(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(ActionMenuOuterPadding * 1.5f),
-            horizontalArrangement = Arrangement.spacedBy(ActionMenuOuterPadding * 1.5f)
+                .padding(horizontal = ActionMenuOuterPadding * 1.5f, vertical = ActionMenuOuterPadding * 0.75f),
+            horizontalArrangement = Arrangement.spacedBy(ActionMenuOuterPadding)
         ) {
             HomeStatsColumn(
                 modifier = Modifier
