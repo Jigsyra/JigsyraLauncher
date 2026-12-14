@@ -19,7 +19,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import com.movtery.zalithlauncher.ui.components.DefaultSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -158,7 +158,7 @@ fun InstalledContent(
                                         Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
-                                Switch(checked = item.enabled, onCheckedChange = { on ->
+                                DefaultSwitch(checked = item.enabled, onCheckedChange = { on ->
                                     scope.launch(Dispatchers.IO) {
                                         val f = item.file
                                         val target = File(f.parentFile, if (on) f.name.removeSuffix(DISABLED) else f.name + DISABLED)

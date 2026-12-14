@@ -31,7 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import com.movtery.zalithlauncher.ui.components.DefaultSwitch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
@@ -207,7 +207,7 @@ private fun EffectSection(
                     text = title,
                     style = MaterialTheme.typography.titleMedium
                 )
-                Switch(checked = checked, onCheckedChange = onCheckedChange)
+                DefaultSwitch(checked = checked, onCheckedChange = onCheckedChange)
             }
 
             HorizontalDivider(

@@ -3,6 +3,8 @@ package com.movtery.zalithlauncher.ui.screens.content.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -64,10 +66,11 @@ fun HomeStatsColumn(
 ) {
     val versions by VersionsManager.versions.collectAsStateWithLifecycle()
     val names = remember(versions) { versions.map { it.getVersionName() } }
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        WeeklyChartCard(Modifier.weight(1f).fillMaxWidth(), names, onNavigateToStats)
-        TodayCard(Modifier.weight(1f).fillMaxWidth(), names, onNavigateToPlayTimeStats)
-    }
+    SquareCards(
+        modifier = modifier,
+        top = { WeeklyChartCard(it, names, onNavigateToStats) },
+        bottom = { TodayCard(it, names, onNavigateToPlayTimeStats) }
+    )
 }
 
 /** Right of the player panel: changelog and latest game log */
@@ -76,9 +79,30 @@ fun HomeInfoColumn(
     onNavigateToLog: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        PlusChangelogCard(Modifier.weight(1f).fillMaxWidth())
-        LatestLogCard(Modifier.weight(1f).fillMaxWidth(), onNavigateToLog)
+    SquareCards(
+        modifier = modifier,
+        top = { PlusChangelogCard(it) },
+        bottom = { LatestLogCard(it, onNavigateToLog) }
+    )
+}
+
+/** Two square cards stacked and centered, sized by the smaller of width and half the height, with a gap */
+@Composable
+private fun SquareCards(
+    modifier: Modifier,
+    top: @Composable (Modifier) -> Unit,
+    bottom: @Composable (Modifier) -> Unit,
+) {
+    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+        val gap = 14.dp
+        val side = minOf(maxWidth, (maxHeight - gap) / 2)
+        Column(
+            verticalArrangement = Arrangement.spacedBy(gap),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            top(Modifier.size(side))
+            bottom(Modifier.size(side))
+        }
     }
 }
 
@@ -229,9 +253,12 @@ private fun PlusChangelogCard(modifier: Modifier) {
                 loading -> Text(stringResource(R.string.stats_changelog_loading), style = MaterialTheme.typography.labelSmall, modifier = Modifier.alpha(0.6f))
                 content == null -> Text(stringResource(R.string.generic_error), style = MaterialTheme.typography.labelSmall, modifier = Modifier.alpha(0.6f))
                 else -> {
-                    MarkdownView(
-                        content = content.orEmpty().take(1500),
-                        modifier = Modifier.weight(1f).fillMaxWidth().bottomFade(48.dp)
+                    Text(
+                        //plain preview: markdown headings/bullets/emphasis stripped; full markdown is in the dialog
+                        content.orEmpty().replace(Regex("(?m)^\\s*(#+|[-*+])\\s*"), "").replace(Regex("[*_`]"), "").take(600),
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        modifier = Modifier.weight(1f).fillMaxWidth().alpha(0.75f).bottomFade(36.dp)
                     )
                     Text(
                         stringResource(R.string.stats_click_for_more),
