@@ -21,6 +21,7 @@ package com.movtery.zalithlauncher.setting
 import androidx.compose.ui.geometry.Offset
 import com.movtery.layer_controller.utils.snap.SnapMode
 import com.movtery.zalithlauncher.setting.enums.FpsDisplayMode
+import com.movtery.zalithlauncher.setting.enums.PowerProfile
 import com.movtery.zalithlauncher.ui.control.HotbarRule
 
 object GameUiSettings : SettingsRegistry() {
@@ -38,6 +39,16 @@ object GameUiSettings : SettingsRegistry() {
      * 在游戏菜单悬浮窗上显示内存
      */
     val showMemory = boolSetting("showMemory", false)
+
+    /**
+     * 控制布局按钮整体大小 (%)
+     */
+    val controlsButtonScale = intSetting("controlsButtonScale", 100, 50..200)
+
+    /**
+     * 性能与功耗预设
+     */
+    val powerProfile = enumSetting("powerProfile", PowerProfile.BALANCED)
 
     /**
      * 在游戏画面上展示菜单悬浮窗

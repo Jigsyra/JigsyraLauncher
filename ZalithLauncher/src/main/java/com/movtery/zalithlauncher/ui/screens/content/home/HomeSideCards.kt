@@ -229,11 +229,9 @@ private fun PlusChangelogCard(modifier: Modifier) {
                 loading -> Text(stringResource(R.string.stats_changelog_loading), style = MaterialTheme.typography.labelSmall, modifier = Modifier.alpha(0.6f))
                 content == null -> Text(stringResource(R.string.generic_error), style = MaterialTheme.typography.labelSmall, modifier = Modifier.alpha(0.6f))
                 else -> {
-                    Text(
-                        //plain preview: strip markdown heading/bullet marks
-                        content.orEmpty().replace(Regex("(?m)^\\s*(#+|[-*])\\s*"), ""),
-                        fontSize = 12.sp,
-                        modifier = Modifier.weight(1f).fillMaxWidth().alpha(0.7f).bottomFade(48.dp)
+                    MarkdownView(
+                        content = content.orEmpty().take(1500),
+                        modifier = Modifier.weight(1f).fillMaxWidth().bottomFade(48.dp)
                     )
                     Text(
                         stringResource(R.string.stats_click_for_more),

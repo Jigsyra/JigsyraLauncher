@@ -70,6 +70,8 @@ import com.movtery.zalithlauncher.setting.enums.MouseControlMode
 import com.movtery.zalithlauncher.setting.enums.MouseTouchBlockMode
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.setting.enums.GuiScale
+import com.movtery.zalithlauncher.setting.enums.PowerProfile
+import com.movtery.zalithlauncher.setting.enums.PowerProfileManager
 import com.movtery.zalithlauncher.setting.enums.ResolutionRule
 import com.movtery.zalithlauncher.setting.unit.floatRange
 import com.movtery.zalithlauncher.ui.AndroidStringText
@@ -339,6 +341,19 @@ private fun GameActionContent(
                 color = color,
                 contentColor = contentColor,
                 enabled = GameUiSettings.showMenuBall.state
+            )
+        }
+        //性能与功耗预设
+        item {
+            MenuListLayout(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.game_menu_option_power_profile),
+                items = PowerProfile.entries,
+                currentItem = GameUiSettings.powerProfile.state,
+                onItemChange = { PowerProfileManager.apply(it) },
+                getItemText = { "${it.displayName} (${it.maxFps} FPS • ${it.resolutionRatio}%)" },
+                color = color,
+                contentColor = contentColor
             )
         }
         //帧率显示模式
@@ -671,6 +686,20 @@ private fun ControlOverview(
                 valueRange = GameUiSettings.controlsOpacity.floatRange,
                 onValueChange = { GameUiSettings.controlsOpacity.updateState(it) },
                 onValueChangeFinished = { GameUiSettings.controlsOpacity.save(it) },
+                suffix = "%",
+                color = color,
+                contentColor = contentColor,
+            )
+        }
+        //控制布局大小
+        item {
+            MenuSliderLayout(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.game_menu_option_controls_button_size),
+                value = GameUiSettings.controlsButtonScale.state,
+                valueRange = GameUiSettings.controlsButtonScale.floatRange,
+                onValueChange = { GameUiSettings.controlsButtonScale.updateState(it) },
+                onValueChangeFinished = { GameUiSettings.controlsButtonScale.save(it) },
                 suffix = "%",
                 color = color,
                 contentColor = contentColor,

@@ -296,7 +296,7 @@
     <string name="game_button_mouse_left">Klik Kiri</string>
     <string name="game_button_mouse_right">Klik Kanan</string>
     <string name="game_dialog_force_close_message">Apakah Anda yakin ingin menutup paksa dan kembali ke layar utama?</string>
-    <string name="game_loading">Game sedang berjalan, menunggu layar game muncul…</string>
+    <string name="game_loading">Memulai game…</string>
     <string name="game_loading_version_name">Versi Game: %s</string>
     <string name="game_loading_version_info">Info Game: %s</string>
     <string name="game_menu_title">Menu Game</string>
@@ -1754,4 +1754,6 @@
     <string name="stats_click_for_more">Ketuk untuk detail</string>
     <string name="stats_statistics">STATISTIK</string>
     <string name="play_time_format">Waktu Bermain: %s Jam</string>
+    <string name="game_menu_option_controls_button_size">Ukuran Tombol Kontrol Keseluruhan</string>
+    <string name="game_menu_option_power_profile">Profil Daya &amp; Suhu</string>
 </resources>

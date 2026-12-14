@@ -59,6 +59,7 @@ import com.movtery.layer_controller.observable.ObservableJoystickStyle
 import com.movtery.layer_controller.observable.ObservableWidget
 import com.movtery.layer_controller.observable.PointerEventBus
 import com.movtery.layer_controller.observable.TouchProcessor
+import com.movtery.layer_controller.utils.LocalButtonScale
 import com.movtery.layer_controller.utils.getWidgetPosition
 
 /**
@@ -78,6 +79,7 @@ fun ControlBoxLayout(
     isCursorGrabbing: Boolean,
     checkOccupiedPointers: (PointerId) -> Boolean,
     opacity: () -> Float = { 1f },
+    buttonScale: Float = 1f,
     markPointerAsMoveOnly: (PointerId) -> Unit = {},
     onOccupiedPointer: (PointerId) -> Unit = {},
     onReleasePointer: (PointerId) -> Unit = {},
@@ -97,7 +99,10 @@ fun ControlBoxLayout(
             }
         }
         else -> {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            CompositionLocalProvider(
+                LocalLayoutDirection provides LayoutDirection.Ltr,
+                LocalButtonScale provides buttonScale
+            ) {
                 key(observedLayout.hashCode()) {
                     BoxWithConstraints(
                         modifier = modifier

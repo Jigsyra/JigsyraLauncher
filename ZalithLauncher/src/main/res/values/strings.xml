@@ -807,7 +807,7 @@
     <!-- Message in the dialog confirming that you want to force close the running game -->
     <string name="game_dialog_force_close_message">Are you sure you want to force close and return to the main screen?</string>
     <!-- Status text on the game launching overlay, shown while waiting for the game window to appear -->
-    <string name="game_loading">The game is running. Waiting for the game screen to appear…</string>
+    <string name="game_loading">Starting the game…</string>
     <!-- Line on the game launching overlay; %s is the name of the version being started -->
     <string name="game_loading_version_name">Game Version: %s</string>
     <!-- Line on the game launching overlay; %s is extra info about the version being started -->
@@ -3384,4 +3384,6 @@
     <string name="stats_click_for_more">Click for more</string>
     <string name="stats_statistics">STATISTICS</string>
     <string name="play_time_format">Play Time: %s Hours</string>
+    <string name="game_menu_option_controls_button_size">Overall Controls Button Size</string>
+    <string name="game_menu_option_power_profile">Power &amp; Thermal Profile</string>
 </resources>

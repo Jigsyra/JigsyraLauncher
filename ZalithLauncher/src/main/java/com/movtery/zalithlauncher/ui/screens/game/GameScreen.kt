@@ -77,6 +77,7 @@ import com.movtery.layer_controller.observable.ObservableControlLayout
 import com.movtery.zalithlauncher.R
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import com.movtery.zalithlauncher.bridge.CURSOR_DISABLED
 import com.movtery.zalithlauncher.bridge.ZLBridgeStates
 import com.movtery.zalithlauncher.bridge.ZLNativeInvoker
@@ -710,6 +711,7 @@ fun GameScreen(
 
             //控制布局层
             val controlsOpacity by GameUiSettings.controlsOpacity.flow.collectAsStateWithLifecycle()
+            val controlsButtonScale by GameUiSettings.controlsButtonScale.flow.collectAsStateWithLifecycle()
             GuiScaleForControls {
                 ControlBoxLayout(
                     modifier = Modifier.fillMaxSize(),
@@ -717,6 +719,7 @@ fun GameScreen(
                     eventHandler = viewModel.eventHandler,
                     checkOccupiedPointers = { viewModel.occupiedPointers.contains(it) },
                     opacity = { (controlsOpacity.toFloat() / 100f).coerceIn(0f, 1f) },
+                    buttonScale = controlsButtonScale / 100f,
                     markPointerAsMoveOnly = { viewModel.moveOnlyPointers.add(it) },
                     onOccupiedPointer = { viewModel.occupiedPointers.add(it) },
                     onReleasePointer = { viewModel.occupiedPointers.remove(it) },
@@ -784,7 +787,8 @@ fun GameScreen(
         GameInfoBox(
             modifier = Modifier
                 .align(Alignment.Center)
-                .padding(all = 16.dp),
+                .padding(all = 16.dp)
+                .widthIn(max = 320.dp),
             versionName = version.getVersionName(),
             versionInfo = version.getVersionInfo()?.getInfoString(),
             renderer = version.rendererInfo,
