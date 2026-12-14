@@ -39,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -80,6 +81,7 @@ import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
+import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.LocalHideResultDescription
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.QuickDownloadOperation
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.search.SearchModScreen
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.search.SearchResourcePackScreen
@@ -228,6 +230,7 @@ fun InGameContentDialog(
                                 if (installedKind != null) {
                                     InstalledContent(version, installedKind, onToast)
                                 } else {
+                                    CompositionLocalProvider(LocalHideResultDescription provides true) {
                                     when (tabs[tab].classes) {
                                         PlatformClasses.MOD -> DownloadModScreen(
                                             key = modKey,
@@ -266,6 +269,7 @@ fun InGameContentDialog(
                                             eventViewModel = eventViewModel
                                         )
                                         else -> Unit
+                                    }
                                     }
                                 }
                             }

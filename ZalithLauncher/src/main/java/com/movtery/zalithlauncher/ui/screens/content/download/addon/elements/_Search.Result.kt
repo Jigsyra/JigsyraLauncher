@@ -369,6 +369,9 @@ private fun PageController(
     }
 }
 
+/** true: result rows hide the project description (in-game download content) */
+val LocalHideResultDescription = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 /** 为 true 时：点击卡片直接快捷下载，并隐藏圆形下载按钮（游戏内下载使用） */
 val LocalCardQuickDownload = androidx.compose.runtime.staticCompositionLocalOf { false }
 
@@ -573,12 +576,14 @@ fun ResultProjectLayout(
                         }
 
                         //描述
-                        Text(
-                            text = description,
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        if (!LocalHideResultDescription.current) {
+                            Text(
+                                text = description,
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
