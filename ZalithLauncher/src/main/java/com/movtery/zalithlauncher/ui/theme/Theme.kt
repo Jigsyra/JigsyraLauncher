@@ -96,6 +96,8 @@ private fun ColorScheme.brighter(dark: Boolean): ColorScheme {
         surfaceContainerHigh = surfaceContainerHigh.up(s),
         surfaceContainerHighest = surfaceContainerHighest.up(s),
         surfaceVariant = surfaceVariant.up(s),
+        outline = if (dark) outline.up(0.3f) else outline,
+        outlineVariant = if (dark) outlineVariant.up(0.2f) else outlineVariant,
     )
 }
 

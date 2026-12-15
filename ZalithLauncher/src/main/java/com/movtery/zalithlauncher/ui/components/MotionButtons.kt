@@ -11,6 +11,9 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ButtonColors
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -100,7 +103,10 @@ fun OutlinedButton(
     shape: Shape = ButtonDefaults.outlinedShape,
     colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
     elevation: ButtonElevation? = null,
-    border: BorderStroke? = ButtonDefaults.outlinedButtonBorder(enabled),
+    //outline lifted toward onSurface so it stays visible on dark cards
+    border: BorderStroke? = MaterialTheme.colorScheme.let { c ->
+        BorderStroke(1.dp, if (enabled) lerp(c.outline, c.onSurface, 0.4f) else c.onSurface.copy(alpha = 0.12f))
+    },
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
