@@ -29,6 +29,7 @@ import com.movtery.zalithlauncher.setting.enums.DarkMode
 import com.movtery.zalithlauncher.setting.enums.GuiScale
 import com.movtery.zalithlauncher.setting.enums.LauncherFont
 import com.movtery.zalithlauncher.setting.enums.TransitionStyle
+import com.movtery.zalithlauncher.setting.enums.UiStyle
 import com.movtery.zalithlauncher.setting.enums.MirrorSourceType
 import com.movtery.zalithlauncher.ui.theme.ColorThemeType
 
@@ -62,6 +63,9 @@ object LauncherSettings : SettingsRegistry() {
      * 启动器字体
      */
     val launcherFont = enumSetting("launcherFont", LauncherFont.DEFAULT)
+
+    /** Default or liquid glass look for cards and bars */
+    val launcherUiStyle = enumSetting("launcherUiStyle", UiStyle.DEFAULT)
 
     /** Screen transition style */
     val launcherTransitionStyle = enumSetting("launcherTransitionStyle", TransitionStyle.DEFAULT)

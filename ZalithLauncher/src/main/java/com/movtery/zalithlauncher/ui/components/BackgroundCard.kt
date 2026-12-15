@@ -29,6 +29,10 @@ import androidx.compose.material3.CardElevation
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import com.movtery.zalithlauncher.setting.enums.UiStyle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.UiComposable
 import androidx.compose.ui.graphics.Color
@@ -50,6 +54,25 @@ private fun flatCardElevation() = CardDefaults.cardElevation(
     disabledElevation = 0.dp
 )
 
+private val GlassTint = Color.White.copy(alpha = 0.14f)
+
+/** glass: translucent white tint over the blurred backdrop, text color kept */
+private fun liquidGlassColors(base: CardColors) = base.copy(containerColor = GlassTint, disabledContainerColor = GlassTint)
+
+/** specular rim: bright on the top-left edge, fading to the bottom-right, like light catching a glass edge */
+private fun liquidGlassBorder() = BorderStroke(
+    1.2.dp,
+    Brush.linearGradient(listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.4f)))
+)
+
+/** soft highlight on the upper half */
+private fun Modifier.liquidGlassSheen(): Modifier = drawBehind {
+    drawRect(
+        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent), endY = size.height * 0.55f),
+        size = androidx.compose.ui.geometry.Size(size.width, size.height * 0.55f)
+    )
+}
+
 /**
  * 背景卡片组件，
  * 使用方式与原本的[Card]无异，但[BackgroundCard]配置了更舒适的背景颜色
@@ -68,15 +91,19 @@ fun BackgroundCard(
     border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val glass = LauncherSettings.launcherUiStyle.state == UiStyle.LIQUID_GLASS
+    val c = if (glass) liquidGlassColors(colors) else colors
     Card(
         modifier = modifier,
         shape = shape,
-        colors = colors,
+        colors = c,
         elevation = elevation,
-        border = border,
+        border = if (glass) liquidGlassBorder() else border,
     ) {
         Column(
-            modifier = Modifier.backgroundGlass(blur, colors.containerColor, influencedByBackground),
+            modifier = Modifier
+                .backgroundGlass(if (glass && blur <= 0) 20 else blur, c.containerColor, influencedByBackground)
+                .then(if (glass) Modifier.liquidGlassSheen() else Modifier),
             content = content
         )
     }
@@ -103,17 +130,21 @@ fun BackgroundCard(
     enabled: Boolean = true,
     content: @Composable @UiComposable ColumnScope.() -> Unit
 ) {
+    val glass = LauncherSettings.launcherUiStyle.state == UiStyle.LIQUID_GLASS
+    val c = if (glass) liquidGlassColors(colors) else colors
     Card(
         modifier = modifier.pressScale(enabled, 0.96f),
         shape = shape,
-        colors = colors,
+        colors = c,
         elevation = elevation,
-        border = border,
+        border = if (glass) liquidGlassBorder() else border,
         onClick = onClick,
         enabled = enabled,
     ) {
         Column(
-            modifier = Modifier.backgroundGlass(blur, colors.containerColor, influencedByBackground),
+            modifier = Modifier
+                .backgroundGlass(if (glass && blur <= 0) 20 else blur, c.containerColor, influencedByBackground)
+                .then(if (glass) Modifier.liquidGlassSheen() else Modifier),
             content = content
         )
     }

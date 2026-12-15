@@ -49,6 +49,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.VerticalDivider
 import com.movtery.zalithlauncher.ui.components.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
@@ -445,14 +446,13 @@ private fun <E: TitledNavKey> TopBar(
                     }
                 }
 
+                BackgroundCard(shape = MaterialTheme.shapes.extraLarge) {
                 Row(
-                    modifier = Modifier
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.9f), MaterialTheme.shapes.extraLarge)
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Box(Modifier.widthIn(min = TopBarCellWidth * 1.5f), contentAlignment = Alignment.Center) {
+                    Box(Modifier.widthIn(min = TopBarCellWidth), contentAlignment = Alignment.Center) {
                         IconButton(
                             onClick = openFileManager
                         ) {
@@ -463,6 +463,8 @@ private fun <E: TitledNavKey> TopBar(
                         }
                     }
 
+                    VerticalDivider(Modifier.height(24.dp))
+
                     TopBarRailItem(
                         selected = inMultiplayerScreen,
                         painter = painterResource(R.drawable.ic_group_filled),
@@ -471,6 +473,8 @@ private fun <E: TitledNavKey> TopBar(
                             if (!inMultiplayerScreen) toMultiplayerScreen()
                         },
                     )
+
+                    VerticalDivider(Modifier.height(24.dp))
 
                     TopBarRailItem(
                         selected = inDownloadScreen,
@@ -481,6 +485,8 @@ private fun <E: TitledNavKey> TopBar(
                         },
                     )
 
+                    VerticalDivider(Modifier.height(24.dp))
+
                     TopBarRailItem(
                         selected = inSettingsScreen,
                         painter = painterResource(R.drawable.ic_settings_filled),
@@ -489,6 +495,7 @@ private fun <E: TitledNavKey> TopBar(
                             if (!inSettingsScreen) toSettingsScreen()
                         },
                     )
+                }
                 }
             }
         }

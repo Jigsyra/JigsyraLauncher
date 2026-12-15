@@ -3387,6 +3387,9 @@
     <string name="game_menu_option_controls_button_size">Overall Controls Button Size</string>
     <string name="game_menu_option_power_profile">Power &amp; Thermal Profile</string>
     <string name="game_menu_option_switch_thermal_hud">Show Temp &amp; Battery HUD</string>
+    <string name="settings_launcher_ui_style_title">UI style</string>
+    <string name="settings_launcher_ui_style_default">Default</string>
+    <string name="settings_launcher_ui_style_glass">Liquid Glass</string>
     <string name="settings_launcher_transition_title">Screen transition</string>
     <string name="settings_launcher_transition_default">Default</string>
     <string name="settings_launcher_transition_slide_up">Slide up</string>
