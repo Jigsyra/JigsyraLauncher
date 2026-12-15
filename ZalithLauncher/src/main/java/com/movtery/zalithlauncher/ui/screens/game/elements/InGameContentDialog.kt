@@ -26,6 +26,7 @@ import com.movtery.zalithlauncher.coroutine.TaskSystem
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -176,14 +177,19 @@ fun InGameContentDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+                            .height(40.dp)
+                            .padding(start = 8.dp, end = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { goBack() }) {
-                            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.generic_close))
+                        IconButton(modifier = Modifier.size(36.dp), onClick = { goBack() }) {
+                            Icon(
+                                modifier = Modifier.size(20.dp),
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = stringResource(R.string.generic_close)
+                            )
                         }
                         Text(
-                            modifier = Modifier.padding(start = 8.dp),
+                            modifier = Modifier.padding(start = 4.dp),
                             text = tabs[tab].let { t ->
                                 //"Download - Mod" / "Installed - Mod", same wording as the launcher pages
                                 val category = when (t.installed) {
@@ -197,7 +203,7 @@ fun InGameContentDialog(
                                     stringResource(category)
                                 )
                             },
-                            style = MaterialTheme.typography.titleLarge
+                            style = MaterialTheme.typography.titleMedium
                         )
                     }
                     //与启动器下载页一致：侧栏左侧 12dp，内容区紧贴侧栏，间距由各页面自身提供

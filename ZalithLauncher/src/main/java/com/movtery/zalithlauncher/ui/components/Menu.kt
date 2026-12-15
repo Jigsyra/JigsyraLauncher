@@ -368,7 +368,8 @@ fun MenuSwitchButton(
     ) {
         Row(
             modifier = Modifier
-                .padding(horizontal = 8.dp, vertical = 4.dp)
+                //same height as MenuTextButton: 16dp padding around a 20dp line = 52dp
+                .padding(horizontal = 12.dp, vertical = 12.dp)
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically
