@@ -29,6 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -91,8 +92,8 @@ fun HomeCardGrid(
     var order by remember { mutableStateOf(loadOrder()) }
 
     BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.BottomStart) {
-        val gap = 10.dp
-        val size = minOf((maxHeight - gap) / 2, (maxWidth - gap) / 2, 170.dp)
+        val gap = 2.dp
+        val size = minOf((maxHeight - gap) / 2, (maxWidth - gap) / 2)
         val cellPx = with(LocalDensity.current) { (size + gap).toPx() }
         Box(Modifier.size(size * 2 + gap)) {
             order.forEachIndexed { slot, card ->
@@ -126,11 +127,18 @@ fun HomeCardGrid(
                                 onDragCancel = { dragging = false; drag = Offset.Zero }
                             )
                         }
+                    //outer corners round, the corners that face the neighbours nearly straight
+                    val o = 28.dp
+                    val i = 4.dp
+                    val shape = RoundedCornerShape(
+                        topStart = if (slot == 0) o else i, topEnd = if (slot == 1) o else i,
+                        bottomStart = if (slot == 2) o else i, bottomEnd = if (slot == 3) o else i
+                    )
                     when (card) {
-                        0 -> WeeklyChartCard(cardModifier, names, onNavigateToStats)
-                        1 -> TodayCard(cardModifier, names, onNavigateToPlayTimeStats)
-                        2 -> PlusChangelogCard(cardModifier)
-                        else -> LatestLogCard(cardModifier, onNavigateToLog)
+                        0 -> WeeklyChartCard(cardModifier, shape, names, onNavigateToStats)
+                        1 -> TodayCard(cardModifier, shape, names, onNavigateToPlayTimeStats)
+                        2 -> PlusChangelogCard(cardModifier, shape)
+                        else -> LatestLogCard(cardModifier, shape, onNavigateToLog)
                     }
                 }
             }
@@ -139,7 +147,7 @@ fun HomeCardGrid(
 }
 
 @Composable
-private fun WeeklyChartCard(modifier: Modifier, names: List<String>, onClick: () -> Unit) {
+private fun WeeklyChartCard(modifier: Modifier, shape: Shape, names: List<String>, onClick: () -> Unit) {
     //re-read every few seconds: the game process adds time while it runs
     val week by produceState(emptyList<Pair<String, Long>>(), names) {
         while (true) {
@@ -154,7 +162,7 @@ private fun WeeklyChartCard(modifier: Modifier, names: List<String>, onClick: ()
         val inn = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         week.map { (d, _) -> inn.parse(d)?.let(out::format) ?: d.takeLast(5) }
     }
-    BackgroundCard(modifier = modifier, shape = MaterialTheme.shapes.extraLarge, onClick = onClick) {
+    BackgroundCard(modifier = modifier, shape = shape, onClick = onClick) {
         Column(Modifier.fillMaxSize().padding(12.dp)) {
             Row(
                 Modifier.fillMaxWidth().weight(1f),
@@ -190,14 +198,14 @@ private fun WeeklyChartCard(modifier: Modifier, names: List<String>, onClick: ()
 }
 
 @Composable
-private fun TodayCard(modifier: Modifier, names: List<String>, onClick: () -> Unit) {
+private fun TodayCard(modifier: Modifier, shape: Shape, names: List<String>, onClick: () -> Unit) {
     val todayMs by produceState(0L, names) {
         while (true) {
             value = PlayTimeRepository.getDailyTotalPlayTime(PlayTimeRepository.today(), names)
             kotlinx.coroutines.delay(5_000)
         }
     }
-    BackgroundCard(modifier = modifier, shape = MaterialTheme.shapes.extraLarge, onClick = onClick) {
+    BackgroundCard(modifier = modifier, shape = shape, onClick = onClick) {
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("%.1f h".format(PlayTimeRepository.hours(todayMs)), fontSize = 26.sp, fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.stats_today), style = MaterialTheme.typography.labelSmall, modifier = Modifier.alpha(0.7f))
@@ -220,7 +228,7 @@ private fun TodayCard(modifier: Modifier, names: List<String>, onClick: () -> Un
 }
 
 @Composable
-private fun LatestLogCard(modifier: Modifier, onNavigateToLog: (String) -> Unit) {
+private fun LatestLogCard(modifier: Modifier, shape: Shape, onNavigateToLog: (String) -> Unit) {
     val version by VersionsManager.currentVersion.collectAsStateWithLifecycle()
     val file: File? = remember(version) { version?.getLatestLog() }
     //only the head of the log is read, and off the main thread
@@ -237,7 +245,7 @@ private fun LatestLogCard(modifier: Modifier, onNavigateToLog: (String) -> Unit)
     val exists = head != null
     BackgroundCard(
         modifier = modifier,
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = shape,
         enabled = exists,
         onClick = { file?.absolutePath?.let(onNavigateToLog) }
     ) {
@@ -263,7 +271,7 @@ private fun LatestLogCard(modifier: Modifier, onNavigateToLog: (String) -> Unit)
 }
 
 @Composable
-private fun PlusChangelogCard(modifier: Modifier) {
+private fun PlusChangelogCard(modifier: Modifier, shape: Shape) {
     var content by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     var showDialog by remember { mutableStateOf(false) }
@@ -275,7 +283,7 @@ private fun PlusChangelogCard(modifier: Modifier) {
 
     BackgroundCard(
         modifier = modifier,
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = shape,
         enabled = content != null,
         onClick = { showDialog = true }
     ) {
@@ -307,7 +315,7 @@ private fun PlusChangelogCard(modifier: Modifier) {
         Dialog(onDismissRequest = { showDialog = false }) {
             Surface(
                 modifier = Modifier.fillMaxWidth(0.9f).fillMaxHeight(0.85f),
-                shape = MaterialTheme.shapes.extraLarge,
+                shape = shape,
                 tonalElevation = 6.dp
             ) {
                 Column(Modifier.padding(16.dp)) {
