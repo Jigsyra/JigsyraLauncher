@@ -315,7 +315,7 @@ private fun PlusChangelogCard(modifier: Modifier, shape: Shape) {
         Dialog(onDismissRequest = { showDialog = false }) {
             Surface(
                 modifier = Modifier.fillMaxWidth(0.9f).fillMaxHeight(0.85f),
-                shape = shape,
+                shape = MaterialTheme.shapes.extraLarge,
                 tonalElevation = 6.dp
             ) {
                 Column(Modifier.padding(16.dp)) {
