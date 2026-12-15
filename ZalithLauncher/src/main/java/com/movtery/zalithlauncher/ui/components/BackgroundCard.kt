@@ -31,7 +31,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import com.movtery.zalithlauncher.setting.enums.UiStyle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.UiComposable
