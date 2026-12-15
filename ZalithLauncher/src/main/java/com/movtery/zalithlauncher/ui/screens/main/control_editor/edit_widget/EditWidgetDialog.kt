@@ -43,7 +43,7 @@ import com.movtery.zalithlauncher.ui.components.Button
 import com.movtery.zalithlauncher.ui.components.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import com.movtery.zalithlauncher.ui.screens.content.elements.CategorySideBar
-import androidx.compose.material3.Surface
+import com.movtery.zalithlauncher.ui.components.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue

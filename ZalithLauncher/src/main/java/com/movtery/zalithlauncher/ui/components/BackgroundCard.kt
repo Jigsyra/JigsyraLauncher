@@ -27,7 +27,7 @@ import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CardElevation
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Surface
+import com.movtery.zalithlauncher.ui.components.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
@@ -53,23 +53,11 @@ private fun flatCardElevation() = CardDefaults.cardElevation(
     disabledElevation = 0.dp
 )
 
-private val GlassTint = Color.White.copy(alpha = 0.14f)
-
-/** glass: translucent white tint over the blurred backdrop, text color kept */
-private fun liquidGlassColors(base: CardColors) = base.copy(containerColor = GlassTint, disabledContainerColor = GlassTint)
-
-/** specular rim: bright on the top-left edge, fading to the bottom-right, like light catching a glass edge */
-private fun liquidGlassBorder() = BorderStroke(
-    1.2.dp,
-    Brush.linearGradient(listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.4f)))
-)
-
-/** soft highlight on the upper half */
-private fun Modifier.liquidGlassSheen(): Modifier = drawBehind {
-    drawRect(
-        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent), endY = size.height * 0.55f),
-        size = androidx.compose.ui.geometry.Size(size.width, size.height * 0.55f)
-    )
+/** glass: clear tint over the blurred backdrop, text color kept */
+@Composable
+private fun liquidGlassColors(base: CardColors): CardColors {
+    val tint = com.movtery.zalithlauncher.ui.theme.glassTint()
+    return base.copy(containerColor = tint, disabledContainerColor = tint)
 }
 
 /**

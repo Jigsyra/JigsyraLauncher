@@ -42,7 +42,7 @@ fun onBackgroundColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant
 @Composable
 fun cardColor(
     influencedByBackground: Boolean = true
-): Color = influencedByBackgroundColor(
+): Color = if (isLiquidGlass()) glassTint() else influencedByBackgroundColor(
     color = MaterialTheme.colorScheme.surfaceBright,
     enabled = influencedByBackground
 )
@@ -65,6 +65,7 @@ fun itemColor(
     influencedByBackground: Boolean = true,
     isDark: Boolean = isLauncherInDarkTheme()
 ): Color {
+    if (isLiquidGlass()) return glassTint()
     return influencedByBackgroundColor(
         color = if (isDark) {
             MaterialTheme.colorScheme.surfaceVariant
@@ -76,3 +77,13 @@ fun itemColor(
 }
 @Composable
 fun onItemColor() = MaterialTheme.colorScheme.onSurface
+
+/** true when the UI style is Liquid Glass */
+@Composable
+fun isLiquidGlass(): Boolean = com.movtery.zalithlauncher.setting.LauncherSettings.launcherUiStyle.state ==
+        com.movtery.zalithlauncher.setting.enums.UiStyle.LIQUID_GLASS
+
+/** fill of every glass surface: clear white, a bit stronger on light themes so it stays visible */
+@Composable
+fun glassTint(): Color =
+    if (isLauncherInDarkTheme()) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.40f)
