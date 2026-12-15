@@ -8,7 +8,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import com.movtery.zalithlauncher.R
@@ -43,7 +43,7 @@ object ClickSound {
     }
 }
 
-/** plays the click sound on every tap (press and release without dragging), children still get the event */
+/** plays the click sound when a tap (press and release without dragging) was handled by something clickable */
 fun Modifier.clickSound(): Modifier = pointerInput(Unit) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -52,7 +52,8 @@ fun Modifier.clickSound(): Modifier = pointerInput(Unit) {
             val e = awaitPointerEvent(PointerEventPass.Final)
             val c = e.changes.firstOrNull { it.id == down.id } ?: break
             if (c.positionChange().getDistance() > viewConfiguration.touchSlop) moved = true
-            if (c.changedToUp()) { if (!moved) ClickSound.click(); break }
+            //a clickable consumes the release, a bare background does not: sound only for the former
+            if (c.changedToUpIgnoreConsumed()) { if (!moved && c.isConsumed) ClickSound.click(); break }
             if (!c.pressed) break
         }
     }
