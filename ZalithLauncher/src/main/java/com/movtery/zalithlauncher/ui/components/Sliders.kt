@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
@@ -119,6 +120,8 @@ fun SimpleTextSlider(
                 onValueChangeFinished = onValueChangeFinished,
                 valueRange = valueRange,
                 steps = steps,
+                thumb = { RoundedSliderThumb(enabled = enabled) },
+                track = { RoundedSliderTrack(it, enabled = enabled) },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -195,6 +198,38 @@ fun SimpleTextSlider(
     }
 }
 
+/** Round thumb shared by every launcher slider */
+@Composable
+fun RoundedSliderThumb(
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    colors: SliderColors = SliderDefaults.colors(),
+    enabled: Boolean = true
+) {
+    SliderDefaults.Thumb(
+        interactionSource = interactionSource,
+        colors = colors,
+        enabled = enabled,
+        thumbSize = DpSize(20.dp, 20.dp)
+    )
+}
+
+/** Fully rounded track with a gap around the thumb, no stop dots */
+@Composable
+fun RoundedSliderTrack(
+    sliderState: SliderState,
+    colors: SliderColors = SliderDefaults.colors(),
+    enabled: Boolean = true
+) {
+    SliderDefaults.Track(
+        sliderState = sliderState,
+        colors = colors,
+        enabled = enabled,
+        thumbTrackGapSize = 4.dp,
+        trackInsideCornerSize = 6.dp,
+        drawStopIndicator = null
+    )
+}
+
 @Composable
 fun IndicatorSlider(
     modifier: Modifier = Modifier,
@@ -231,14 +266,8 @@ fun IndicatorSlider(
                 onValueChangeFinished = onValueChangeFinished,
                 interactionSource = interactionSource,
                 colors = colors,
-                thumb = {
-                    SliderDefaults.Thumb(
-                        interactionSource = interactionSource,
-                        colors = colors,
-                        enabled = enabled,
-                        thumbSize = DpSize(4.0.dp, 18.5.dp)
-                    )
-                }
+                thumb = { RoundedSliderThumb(interactionSource, colors, enabled) },
+                track = { RoundedSliderTrack(it, colors, enabled) }
             )
         }
     ) { measurables, constraints ->

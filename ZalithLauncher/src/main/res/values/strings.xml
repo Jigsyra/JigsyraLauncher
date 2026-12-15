@@ -3387,4 +3387,10 @@
     <string name="game_menu_option_controls_button_size">Overall Controls Button Size</string>
     <string name="game_menu_option_power_profile">Power &amp; Thermal Profile</string>
     <string name="game_menu_option_switch_thermal_hud">Show Temp &amp; Battery HUD</string>
+    <string name="settings_launcher_transition_title">Screen transition</string>
+    <string name="settings_launcher_transition_default">Default</string>
+    <string name="settings_launcher_transition_slide_up">Slide up</string>
+    <string name="settings_launcher_transition_zoom">Zoom</string>
+    <string name="settings_launcher_transition_depth">Depth</string>
+    <string name="settings_launcher_transition_pop">Pop</string>
 </resources>

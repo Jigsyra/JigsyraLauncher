@@ -19,6 +19,10 @@
 package com.movtery.zalithlauncher.ui.screens
 
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import com.movtery.zalithlauncher.setting.enums.TransitionStyle
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
@@ -125,15 +129,33 @@ fun rememberSwapTween(): FiniteAnimationSpec<Float> {
 @Composable
 fun <T : Any> rememberTransitionSpec(): AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform {
     val level = LauncherSettings.launcherAnimateSpeedLevel.state
-    return remember(level) {
+    val style = LauncherSettings.launcherTransitionStyle.state
+    return remember(level, style) {
         val transform: AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform = {
             val window = SwapClock.record(initialState, targetState)
             val delay = window.enterDelayMillis
             val duration = SwapTimeline.swapTime(SwapTimeline.ENTER_ITEM)
+            val fade = fadeIn(tween(SwapTimeline.swapTime(SwapTimeline.ENTER_ALPHA), delay))
+            val enter = when (style) {
+                TransitionStyle.DEFAULT ->
+                    fade + slideInHorizontally(tween(duration, delay)) { width -> width / 8 } +
+                            scaleIn(tween(duration, delay), initialScale = 0.96f)
+                TransitionStyle.SLIDE_UP ->
+                    fade + slideInVertically(tween(duration, delay)) { height -> height / 6 }
+                TransitionStyle.ZOOM ->
+                    fade + scaleIn(tween(duration, delay), initialScale = 0.8f)
+                //starts oversized and settles back, like moving away from the camera
+                TransitionStyle.DEPTH ->
+                    fade + scaleIn(tween(duration, delay), initialScale = 1.12f)
+                //springy overshoot
+                TransitionStyle.POP ->
+                    fade + scaleIn(
+                        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+                        initialScale = 0.88f
+                    )
+            }
             ContentTransform(
-                fadeIn(tween(SwapTimeline.swapTime(SwapTimeline.ENTER_ALPHA), delay)) +
-                        slideInHorizontally(tween(duration, delay)) { width -> width / 8 } +
-                        scaleIn(tween(duration, delay), initialScale = 0.96f),
+                enter,
                 fadeOut(animationSpec = snap(delayMillis = window.exitDelayMillis)),
             )
         }

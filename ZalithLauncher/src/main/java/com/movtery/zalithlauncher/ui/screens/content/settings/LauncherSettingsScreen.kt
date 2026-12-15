@@ -81,6 +81,7 @@ import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
 import com.movtery.zalithlauncher.setting.enums.DarkMode
 import com.movtery.zalithlauncher.setting.enums.GuiScale
 import com.movtery.zalithlauncher.setting.enums.LauncherFont
+import com.movtery.zalithlauncher.setting.enums.TransitionStyle
 import com.movtery.zalithlauncher.setting.enums.MirrorSourceType
 import com.movtery.zalithlauncher.setting.enums.applyLanguage
 import com.movtery.zalithlauncher.setting.unit.floatRange
@@ -221,6 +222,16 @@ fun LauncherSettingsScreen(
                             items = LauncherFont.entries,
                             title = stringResource(R.string.settings_launcher_font_title),
                             getItemText = { it.displayName ?: stringResource(R.string.settings_launcher_font_default) }
+                        )
+
+                        ListSettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Middle,
+                            innerShape = 0.dp,
+                            unit = LauncherSettings.launcherTransitionStyle,
+                            items = TransitionStyle.entries,
+                            title = stringResource(R.string.settings_launcher_transition_title),
+                            getItemText = { stringResource(it.textRes) }
                         )
 
                         ListSettingsCard(
