@@ -26,10 +26,13 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -50,7 +53,8 @@ import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
 
 /**
- * Pill switch: colored track, sliding thumb that grows while pressed, small check when on.
+ * Block switch (Minecraft style): two halves, a raised thumb covers one of them.
+ * Off: thumb left, dark "O" right. On: primary "I" left, thumb right. Colors follow the theme.
  * [colors] is kept for API compatibility and unused.
  */
 @Composable
@@ -63,45 +67,47 @@ fun DefaultSwitch(
     interactionSource: MutableInteractionSource? = null
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
     val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(2.dp)
 
-    val track by animateColorAsState(if (checked) scheme.primary else scheme.surfaceContainerHighest, label = "track")
-    val thumb by animateColorAsState(if (checked) scheme.onPrimary else scheme.outline, label = "thumb")
-    val thumbSize by animateDpAsState(if (pressed) 24.dp else 20.dp, label = "thumbSize")
-    val thumbX by animateDpAsState(if (checked) 48.dp - 4.dp - thumbSize else 4.dp, label = "thumbX")
+    val back by animateColorAsState(if (checked) scheme.primary else scheme.surfaceContainerHighest, label = "back")
+    val mark by animateColorAsState(if (checked) scheme.onPrimary else scheme.onSurfaceVariant, label = "mark")
+    val thumbX by animateDpAsState(if (checked) 24.dp else 0.dp, label = "thumbX")
 
     Box(
         modifier = modifier
-            .size(width = 48.dp, height = 28.dp)
+            .size(width = 52.dp, height = 28.dp)
             .alpha(if (enabled) 1f else 0.4f)
-            .clip(CircleShape)
-            .background(track)
+            .clip(shape)
+            .background(back)
+            .border(2.dp, scheme.outline, shape)
+            .padding(2.dp)
             .toggleable(
                 value = checked,
                 enabled = enabled,
                 role = Role.Switch,
                 interactionSource = source,
                 indication = null,
-                onValueChange = onCheckedChange
-            ),
-        contentAlignment = Alignment.CenterStart
+                onValueChange = {
+                    ClickSound.toggle()
+                    onCheckedChange(it)
+                }
+            )
     ) {
+        //the mark sits on the half the thumb does not cover
+        Box(
+            modifier = Modifier.align(if (checked) Alignment.CenterStart else Alignment.CenterEnd).size(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (checked) Box(Modifier.size(width = 3.dp, height = 12.dp).background(mark))
+            else Box(Modifier.size(10.dp).border(2.dp, mark, CircleShape))
+        }
         Box(
             modifier = Modifier
                 .offset(x = thumbX)
-                .size(thumbSize)
-                .background(thumb, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            AnimatedVisibility(visible = checked, enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
-                Icon(
-                    modifier = Modifier.size(12.dp),
-                    painter = painterResource(R.drawable.ic_check),
-                    contentDescription = null,
-                    tint = track
-                )
-            }
-        }
+                .size(width = 24.dp, height = 24.dp)
+                .background(scheme.onSurface, shape)
+                .border(1.dp, scheme.outline, shape)
+        )
     }
 }

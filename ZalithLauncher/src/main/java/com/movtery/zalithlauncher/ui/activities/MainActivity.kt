@@ -33,6 +33,9 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Box
+import com.movtery.zalithlauncher.ui.components.ClickSound
+import com.movtery.zalithlauncher.ui.components.clickSound
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -336,6 +339,7 @@ class MainActivity : BaseAppCompatActivity() {
             containsChinese = isChinese(this@MainActivity)
         )
 
+        ClickSound.init(this)
         setContent {
             ZalithLauncherTheme(
                 backgroundViewModel = backgroundViewModel,
@@ -353,6 +357,7 @@ class MainActivity : BaseAppCompatActivity() {
                         viewModel = backgroundViewModel
                     )
 
+                    Box(Modifier.fillMaxSize().clickSound()) {
                     MainScreen(
                         screenBackStackModel = screenBackStackModel,
                         eventViewModel = eventViewModel,
@@ -362,6 +367,7 @@ class MainActivity : BaseAppCompatActivity() {
                             errorViewModel.showError(it)
                         }
                     )
+                    }
 
                     //节日彩蛋效果层
                     FestivalEffects(
