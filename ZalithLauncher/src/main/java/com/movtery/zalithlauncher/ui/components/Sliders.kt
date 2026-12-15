@@ -113,15 +113,13 @@ fun SimpleTextSlider(
                 modifier = Modifier.weight(1f)
             )
         } else {
-            Slider(
+            RoundedSlider(
                 value = value,
                 enabled = enabled,
                 onValueChange = { changeValue(it, false) },
                 onValueChangeFinished = onValueChangeFinished,
                 valueRange = valueRange,
                 steps = steps,
-                thumb = { RoundedSliderThumb(enabled = enabled) },
-                track = { RoundedSliderTrack(it, enabled = enabled) },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -227,6 +225,37 @@ fun RoundedSliderTrack(
         thumbTrackGapSize = 4.dp,
         trackInsideCornerSize = 6.dp,
         drawStopIndicator = null
+    )
+}
+
+/** Standard-height slider with the rounded thumb and track */
+@Composable
+fun RoundedSlider(
+    modifier: Modifier = Modifier,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    enabled: Boolean = true,
+    onValueChangeFinished: (() -> Unit)? = null,
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    @IntRange(from = 0) steps: Int = 0,
+    colors: SliderColors = SliderDefaults.colors()
+) {
+    val state = rememberSliderState(value = value, steps = steps, trackRange = valueRange)
+    LaunchedEffect(value) { if (state.value != value) state.value = value }
+    Slider(
+        modifier = modifier,
+        state = state,
+        onValueChange = {
+            onValueChange(it)
+            state.value = it
+        },
+        enabled = enabled,
+        onValueChangeFinished = onValueChangeFinished,
+        interactionSource = interactionSource,
+        colors = colors,
+        thumb = { RoundedSliderThumb(interactionSource, colors, enabled) },
+        track = { RoundedSliderTrack(it, colors, enabled) }
     )
 }
 
