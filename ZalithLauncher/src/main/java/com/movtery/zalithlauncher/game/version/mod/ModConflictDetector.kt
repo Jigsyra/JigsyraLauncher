@@ -45,6 +45,9 @@ object ModConflictDetector {
     private class Info(
         val mod: LocalMod,
         val ids: MutableSet<String>,
+        val ownIds: Set<String>,
+        val fabricMeta: Boolean,
+        val forgeMeta: Boolean,
         val version: String?,
         val depends: List<Dep>,
         val breaks: List<Dep>
@@ -64,7 +67,9 @@ object ModConflictDetector {
 
             //id -> installed version
             val versions = HashMap<String, String?>()
-            infos.forEach { info -> info.ids.forEach { id -> versions.putIfAbsent(id, info.version) } }
+            //only a mod's own ids carry its version; provided / jar-in-jar ids have an unknown one
+            infos.forEach { info -> info.ownIds.forEach { id -> versions.putIfAbsent(id, info.version) } }
+            infos.forEach { info -> info.ids.forEach { id -> versions.putIfAbsent(id, null) } }
             versions["minecraft"] = minecraft
 
             //duplicates: the same own id in two files
@@ -74,11 +79,12 @@ object ModConflictDetector {
             infos.forEach { info ->
                 val mod = info.mod
                 val modLoader = mod.loader
+                //multi-loader jars carry both metadata files: only flag when the game loader's one is missing
                 val wrongLoader = when (gameLoader) {
                     ModLoader.FABRIC, ModLoader.LEGACY_FABRIC, ModLoader.BABRIC, ModLoader.QUILT ->
-                        modLoader == ModLoader.FORGE || modLoader == ModLoader.NEOFORGE
+                        info.forgeMeta && !info.fabricMeta
                     ModLoader.FORGE, ModLoader.NEOFORGE ->
-                        modLoader == ModLoader.FABRIC || modLoader == ModLoader.QUILT
+                        info.fabricMeta && !info.forgeMeta
                     else -> false
                 }
                 if (wrongLoader) {
@@ -116,6 +122,10 @@ object ModConflictDetector {
     private fun read(mod: LocalMod): Info {
         val ids = linkedSetOf<String>()
         if (mod.id.isNotBlank()) ids += mod.id
+        val own = linkedSetOf<String>()
+        if (mod.id.isNotBlank()) own += mod.id
+        var fabricMeta = false
+        var forgeMeta = false
         var version: String? = mod.version
         val depends = mutableListOf<Dep>()
         val breaks = mutableListOf<Dep>()
@@ -124,7 +134,8 @@ object ModConflictDetector {
                 //Fabric
                 zip.getEntry("fabric.mod.json")?.let { entry ->
                     val json = zip.getInputStream(entry).use { parseJson(it) } ?: return@let
-                    json.str("id")?.let { ids += it }
+                    fabricMeta = true
+                    json.str("id")?.let { ids += it; own += it }
                     json.str("version")?.let { version = it }
                     json.arr("provides")?.forEach { it.asStringOrNull()?.let { id -> ids += id } }
                     json.obj("depends")?.let { depends += it.fabricDeps() }
@@ -133,7 +144,8 @@ object ModConflictDetector {
                 //Quilt
                 zip.getEntry("quilt.mod.json")?.let { entry ->
                     val json = zip.getInputStream(entry).use { parseJson(it) }?.obj("quilt_loader") ?: return@let
-                    json.str("id")?.let { ids += it }
+                    fabricMeta = true
+                    json.str("id")?.let { ids += it; own += it }
                     json.str("version")?.let { version = it }
                     json.arr("provides")?.forEach { el ->
                         (el.asStringOrNull() ?: (el as? JsonObject)?.str("id"))?.let { ids += it }
@@ -145,7 +157,10 @@ object ModConflictDetector {
                 listOf("META-INF/mods.toml", "META-INF/neoforge.mods.toml").forEach { path ->
                     zip.getEntry(path)?.let { entry ->
                         val text = zip.getInputStream(entry).use { it.readBytes().toString(Charsets.UTF_8) }
+                        forgeMeta = true
+                        val before = ids.toSet()
                         parseToml(text, ids, depends, defaultMandatory = path.contains("neoforge"))
+                        own += ids - before
                     }
                 }
                 //bundled (jar-in-jar) mods also provide ids
@@ -157,7 +172,7 @@ object ModConflictDetector {
                     }
             }
         }.onFailure { Logger.warning(TAG, "Failed to read metadata of ${mod.file.name}", it) }
-        return Info(mod, ids, version, depends, breaks)
+        return Info(mod, ids, own, fabricMeta, forgeMeta, version, depends, breaks)
     }
 
     private fun readNestedIds(stream: InputStream, ids: MutableSet<String>) {
