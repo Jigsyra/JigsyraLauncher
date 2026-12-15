@@ -142,8 +142,7 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.CommonVersionInfoL
 import com.movtery.zalithlauncher.ui.screens.content.elements.PlayerFace
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
 import com.movtery.zalithlauncher.ui.screens.content.home.ActionMenuDragState
-import com.movtery.zalithlauncher.ui.screens.content.home.HomeInfoColumn
-import com.movtery.zalithlauncher.ui.screens.content.home.HomeStatsColumn
+import com.movtery.zalithlauncher.ui.screens.content.home.HomeCardGrid
 import com.movtery.zalithlauncher.ui.screens.content.home.LocalActionMenuDrag
 import com.movtery.zalithlauncher.ui.screens.content.home.actionMenuDragAnchor
 import com.movtery.zalithlauncher.ui.screens.content.home.actionMenuDragExclusion
@@ -205,23 +204,23 @@ fun LauncherScreen(
             }
         }
 
-        //player panel fixed in the middle, no dragging; stats on the left, changelog and log on the right
+        //player panel fixed on the right, no dragging; 2x2 swappable cards on the left
         val ctx = rememberAnimatedContext(isVisible = isVisible)
-        val sideWeight = ContentWeight / 2f
         Row(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = ActionMenuOuterPadding * 1.5f, vertical = ActionMenuOuterPadding * 0.75f),
             horizontalArrangement = Arrangement.spacedBy(ActionMenuOuterPadding)
         ) {
-            HomeStatsColumn(
+            HomeCardGrid(
                 modifier = Modifier
                     .guideNode(key = GuideKeys.Main.Step.CardTip, holeShape = RectangleShape)
-                    .weight(sideWeight)
+                    .weight(ContentWeight)
                     .fillMaxHeight()
                     .animated(ctx),
                 onNavigateToStats = onNavigateToStats,
-                onNavigateToPlayTimeStats = onNavigateToPlayTimeStats
+                onNavigateToPlayTimeStats = onNavigateToPlayTimeStats,
+                onNavigateToLog = onNavigateToLog
             )
             ActionMenu(
                 modifier = Modifier
@@ -236,13 +235,6 @@ fun LauncherScreen(
                 toAccountManageScreen = toAccountManageScreen,
                 toVersionManageScreen = toVersionManageScreen,
                 toVersionSettingsScreen = toVersionSettingsScreen
-            )
-            HomeInfoColumn(
-                modifier = Modifier
-                    .weight(sideWeight)
-                    .fillMaxHeight()
-                    .animated(ctx),
-                onNavigateToLog = onNavigateToLog
             )
         }
     }

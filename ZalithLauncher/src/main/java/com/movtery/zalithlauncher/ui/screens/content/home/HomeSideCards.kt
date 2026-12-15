@@ -1,6 +1,18 @@
 package com.movtery.zalithlauncher.ui.screens.content.home
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.core.animateIntOffsetAsState
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.offset
+import com.movtery.zalithlauncher.setting.launcherMMKV
+import kotlin.math.roundToInt
+import androidx.compose.ui.draw.zIndex
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -57,53 +69,71 @@ import java.util.Locale
 
 private const val CHANGELOG_URL = "https://raw.githubusercontent.com/Star1xr/ZalithLauncher2Plus/refs/heads/main/CHANGELOGS_UPDATE.md"
 
-/** Left of the player panel: weekly chart (-> game statistics) and today's play time (-> play time statistics) */
+private const val ORDER_KEY = "home_card_order"
+
+private fun loadOrder(): List<Int> =
+    launcherMMKV().getString(ORDER_KEY, null)?.split(',')?.mapNotNull { it.toIntOrNull() }
+        ?.takeIf { it.sorted() == listOf(0, 1, 2, 3) } ?: listOf(0, 1, 2, 3)
+
+/**
+ * 2x2 square cards, bottom-left aligned: weekly chart, today, changelog, latest log.
+ * Long-press a card and drag it onto another slot to swap; the order is saved.
+ */
 @Composable
-fun HomeStatsColumn(
+fun HomeCardGrid(
     onNavigateToStats: () -> Unit,
     onNavigateToPlayTimeStats: () -> Unit,
+    onNavigateToLog: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val versions by VersionsManager.versions.collectAsStateWithLifecycle()
     val names = remember(versions) { versions.map { it.getVersionName() } }
-    SquareCards(
-        modifier = modifier,
-        top = { WeeklyChartCard(it, names, onNavigateToStats) },
-        bottom = { TodayCard(it, names, onNavigateToPlayTimeStats) }
-    )
-}
+    var order by remember { mutableStateOf(loadOrder()) }
 
-/** Right of the player panel: changelog and latest game log */
-@Composable
-fun HomeInfoColumn(
-    onNavigateToLog: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    SquareCards(
-        modifier = modifier,
-        top = { PlusChangelogCard(it) },
-        bottom = { LatestLogCard(it, onNavigateToLog) }
-    )
-}
-
-/** Two square cards stacked and centered, each half the height, width up to 1.6x the height, with a gap */
-@Composable
-private fun SquareCards(
-    modifier: Modifier,
-    top: @Composable (Modifier) -> Unit,
-    bottom: @Composable (Modifier) -> Unit,
-) {
-    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.BottomStart) {
         val gap = 10.dp
-        val h = (maxHeight - gap) / 2
-        //fill the column like ZL2Plus, capped so a card never gets very wide
-        val w = minOf(maxWidth, h * 1.6f)
-        Column(
-            verticalArrangement = Arrangement.spacedBy(gap),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            top(Modifier.size(w, h))
-            bottom(Modifier.size(w, h))
+        val size = minOf((maxHeight - gap) / 2, (maxWidth - gap) / 2, 170.dp)
+        val cellPx = with(LocalDensity.current) { (size + gap).toPx() }
+        Box(Modifier.size(size * 2 + gap)) {
+            order.forEachIndexed { slot, card ->
+                key(card) {
+                    val currentSlot by rememberUpdatedState(slot)
+                    var drag by remember { mutableStateOf(Offset.Zero) }
+                    var dragging by remember { mutableStateOf(false) }
+                    val base by animateIntOffsetAsState(
+                        IntOffset((slot % 2 * cellPx).roundToInt(), (slot / 2 * cellPx).roundToInt()),
+                        label = "slot"
+                    )
+                    val cardModifier = Modifier
+                        .offset { if (dragging) IntOffset(base.x + drag.x.roundToInt(), base.y + drag.y.roundToInt()) else base }
+                        .zIndex(if (dragging) 1f else 0f)
+                        .graphicsLayer { scaleX = if (dragging) 1.05f else 1f; scaleY = scaleX }
+                        .size(size)
+                        .pointerInput(Unit) {
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = { dragging = true },
+                                onDrag = { change, delta -> change.consume(); drag += delta },
+                                onDragEnd = {
+                                    val col = ((currentSlot % 2 * cellPx + drag.x + cellPx / 2) / cellPx).toInt().coerceIn(0, 1)
+                                    val row = ((currentSlot / 2 * cellPx + drag.y + cellPx / 2) / cellPx).toInt().coerceIn(0, 1)
+                                    val target = row * 2 + col
+                                    if (target != currentSlot) {
+                                        order = order.toMutableList().also { it[currentSlot] = it[target].also { _ -> it[target] = it[currentSlot] } }
+                                        launcherMMKV().putString(ORDER_KEY, order.joinToString(","))
+                                    }
+                                    dragging = false; drag = Offset.Zero
+                                },
+                                onDragCancel = { dragging = false; drag = Offset.Zero }
+                            )
+                        }
+                    when (card) {
+                        0 -> WeeklyChartCard(cardModifier, names, onNavigateToStats)
+                        1 -> TodayCard(cardModifier, names, onNavigateToPlayTimeStats)
+                        2 -> PlusChangelogCard(cardModifier)
+                        else -> LatestLogCard(cardModifier, onNavigateToLog)
+                    }
+                }
+            }
         }
     }
 }
