@@ -28,7 +28,7 @@ import com.movtery.zalithlauncher.ui.components.influencedByBackgroundColor
 
 /** 应用整体背景的颜色 */
 @Composable
-fun backgroundColor(): Color = MaterialTheme.colorScheme.surfaceContainer
+fun backgroundColor(): Color = if (isLiquidGlass()) glassTint() else MaterialTheme.colorScheme.surfaceContainer
 @Composable
 fun onBackgroundColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -54,7 +54,7 @@ fun onCardColor(): Color = MaterialTheme.colorScheme.onSurface
 @Composable
 fun cardTitleColor(
     alpha: Float = 0.5f
-): Color = MaterialTheme.colorScheme.surface.copy(alpha = alpha)
+): Color = if (isLiquidGlass()) glassTint() else MaterialTheme.colorScheme.surface.copy(alpha = alpha)
 
 /**
  * 卡片上的Item的背景颜色

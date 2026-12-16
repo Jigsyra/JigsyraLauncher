@@ -123,11 +123,15 @@ fun OutlinedButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
-) = M3OutlinedButton(
-    onClick = onClick, modifier = modifier.pressScale(enabled, 0.93f), enabled = enabled, shape = shape,
-    colors = colors, elevation = elevation, border = border, contentPadding = contentPadding,
-    interactionSource = interactionSource, content = content
-)
+) {
+    val backdrop = activeGlassBackdrop()
+    M3OutlinedButton(
+        onClick = onClick,
+        modifier = (if (backdrop != null) modifier.liquidGlass(backdrop, shape, com.movtery.zalithlauncher.ui.theme.glassTint()) else modifier).pressScale(enabled, 0.93f),
+        enabled = enabled, shape = shape, colors = colors, elevation = elevation, border = border,
+        contentPadding = contentPadding, interactionSource = interactionSource, content = content
+    )
+}
 
 @Composable
 fun TextButton(
