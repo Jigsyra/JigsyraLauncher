@@ -48,14 +48,6 @@ fun Surface(
     content: @Composable () -> Unit
 ) {
     val glass = isLiquidGlass() && color == glassTint()
-    val backdrop = activeGlassBackdrop()
-    if (glass && backdrop != null) {
-        M3Surface(
-            modifier = modifier.liquidGlass(backdrop, shape, color), shape = shape, color = Color.Transparent,
-            contentColor = contentColor, tonalElevation = 0.dp, shadowElevation = 0.dp, border = border, content = content
-        )
-        return
-    }
     M3Surface(
         modifier = modifier, shape = shape, color = color, contentColor = contentColor,
         tonalElevation = tonalElevation, shadowElevation = shadowElevation,
@@ -81,15 +73,6 @@ fun Surface(
     content: @Composable () -> Unit
 ) {
     val glass = isLiquidGlass() && color == glassTint()
-    val backdrop = activeGlassBackdrop()
-    if (glass && backdrop != null) {
-        M3Surface(
-            onClick = onClick, modifier = modifier.liquidGlass(backdrop, shape, color), enabled = enabled, shape = shape,
-            color = Color.Transparent, contentColor = contentColor, tonalElevation = 0.dp, shadowElevation = 0.dp,
-            border = border, interactionSource = interactionSource, content = content
-        )
-        return
-    }
     M3Surface(
         onClick = onClick, modifier = modifier, enabled = enabled, shape = shape, color = color, contentColor = contentColor,
         tonalElevation = tonalElevation, shadowElevation = shadowElevation,

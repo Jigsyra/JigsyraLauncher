@@ -310,7 +310,7 @@ fun SideBarRow(
             .fillMaxWidth()
             .alpha(if (enabled) 1f else DisabledAlpha)
             .clip(MaterialTheme.shapes.medium)
-            .glassBackground(MaterialTheme.shapes.medium, background)
+            .background(background)
             .selectable(selected = selected, enabled = enabled, role = role, onClick = onClick)
             .heightIn(min = 48.dp)
             .padding(horizontal = if (compact) 0.dp else 6.dp),
@@ -321,7 +321,7 @@ fun SideBarRow(
             modifier = Modifier
                 .size(36.dp)
                 .clip(MaterialTheme.shapes.small)
-                .glassBackground(MaterialTheme.shapes.small, tile),
+                .background(tile),
             contentAlignment = Alignment.Center
         ) {
             CompositionLocalProvider(
