@@ -15,16 +15,22 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.ui.theme.glassTint
+import com.movtery.zalithlauncher.ui.theme.isLauncherInDarkTheme
 import com.movtery.zalithlauncher.ui.theme.isLiquidGlass
 import androidx.compose.material3.Surface as M3Surface
 
-private val GlassBorder = BorderStroke(
+private val GlassBorderDark = BorderStroke(
     1.dp,
     Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.6f)))
 )
+private val GlassBorderLight = BorderStroke(
+    1.dp,
+    Brush.linearGradient(listOf(Color.Black.copy(alpha = 0.28f), Color.Black.copy(alpha = 0.06f), Color.Black.copy(alpha = 0.2f)))
+)
 
-/** thin specular rim: bright on the top-left, soft in the middle, bright again at the bottom-right (built once, scroll-safe) */
-internal fun liquidGlassBorder() = GlassBorder
+/** thin rim: white on dark themes, dark on light themes so the edge stays visible (built once, scroll-safe) */
+@Composable
+internal fun liquidGlassBorder() = if (isLauncherInDarkTheme()) GlassBorderDark else GlassBorderLight
 
 /** fallback when no backdrop exists: a light sheen on the upper part; the brush is cached per size, not rebuilt each frame */
 internal fun Modifier.liquidGlassSheen(): Modifier = drawWithCache {

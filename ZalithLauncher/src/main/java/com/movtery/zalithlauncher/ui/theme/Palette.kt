@@ -83,7 +83,7 @@ fun onItemColor() = MaterialTheme.colorScheme.onSurface
 fun isLiquidGlass(): Boolean = com.movtery.zalithlauncher.setting.LauncherSettings.launcherUiStyle.state ==
         com.movtery.zalithlauncher.setting.enums.UiStyle.LIQUID_GLASS
 
-/** fill of every glass surface: clear white, a bit stronger on light themes so it stays visible */
+/** fill of every glass surface: clear white on dark themes, a faint dark smoke on light themes (white would vanish) */
 @Composable
 fun glassTint(): Color =
-    if (isLauncherInDarkTheme()) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.40f)
+    if (isLauncherInDarkTheme()) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.07f)
