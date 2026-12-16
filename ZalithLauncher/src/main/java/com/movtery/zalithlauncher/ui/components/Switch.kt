@@ -27,6 +27,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import com.movtery.zalithlauncher.ui.theme.glassTint
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -69,6 +70,7 @@ fun DefaultSwitch(
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val scheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(2.dp)
+    val backdrop = activeGlassBackdrop()
 
     val back by animateColorAsState(if (checked) scheme.primary else scheme.surfaceContainerHighest, label = "back")
     val mark by animateColorAsState(if (checked) scheme.onPrimary else scheme.onSurfaceVariant, label = "mark")
@@ -79,8 +81,8 @@ fun DefaultSwitch(
             .size(width = 52.dp, height = 28.dp)
             .alpha(if (enabled) 1f else 0.4f)
             .clip(shape)
-            .background(back)
-            .border(2.dp, scheme.outline, shape)
+            .then(if (backdrop != null) Modifier.liquidGlass(backdrop, shape, if (checked) scheme.primary.copy(alpha = 0.55f) else glassTint())
+                  else Modifier.background(back).border(2.dp, scheme.outline, shape))
             .padding(2.dp)
             .toggleable(
                 value = checked,

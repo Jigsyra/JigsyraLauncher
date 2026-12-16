@@ -1,0 +1,37 @@
+package com.movtery.zalithlauncher.ui.components
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.lens
+import com.kyant.backdrop.effects.vibrancy
+import com.movtery.zalithlauncher.ui.theme.glassTint
+import com.movtery.zalithlauncher.ui.theme.isLiquidGlass
+
+/** the launcher background, captured once at the root so glass panes can refract it */
+val LocalGlassBackdrop = staticCompositionLocalOf<Backdrop?> { null }
+
+/** the backdrop to refract, or null when the style is Default or no backdrop is provided */
+@Composable
+fun activeGlassBackdrop(): Backdrop? = if (isLiquidGlass()) LocalGlassBackdrop.current else null
+
+/**
+ * Real liquid glass: the backdrop behind the pane is blurred, color-boosted and bent at the edges by a lens
+ * shader (API 33+, older devices get blur only), with a specular rim from the library.
+ */
+fun Modifier.liquidGlass(backdrop: Backdrop, shape: Shape, tint: Color): Modifier = drawBackdrop(
+    backdrop = backdrop,
+    shape = { shape },
+    effects = {
+        vibrancy()
+        blur(4f.dp.toPx())
+        lens(10f.dp.toPx(), 20f.dp.toPx())
+    },
+    shadow = null,
+    onDrawSurface = { drawRect(tint) }
+)

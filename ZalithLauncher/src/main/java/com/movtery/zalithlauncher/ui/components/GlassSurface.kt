@@ -24,16 +24,11 @@ internal fun liquidGlassBorder() = BorderStroke(
     Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.6f)))
 )
 
-/** light caught on the upper part plus a faint dark floor, so the pane reads as thick glass */
+/** fallback when no backdrop exists: a light sheen on the upper part, no dark parts */
 internal fun Modifier.liquidGlassSheen(): Modifier = drawBehind {
     drawRect(
-        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.20f), Color.Transparent), endY = size.height * 0.5f),
+        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.Transparent), endY = size.height * 0.5f),
         size = Size(size.width, size.height * 0.5f)
-    )
-    drawRect(
-        Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.10f)), startY = size.height * 0.6f, endY = size.height),
-        topLeft = androidx.compose.ui.geometry.Offset(0f, size.height * 0.6f),
-        size = Size(size.width, size.height * 0.4f)
     )
 }
 
@@ -53,6 +48,14 @@ fun Surface(
     content: @Composable () -> Unit
 ) {
     val glass = isLiquidGlass() && color == glassTint()
+    val backdrop = activeGlassBackdrop()
+    if (glass && backdrop != null) {
+        M3Surface(
+            modifier = modifier.liquidGlass(backdrop, shape, color), shape = shape, color = Color.Transparent,
+            contentColor = contentColor, tonalElevation = 0.dp, shadowElevation = 0.dp, border = border, content = content
+        )
+        return
+    }
     M3Surface(
         modifier = modifier, shape = shape, color = color, contentColor = contentColor,
         tonalElevation = tonalElevation, shadowElevation = shadowElevation,
@@ -78,6 +81,15 @@ fun Surface(
     content: @Composable () -> Unit
 ) {
     val glass = isLiquidGlass() && color == glassTint()
+    val backdrop = activeGlassBackdrop()
+    if (glass && backdrop != null) {
+        M3Surface(
+            onClick = onClick, modifier = modifier.liquidGlass(backdrop, shape, color), enabled = enabled, shape = shape,
+            color = Color.Transparent, contentColor = contentColor, tonalElevation = 0.dp, shadowElevation = 0.dp,
+            border = border, interactionSource = interactionSource, content = content
+        )
+        return
+    }
     M3Surface(
         onClick = onClick, modifier = modifier, enabled = enabled, shape = shape, color = color, contentColor = contentColor,
         tonalElevation = tonalElevation, shadowElevation = shadowElevation,

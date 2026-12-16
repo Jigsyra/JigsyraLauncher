@@ -5,6 +5,7 @@ import androidx.compose.material3.OutlinedButton as M3OutlinedButton
 import androidx.compose.material3.IconButton as M3IconButton
 import androidx.compose.material3.FilledTonalButton as M3FilledTonalButton
 import androidx.compose.material3.Button as M3Button
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.IconButtonDefaults
@@ -71,11 +72,17 @@ fun Button(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
-) = M3Button(
-    onClick = onClick, modifier = modifier.pressScale(enabled, 0.93f), enabled = enabled, shape = shape,
-    colors = colors, elevation = elevation, border = border, contentPadding = contentPadding,
+) {
+    val backdrop = activeGlassBackdrop()
+    val tint = colors.containerColor
+    M3Button(
+    onClick = onClick,
+    modifier = (if (backdrop != null) modifier.liquidGlass(backdrop, shape, tint.copy(alpha = 0.55f)) else modifier).pressScale(enabled, 0.93f),
+    enabled = enabled, shape = shape,
+    colors = if (backdrop != null) colors.copy(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent) else colors, elevation = elevation, border = border, contentPadding = contentPadding,
     interactionSource = interactionSource, content = content
-)
+    )
+}
 
 @Composable
 fun FilledTonalButton(
@@ -89,11 +96,17 @@ fun FilledTonalButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
-) = M3FilledTonalButton(
-    onClick = onClick, modifier = modifier.pressScale(enabled, 0.93f), enabled = enabled, shape = shape,
-    colors = colors, elevation = elevation, border = border, contentPadding = contentPadding,
+) {
+    val backdrop = activeGlassBackdrop()
+    val tint = colors.containerColor
+    M3FilledTonalButton(
+    onClick = onClick,
+    modifier = (if (backdrop != null) modifier.liquidGlass(backdrop, shape, tint.copy(alpha = 0.5f)) else modifier).pressScale(enabled, 0.93f),
+    enabled = enabled, shape = shape,
+    colors = if (backdrop != null) colors.copy(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent) else colors, elevation = elevation, border = border, contentPadding = contentPadding,
     interactionSource = interactionSource, content = content
-)
+    )
+}
 
 @Composable
 fun OutlinedButton(

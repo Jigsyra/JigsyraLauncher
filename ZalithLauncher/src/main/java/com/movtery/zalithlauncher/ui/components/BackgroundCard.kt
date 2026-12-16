@@ -79,18 +79,19 @@ fun BackgroundCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val glass = LauncherSettings.launcherUiStyle.state == UiStyle.LIQUID_GLASS
+    val backdrop = activeGlassBackdrop()
+    val real = glass && backdrop != null
     val c = if (glass) liquidGlassColors(colors) else colors
     Card(
-        modifier = modifier,
+        modifier = if (real) modifier.liquidGlass(backdrop!!, shape, c.containerColor) else modifier,
         shape = shape,
-        colors = c,
+        colors = if (real) c.copy(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent) else c,
         elevation = elevation,
-        border = if (glass) liquidGlassBorder() else border,
+        border = if (real) border else if (glass) liquidGlassBorder() else border,
     ) {
         Column(
-            modifier = Modifier
-                .backgroundGlass(if (glass && blur <= 0) 20 else blur, c.containerColor, influencedByBackground)
-                .then(if (glass) Modifier.liquidGlassSheen() else Modifier),
+            modifier = (if (real) Modifier else Modifier.backgroundGlass(if (glass && blur <= 0) 20 else blur, c.containerColor, influencedByBackground))
+                .then(if (glass && !real) Modifier.liquidGlassSheen() else Modifier),
             content = content
         )
     }
@@ -118,20 +119,21 @@ fun BackgroundCard(
     content: @Composable @UiComposable ColumnScope.() -> Unit
 ) {
     val glass = LauncherSettings.launcherUiStyle.state == UiStyle.LIQUID_GLASS
+    val backdrop = activeGlassBackdrop()
+    val real = glass && backdrop != null
     val c = if (glass) liquidGlassColors(colors) else colors
     Card(
-        modifier = modifier.pressScale(enabled, 0.96f),
+        modifier = (if (real) modifier.liquidGlass(backdrop!!, shape, c.containerColor) else modifier).pressScale(enabled, 0.96f),
         shape = shape,
-        colors = c,
+        colors = if (real) c.copy(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent) else c,
         elevation = elevation,
-        border = if (glass) liquidGlassBorder() else border,
+        border = if (real) border else if (glass) liquidGlassBorder() else border,
         onClick = onClick,
         enabled = enabled,
     ) {
         Column(
-            modifier = Modifier
-                .backgroundGlass(if (glass && blur <= 0) 20 else blur, c.containerColor, influencedByBackground)
-                .then(if (glass) Modifier.liquidGlassSheen() else Modifier),
+            modifier = (if (real) Modifier else Modifier.backgroundGlass(if (glass && blur <= 0) 20 else blur, c.containerColor, influencedByBackground))
+                .then(if (glass && !real) Modifier.liquidGlassSheen() else Modifier),
             content = content
         )
     }
