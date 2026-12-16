@@ -2,6 +2,7 @@ package com.movtery.zalithlauncher.ui.screens.content.home
 
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.animateIntOffsetAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberUpdatedState
@@ -130,9 +131,12 @@ fun HomeCardGrid(
                     //outer corners round, the corners that face the neighbours nearly straight
                     val o = 28.dp
                     val i = 4.dp
+                    //corners animate with the slot change instead of snapping while the card slides
                     val shape = RoundedCornerShape(
-                        topStart = if (slot == 0) o else i, topEnd = if (slot == 1) o else i,
-                        bottomStart = if (slot == 2) o else i, bottomEnd = if (slot == 3) o else i
+                        topStart = animateDpAsState(if (slot == 0) o else i, label = "c0").value,
+                        topEnd = animateDpAsState(if (slot == 1) o else i, label = "c1").value,
+                        bottomStart = animateDpAsState(if (slot == 2) o else i, label = "c2").value,
+                        bottomEnd = animateDpAsState(if (slot == 3) o else i, label = "c3").value
                     )
                     when (card) {
                         0 -> WeeklyChartCard(cardModifier, shape, names, onNavigateToStats)
