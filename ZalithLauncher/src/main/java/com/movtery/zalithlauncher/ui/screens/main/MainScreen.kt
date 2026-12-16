@@ -446,7 +446,7 @@ private fun <E: TitledNavKey> TopBar(
                     }
                 }
 
-                BackgroundCard(shape = MaterialTheme.shapes.extraLarge) {
+                BackgroundCard(shape = MaterialTheme.shapes.extraLarge, realGlass = true) {
                 Row(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,

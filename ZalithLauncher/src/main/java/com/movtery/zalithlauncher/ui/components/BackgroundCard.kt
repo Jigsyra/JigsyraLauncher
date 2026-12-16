@@ -68,6 +68,8 @@ private fun liquidGlassColors(base: CardColors): CardColors {
 fun BackgroundCard(
     modifier: Modifier = Modifier,
     influencedByBackground: Boolean = true,
+    /** refract the launcher background (costly): only for a few large panels, never for items in lists */
+    realGlass: Boolean = false,
     shape: Shape = CardDefaults.shape,
     colors: CardColors = CardDefaults.cardColors(
         containerColor = cardColor(influencedByBackground),
@@ -80,7 +82,7 @@ fun BackgroundCard(
 ) {
     val glass = LauncherSettings.launcherUiStyle.state == UiStyle.LIQUID_GLASS
     val backdrop = activeGlassBackdrop()
-    val real = glass && backdrop != null
+    val real = glass && backdrop != null && realGlass
     val c = if (glass) liquidGlassColors(colors) else colors
     Card(
         modifier = if (real) modifier.liquidGlass(backdrop!!, shape, c.containerColor) else modifier,
@@ -90,7 +92,7 @@ fun BackgroundCard(
         border = if (real) border else if (glass) liquidGlassBorder() else border,
     ) {
         Column(
-            modifier = (if (real) Modifier else Modifier.backgroundGlass(if (glass && blur <= 0) 20 else blur, c.containerColor, influencedByBackground))
+            modifier = (if (real) Modifier else Modifier.backgroundGlass(blur, c.containerColor, influencedByBackground))
                 .then(if (glass && !real) Modifier.liquidGlassSheen() else Modifier),
             content = content
         )
@@ -105,6 +107,8 @@ fun BackgroundCard(
 fun BackgroundCard(
     modifier: Modifier = Modifier,
     influencedByBackground: Boolean = true,
+    /** refract the launcher background (costly): only for a few large panels, never for items in lists */
+    realGlass: Boolean = false,
     shape: Shape = CardDefaults.shape,
     colors: CardColors = CardDefaults.cardColors(
         containerColor = cardColor(influencedByBackground),
@@ -120,7 +124,7 @@ fun BackgroundCard(
 ) {
     val glass = LauncherSettings.launcherUiStyle.state == UiStyle.LIQUID_GLASS
     val backdrop = activeGlassBackdrop()
-    val real = glass && backdrop != null
+    val real = glass && backdrop != null && realGlass
     val c = if (glass) liquidGlassColors(colors) else colors
     Card(
         modifier = (if (real) modifier.liquidGlass(backdrop!!, shape, c.containerColor) else modifier).pressScale(enabled, 0.96f),
@@ -132,7 +136,7 @@ fun BackgroundCard(
         enabled = enabled,
     ) {
         Column(
-            modifier = (if (real) Modifier else Modifier.backgroundGlass(if (glass && blur <= 0) 20 else blur, c.containerColor, influencedByBackground))
+            modifier = (if (real) Modifier else Modifier.backgroundGlass(blur, c.containerColor, influencedByBackground))
                 .then(if (glass && !real) Modifier.liquidGlassSheen() else Modifier),
             content = content
         )
