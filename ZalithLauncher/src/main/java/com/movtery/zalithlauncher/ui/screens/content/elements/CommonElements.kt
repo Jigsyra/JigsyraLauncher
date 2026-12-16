@@ -77,6 +77,7 @@ import androidx.compose.material3.MaterialTheme
 import com.movtery.zalithlauncher.ui.components.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.movtery.zalithlauncher.ui.components.glassBackground
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
@@ -309,7 +310,7 @@ fun SideBarRow(
             .fillMaxWidth()
             .alpha(if (enabled) 1f else DisabledAlpha)
             .clip(MaterialTheme.shapes.medium)
-            .background(background)
+            .glassBackground(MaterialTheme.shapes.medium, background)
             .selectable(selected = selected, enabled = enabled, role = role, onClick = onClick)
             .heightIn(min = 48.dp)
             .padding(horizontal = if (compact) 0.dp else 6.dp),
@@ -320,7 +321,7 @@ fun SideBarRow(
             modifier = Modifier
                 .size(36.dp)
                 .clip(MaterialTheme.shapes.small)
-                .background(tile),
+                .glassBackground(MaterialTheme.shapes.small, tile),
             contentAlignment = Alignment.Center
         ) {
             CompositionLocalProvider(

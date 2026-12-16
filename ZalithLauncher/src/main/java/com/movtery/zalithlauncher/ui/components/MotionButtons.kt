@@ -146,7 +146,9 @@ fun TextButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
 ) = M3TextButton(
-    onClick = onClick, modifier = modifier.pressScale(enabled, 0.93f), enabled = enabled, shape = shape,
+    onClick = onClick,
+    modifier = modifier.glassBackground(shape, com.movtery.zalithlauncher.ui.theme.glassTint().takeIf { activeGlassBackdrop() != null } ?: Color.Transparent).pressScale(enabled, 0.93f),
+    enabled = enabled, shape = shape,
     colors = colors, elevation = elevation, border = border, contentPadding = contentPadding,
     interactionSource = interactionSource, content = content
 )
@@ -161,6 +163,8 @@ fun IconButton(
     shape: Shape = IconButtonDefaults.standardShape,
     content: @Composable () -> Unit
 ) = M3IconButton(
-    onClick = onClick, modifier = modifier.pressScale(enabled), enabled = enabled, colors = colors,
+    onClick = onClick,
+    modifier = modifier.glassBackground(shape, com.movtery.zalithlauncher.ui.theme.glassTint().takeIf { activeGlassBackdrop() != null } ?: Color.Transparent).pressScale(enabled),
+    enabled = enabled, colors = colors,
     interactionSource = interactionSource, shape = shape, content = content
 )
