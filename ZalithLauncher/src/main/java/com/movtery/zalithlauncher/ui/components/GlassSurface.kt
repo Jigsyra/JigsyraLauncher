@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.ui.theme.glassTint
-import com.movtery.zalithlauncher.ui.theme.isLauncherInDarkTheme
+import com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme
 import com.movtery.zalithlauncher.ui.theme.isLiquidGlass
 import androidx.compose.material3.Surface as M3Surface
 
