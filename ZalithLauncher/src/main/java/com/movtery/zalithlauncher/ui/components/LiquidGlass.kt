@@ -5,6 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.Backdrop
@@ -26,17 +29,22 @@ fun activeGlassBackdrop(): Backdrop? = if (isLiquidGlass()) LocalGlassBackdrop.c
  * Real liquid glass: the backdrop behind the pane is blurred, color-boosted and bent at the edges by a lens
  * shader (API 33+, older devices get blur only), with a specular rim from the library.
  */
-fun Modifier.liquidGlass(backdrop: Backdrop, shape: Shape, tint: Color): Modifier = drawBackdrop(
-    backdrop = backdrop,
-    shape = { shape },
-    effects = {
-        vibrancy()
-        blur(4f.dp.toPx())
-        lens(10f.dp.toPx(), 20f.dp.toPx())
-    },
-    shadow = null,
-    onDrawSurface = { drawRect(tint) }
-)
+fun Modifier.liquidGlass(backdrop: Backdrop, shape: Shape, tint: Color): Modifier {
+    //the lens shader throws for any shape that is not corner based (RectangleShape, GenericShape ...)
+    val glassShape: Shape = if (shape === RectangleShape) RoundedCornerShape(0.dp) else shape
+    val lensOk = glassShape is CornerBasedShape
+    return drawBackdrop(
+        backdrop = backdrop,
+        shape = { glassShape },
+        effects = {
+            vibrancy()
+            blur(4f.dp.toPx())
+            if (lensOk) lens(10f.dp.toPx(), 20f.dp.toPx())
+        },
+        shadow = null,
+        onDrawSurface = { drawRect(tint) }
+    )
+}
 
 /** a tinted fill: liquid glass when a backdrop is active, a plain background otherwise; nothing when fully transparent */
 @Composable
