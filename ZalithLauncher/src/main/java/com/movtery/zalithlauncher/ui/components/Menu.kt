@@ -171,7 +171,6 @@ fun MenuSubscreen(
             ) {
                 BackgroundCard(
                     shape = shape,
-                    realGlass = true,
                     influencedByBackground = false,
                     modifier = Modifier.fillMaxSize(),
                     content = content
@@ -236,7 +235,6 @@ fun DualMenuSubscreen(
             ) {
                 BackgroundCard(
                     shape = shape,
-                    realGlass = true,
                     influencedByBackground = false,
                     modifier = Modifier.fillMaxSize(),
                     colors = CardDefaults.cardColors(
@@ -274,7 +272,6 @@ fun DualMenuSubscreen(
             ) {
                 BackgroundCard(
                     shape = shape,
-                    realGlass = true,
                     influencedByBackground = false,
                     modifier = Modifier.fillMaxSize(),
                     colors = CardDefaults.cardColors(
