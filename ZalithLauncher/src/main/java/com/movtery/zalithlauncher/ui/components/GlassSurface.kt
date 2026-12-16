@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -18,18 +18,20 @@ import com.movtery.zalithlauncher.ui.theme.glassTint
 import com.movtery.zalithlauncher.ui.theme.isLiquidGlass
 import androidx.compose.material3.Surface as M3Surface
 
-/** thin specular rim: bright on the top-left, soft in the middle, bright again at the bottom-right */
-internal fun liquidGlassBorder() = BorderStroke(
+private val GlassBorder = BorderStroke(
     1.dp,
     Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.6f)))
 )
 
-/** fallback when no backdrop exists: a light sheen on the upper part, no dark parts */
-internal fun Modifier.liquidGlassSheen(): Modifier = drawBehind {
-    drawRect(
-        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.Transparent), endY = size.height * 0.5f),
-        size = Size(size.width, size.height * 0.5f)
-    )
+/** thin specular rim: bright on the top-left, soft in the middle, bright again at the bottom-right (built once, scroll-safe) */
+internal fun liquidGlassBorder() = GlassBorder
+
+/** fallback when no backdrop exists: a light sheen on the upper part; the brush is cached per size, not rebuilt each frame */
+internal fun Modifier.liquidGlassSheen(): Modifier = drawWithCache {
+    val h = size.height * 0.5f
+    val brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.Transparent), endY = h)
+    val area = Size(size.width, h)
+    onDrawBehind { drawRect(brush, size = area) }
 }
 
 /**
