@@ -21,11 +21,11 @@ import androidx.compose.material3.Surface as M3Surface
 
 private val GlassBorderDark = BorderStroke(
     1.dp,
-    Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.6f)))
+    Brush.linearGradient(listOf(Color.White.copy(alpha = 0.5f), Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.35f)))
 )
 private val GlassBorderLight = BorderStroke(
     1.dp,
-    Brush.linearGradient(listOf(Color.Black.copy(alpha = 0.28f), Color.Black.copy(alpha = 0.06f), Color.Black.copy(alpha = 0.2f)))
+    Brush.linearGradient(listOf(Color.Black.copy(alpha = 0.2f), Color.Black.copy(alpha = 0.04f), Color.Black.copy(alpha = 0.14f)))
 )
 
 /** thin rim: white on dark themes, dark on light themes so the edge stays visible (built once, scroll-safe) */
@@ -35,7 +35,7 @@ internal fun liquidGlassBorder() = if (isLauncherInDarkTheme()) GlassBorderDark 
 /** fallback when no backdrop exists: a light sheen on the upper part; the brush is cached per size, not rebuilt each frame */
 internal fun Modifier.liquidGlassSheen(): Modifier = drawWithCache {
     val h = size.height * 0.5f
-    val brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.Transparent), endY = h)
+    val brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.Transparent), endY = h)
     val area = Size(size.width, h)
     onDrawBehind { drawRect(brush, size = area) }
 }

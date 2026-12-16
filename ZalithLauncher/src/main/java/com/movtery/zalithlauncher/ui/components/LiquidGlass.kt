@@ -38,8 +38,8 @@ fun Modifier.liquidGlass(backdrop: Backdrop, shape: Shape, tint: Color): Modifie
         shape = { glassShape },
         effects = {
             vibrancy()
-            blur(4f.dp.toPx())
-            if (lensOk) lens(10f.dp.toPx(), 20f.dp.toPx())
+            blur(8f.dp.toPx())
+            if (lensOk) lens(24f.dp.toPx(), 24f.dp.toPx())
         },
         shadow = null,
         onDrawSurface = { drawRect(tint) }
