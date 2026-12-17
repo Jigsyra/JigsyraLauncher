@@ -20,12 +20,12 @@ import com.movtery.zalithlauncher.ui.theme.isLiquidGlass
 import androidx.compose.material3.Surface as M3Surface
 
 private val GlassBorderDark = BorderStroke(
-    1.dp,
-    Brush.linearGradient(listOf(Color.White.copy(alpha = 0.5f), Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.35f)))
+    1.5.dp,
+    Brush.linearGradient(listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.55f)))
 )
 private val GlassBorderLight = BorderStroke(
-    1.dp,
-    Brush.linearGradient(listOf(Color.Black.copy(alpha = 0.2f), Color.Black.copy(alpha = 0.04f), Color.Black.copy(alpha = 0.14f)))
+    1.5.dp,
+    Brush.linearGradient(listOf(Color.White.copy(alpha = 0.95f), Color.Black.copy(alpha = 0.05f), Color.Black.copy(alpha = 0.05f), Color.Black.copy(alpha = 0.3f)))
 )
 
 /** thin rim: white on dark themes, dark on light themes so the edge stays visible (built once, scroll-safe) */

@@ -86,4 +86,4 @@ fun isLiquidGlass(): Boolean = com.movtery.zalithlauncher.setting.LauncherSettin
 /** fill of every glass surface, same recipe as the Backdrop catalog: near-black 40% on dark themes, near-white 50% on light ones */
 @Composable
 fun glassTint(): Color =
-    if (isLauncherInDarkTheme()) Color(0xFF121212).copy(alpha = 0.4f) else Color(0xFFFAFAFA).copy(alpha = 0.5f)
+    if (isLauncherInDarkTheme()) Color(0xFF121212).copy(alpha = 0.3f) else Color(0xFFFAFAFA).copy(alpha = 0.38f)

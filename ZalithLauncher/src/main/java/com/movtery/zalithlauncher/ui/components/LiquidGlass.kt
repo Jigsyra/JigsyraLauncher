@@ -2,6 +2,8 @@ package com.movtery.zalithlauncher.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberUpdatedState
+import com.kyant.backdrop.highlight.Highlight
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,17 +31,21 @@ fun activeGlassBackdrop(): Backdrop? = if (isLiquidGlass()) LocalGlassBackdrop.c
  * Real liquid glass: the backdrop behind the pane is blurred, color-boosted and bent at the edges by a lens
  * shader (API 33+, older devices get blur only), with a specular rim from the library.
  */
+@Composable
 fun Modifier.liquidGlass(backdrop: Backdrop, shape: Shape, tint: Color): Modifier {
     //the lens shader throws for any shape that is not corner based (RectangleShape, GenericShape ...)
     val glassShape: Shape = if (shape === RectangleShape) RoundedCornerShape(0.dp) else shape
     val lensOk = glassShape is CornerBasedShape
+    //read through state so the clip/outline follows an animated shape (the library caches it otherwise)
+    val shapeState = rememberUpdatedState(glassShape)
     return drawBackdrop(
         backdrop = backdrop,
-        shape = { glassShape },
+        shape = { shapeState.value },
+        highlight = { Highlight(width = 1.5f.dp, alpha = 0.9f) },
         effects = {
             vibrancy()
-            blur(8f.dp.toPx())
-            if (lensOk) lens(24f.dp.toPx(), 24f.dp.toPx())
+            blur(4f.dp.toPx())
+            if (lensOk) lens(20f.dp.toPx(), 40f.dp.toPx())
         },
         shadow = null,
         onDrawSurface = { drawRect(tint) }
