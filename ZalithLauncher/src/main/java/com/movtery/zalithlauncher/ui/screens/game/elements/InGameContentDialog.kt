@@ -82,7 +82,6 @@ import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
-import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.LocalCardQuickDownload
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.LocalHideResultDescription
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.QuickDownloadOperation
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.search.SearchModScreen
@@ -238,8 +237,7 @@ fun InGameContentDialog(
                                     InstalledContent(version, installedKind, onToast)
                                 } else {
                                     CompositionLocalProvider(
-                                        LocalHideResultDescription provides true,
-                                        LocalCardQuickDownload provides true
+                                        LocalHideResultDescription provides true
                                     ) {
                                     when (tabs[tab].classes) {
                                         PlatformClasses.MOD -> DownloadModScreen(
