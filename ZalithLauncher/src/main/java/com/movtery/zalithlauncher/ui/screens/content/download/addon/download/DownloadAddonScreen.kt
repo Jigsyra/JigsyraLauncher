@@ -364,11 +364,10 @@ fun DownloadAddonScreen(
         Row(
             modifier = Modifier.fillMaxSize()
         ) {
-            val hideInfo = LocalHideResultDescription.current
             val versionCtx = rememberAnimatedContext(isVisible = isVisible)
             Versions(
                 modifier = Modifier
-                    .weight(if (hideInfo) 1f else versionsUIWeight)
+                    .weight(versionsUIWeight)
                     .fillMaxHeight()
                     .animated(versionCtx),
                 viewModel = viewModel,
@@ -393,7 +392,7 @@ fun DownloadAddonScreen(
             )
 
             val projectCtx = rememberAnimatedContext(isVisible = isVisible)
-            if (!hideInfo) ProjectInfo(
+            ProjectInfo(
                 modifier = Modifier
                     .weight(projectUIWeight)
                     .fillMaxHeight()
