@@ -790,12 +790,14 @@ private fun AddonVersionDependencyItem(
                     }
 
                     //描述
-                    Text(
-                        text = summary,
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    if (!LocalHideResultDescription.current) {
+                        Text(
+                            text = summary,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.weight(1f))
