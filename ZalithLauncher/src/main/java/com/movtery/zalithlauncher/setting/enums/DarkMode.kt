@@ -44,6 +44,8 @@ enum class DarkMode(val textRes: Int) {
  */
 @Composable
 fun isLauncherInDarkTheme(): Boolean {
+    // Liquid Glass is designed for dark only: the Dark Mode option is hidden and ignored there
+    if (LauncherSettings.launcherUiStyle.state == UiStyle.LIQUID_GLASS) return true
     val value = LauncherSettings.launcherDarkMode.state
     // Super Black is always dark, so status bar icons must match
     if (LauncherSettings.launcherColorTheme.state == ColorThemeType.SUPER_BLACK) return true

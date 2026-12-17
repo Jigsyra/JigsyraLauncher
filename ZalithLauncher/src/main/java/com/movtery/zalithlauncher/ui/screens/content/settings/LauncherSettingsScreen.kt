@@ -205,15 +205,17 @@ fun LauncherSettingsScreen(
                             }
                         )
 
-                        ListSettingsCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Middle,
-                            innerShape = 0.dp,
-                            unit = LauncherSettings.launcherDarkMode,
-                            items = DarkMode.entries,
-                            title = stringResource(R.string.settings_launcher_dark_mode_title),
-                            getItemText = { stringResource(it.textRes) }
-                        )
+                        if (LauncherSettings.launcherUiStyle.state != UiStyle.LIQUID_GLASS) {
+                            ListSettingsCard(
+                                modifier = Modifier.fillMaxWidth(),
+                                position = CardPosition.Middle,
+                                innerShape = 0.dp,
+                                unit = LauncherSettings.launcherDarkMode,
+                                items = DarkMode.entries,
+                                title = stringResource(R.string.settings_launcher_dark_mode_title),
+                                getItemText = { stringResource(it.textRes) }
+                            )
+                        }
 
                         ListSettingsCard(
                             modifier = Modifier.fillMaxWidth(),

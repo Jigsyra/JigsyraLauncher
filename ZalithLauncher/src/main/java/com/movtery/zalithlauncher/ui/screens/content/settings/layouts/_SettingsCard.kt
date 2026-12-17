@@ -29,6 +29,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import com.movtery.zalithlauncher.setting.enums.UiStyle
+import com.movtery.zalithlauncher.setting.LauncherSettings
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -212,7 +216,7 @@ fun SettingsCard(
     val shape = rememberSettingsCardShape(position, outerShape, innerShape)
 
     BackgroundCard(
-        modifier = modifier,
+        modifier = modifier.bottomDivider(position),
         shape = shape,
         content = content
     )
@@ -231,7 +235,7 @@ fun SettingsCard(
     val shape = rememberSettingsCardShape(position, outerShape, innerShape)
 
     BackgroundCard(
-        modifier = modifier,
+        modifier = modifier.bottomDivider(position),
         shape = shape,
         onClick = onClick,
         enabled = enabled,
@@ -257,7 +261,7 @@ fun SettingsCard(
     val shape = rememberSettingsCardShape(position, outerShape, innerShape)
 
     BackgroundCard(
-        modifier = modifier,
+        modifier = modifier.bottomDivider(position),
         shape = shape,
         onClick = onClick,
         enabled = enabled
@@ -282,6 +286,19 @@ fun SettingsCard(
                 )
             }
         }
+    }
+}
+
+/** thin separator under stacked cards (not the last one); the Liquid Glass rim already separates them */
+@Composable
+private fun Modifier.bottomDivider(position: CardPosition): Modifier {
+    if (position != CardPosition.Top && position != CardPosition.Middle) return this
+    if (LauncherSettings.launcherUiStyle.state == UiStyle.LIQUID_GLASS) return this
+    val color = MaterialTheme.colorScheme.outlineVariant
+    return drawWithContent {
+        drawContent()
+        val y = size.height - 0.5.dp.toPx()
+        drawLine(color, Offset(16.dp.toPx(), y), Offset(size.width - 16.dp.toPx(), y), strokeWidth = 1.dp.toPx())
     }
 }
 
