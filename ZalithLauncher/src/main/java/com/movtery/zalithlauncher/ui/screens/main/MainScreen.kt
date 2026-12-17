@@ -187,7 +187,8 @@ fun MainScreen(
             TopBar(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(40.dp),
+                    //40dp pill + 9dp above and below, the same margin the home cards keep at the bottom
+                    .height(58.dp),
                 mainScreenKey = mainScreenKey,
                 inLauncherScreen = inLauncherScreen,
                 taskRunning = taskRunning,

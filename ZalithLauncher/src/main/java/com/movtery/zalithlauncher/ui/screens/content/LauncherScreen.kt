@@ -479,12 +479,6 @@ private fun VersionsContent(
     }
 }
 
-private val PetAnimNames = listOf(
-    R.string.pet_anim_0, R.string.pet_anim_1, R.string.pet_anim_2, R.string.pet_anim_3, R.string.pet_anim_4,
-    R.string.pet_anim_5, R.string.pet_anim_6, R.string.pet_anim_7, R.string.pet_anim_8, R.string.pet_anim_9,
-    R.string.pet_anim_10, R.string.pet_anim_11, R.string.pet_anim_12, R.string.pet_anim_13, R.string.pet_anim_14,
-)
-
 @Composable
 private fun PetModelContent(
     dockedSide: ActionMenuSide,
@@ -580,7 +574,7 @@ private fun PetModelContent(
         }
     }
 
-    var showAnimMenu by remember { mutableStateOf(false) }
+    var danceIndex by remember { mutableStateOf(0) }
     var playRequest by remember { mutableStateOf<PetPlayRequest?>(null) }
 
     val menuDrag = LocalActionMenuDrag.current as? ActionMenuDragState
@@ -650,34 +644,9 @@ private fun PetModelContent(
             //horizontal drag picks a skin when there is a gallery, otherwise it rotates the model
             dragYaw = !swipeable,
             playRequest = playRequest,
-            onLongPress = { showAnimMenu = true }
+            //long-press starts the next dance (animations 5..9) right away
+            onLongPress = { playRequest = PetPlayRequest(5 + danceIndex++ % 5) }
         )
-
-        //long-press the player to pick an idle / dance / emote animation
-        Box(modifier = Modifier.align(Alignment.Center)) {
-            DropdownMenu(expanded = showAnimMenu, onDismissRequest = { showAnimMenu = false }) {
-                val groups = listOf(0 until 5, 5 until 10, 10 until 15)
-                val groupNames = listOf(R.string.pet_anim_group_0, R.string.pet_anim_group_1, R.string.pet_anim_group_2)
-                val names = PetAnimNames
-                groups.forEachIndexed { g, range ->
-                    Text(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                        text = stringResource(groupNames[g]),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    range.forEach { i ->
-                        DropdownMenuItem(
-                            text = { Text(stringResource(names[i])) },
-                            onClick = {
-                                showAnimMenu = false
-                                playRequest = PetPlayRequest(i)
-                            }
-                        )
-                    }
-                }
-            }
-        }
 
         //vanilla name tag: 25% black square box, Minecraft font, 0.5 block above a 1.8 block player.
         //one font pixel is 0.025 block. Tap to switch account

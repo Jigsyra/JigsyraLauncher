@@ -295,10 +295,17 @@ fun SideBarRow(
 ) {
     //selected shows ONE highlight box: the whole row when expanded, just the icon tile when collapsed
     val background by animateColorAsState(
-        if (selected && !compact) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+        if (selected && !compact) {
+            if (com.movtery.zalithlauncher.ui.theme.isLiquidGlass()) MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+            else MaterialTheme.colorScheme.primaryContainer
+        } else Color.Transparent
     )
+    val glass = com.movtery.zalithlauncher.ui.theme.isLiquidGlass()
     val tile by animateColorAsState(
         when {
+            //glass: the colored tiles become a see-through wash
+            glass && !selected -> Color.White.copy(alpha = 0.22f)
+            glass && compact -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
             !selected -> MaterialTheme.colorScheme.secondaryContainer
             compact -> MaterialTheme.colorScheme.primaryContainer
             else -> Color.Transparent
