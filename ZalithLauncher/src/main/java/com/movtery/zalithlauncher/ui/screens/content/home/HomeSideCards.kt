@@ -73,9 +73,12 @@ private const val CHANGELOG_URL = "https://raw.githubusercontent.com/Star1xr/Zal
 
 private const val ORDER_KEY = "home_card_order"
 
-private fun loadOrder(): List<Int> =
-    launcherMMKV().getString(ORDER_KEY, null)?.split(',')?.mapNotNull { it.toIntOrNull() }
+/** a saved order is valid only if it is a permutation of 0..3, anything else falls back to the default */
+internal fun parseOrder(saved: String?): List<Int> =
+    saved?.split(',')?.mapNotNull { it.toIntOrNull() }
         ?.takeIf { it.sorted() == listOf(0, 1, 2, 3) } ?: listOf(0, 1, 2, 3)
+
+private fun loadOrder(): List<Int> = parseOrder(launcherMMKV().getString(ORDER_KEY, null))
 
 /**
  * 2x2 square cards, bottom-left aligned: weekly chart, today, changelog, latest log.
@@ -282,7 +285,13 @@ private fun PlusChangelogCard(modifier: Modifier, shape: Shape) {
     var showDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        content = runCatching { withContext(Dispatchers.IO) { URL(CHANGELOG_URL).readText() } }.getOrNull()
+        content = runCatching {
+            withContext(Dispatchers.IO) {
+                //third-party file: bounded wait and size
+                URL(CHANGELOG_URL).openConnection().apply { connectTimeout = 8000; readTimeout = 8000 }
+                    .getInputStream().bufferedReader().use { it.readText().take(20_000) }
+            }
+        }.getOrNull()
         loading = false
     }
 

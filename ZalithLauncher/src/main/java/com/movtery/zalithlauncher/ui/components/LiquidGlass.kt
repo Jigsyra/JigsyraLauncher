@@ -1,6 +1,5 @@
 package com.movtery.zalithlauncher.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import com.kyant.backdrop.highlight.Highlight
@@ -50,12 +49,4 @@ fun Modifier.liquidGlass(backdrop: Backdrop, shape: Shape, tint: Color): Modifie
         shadow = null,
         onDrawSurface = { drawRect(tint) }
     )
-}
-
-/** a tinted fill: liquid glass when a backdrop is active, a plain background otherwise; nothing when fully transparent */
-@Composable
-fun Modifier.glassBackground(shape: Shape, color: Color, glassAlpha: Float = 0.5f): Modifier {
-    if (color.alpha == 0f) return this
-    val backdrop = activeGlassBackdrop() ?: return background(color, shape)
-    return liquidGlass(backdrop, shape, color.copy(alpha = color.alpha * glassAlpha))
 }
