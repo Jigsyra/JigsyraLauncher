@@ -146,8 +146,9 @@ fun LittleTextLabel(
     modifier: Modifier = Modifier,
     text: String,
     singleLine: Boolean = true,
-    color: Color = MaterialTheme.colorScheme.tertiary,
-    contentColor: Color = MaterialTheme.colorScheme.onTertiary,
+    //glass: a see-through tertiary wash instead of the solid fill, with the normal text color
+    color: Color = if (com.movtery.zalithlauncher.ui.theme.isLiquidGlass()) MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f) else MaterialTheme.colorScheme.tertiary,
+    contentColor: Color = if (com.movtery.zalithlauncher.ui.theme.isLiquidGlass()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onTertiary,
     shape: Shape = MaterialTheme.shapes.large,
     textStyle: TextStyle = MaterialTheme.typography.labelMedium
 ) {
@@ -299,7 +300,7 @@ fun TitleAndSummary(
         )
         summary?.let { text ->
             Text(
-                modifier = Modifier.alpha(0.7f),
+                modifier = Modifier.alpha(0.85f),
                 text = text,
                 style = summaryStyle
             )
