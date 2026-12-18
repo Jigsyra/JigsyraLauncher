@@ -183,7 +183,7 @@ private fun WeeklyChartCard(modifier: Modifier, shape: Shape, names: List<String
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Bottom
                     ) {
-                        Text("%.1f".format(PlayTimeRepository.hours(ms)), fontSize = 12.sp, modifier = Modifier.alpha(0.8f), maxLines = 1)
+                        Text("%.1f".format(PlayTimeRepository.hours(ms)), fontSize = 10.sp, modifier = Modifier.alpha(0.8f), maxLines = 1, softWrap = false)
                         Spacer(Modifier.height(2.dp))
                         Box(
                             Modifier.fillMaxWidth(0.55f).weight(f.coerceAtLeast(0.03f))
@@ -191,7 +191,7 @@ private fun WeeklyChartCard(modifier: Modifier, shape: Shape, names: List<String
                         )
                         Spacer(Modifier.weight((1f - f).coerceAtLeast(0.001f)))
                         Spacer(Modifier.height(2.dp))
-                        Text(labels.getOrElse(i) { "" }, fontSize = 12.sp, modifier = Modifier.alpha(0.6f), maxLines = 1)
+                        Text(labels.getOrElse(i) { "" }, fontSize = 10.sp, modifier = Modifier.alpha(0.6f), maxLines = 1, softWrap = false)
                     }
                 }
             }
