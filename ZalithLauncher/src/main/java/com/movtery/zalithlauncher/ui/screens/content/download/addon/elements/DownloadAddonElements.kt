@@ -50,6 +50,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.movtery.zalithlauncher.ui.components.Surface
 import androidx.compose.material3.Text
+import com.movtery.zalithlauncher.ui.components.MarkdownView
 import androidx.compose.material3.IconButton
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -519,14 +520,21 @@ private fun ChangelogDialog(version: PlatformVersion, onDismiss: () -> Unit) {
         loading = false
     }
     androidx.compose.material3.AlertDialog(
+        modifier = Modifier.fillMaxWidth(0.85f),
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
-        title = { Text(version.platformDisplayName()) },
+        title = { Text(version.platformDisplayName(), style = MaterialTheme.typography.titleMedium) },
         text = {
-            Text(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                text = if (loading) stringResource(R.string.generic_loading)
-                else text ?: stringResource(R.string.download_addon_changelog_empty)
-            )
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                val body = text
+                when {
+                    loading -> Text(stringResource(R.string.generic_loading))
+                    body == null -> Text(stringResource(R.string.download_addon_changelog_empty))
+                    //Modrinth changelogs are Markdown, CurseForge ones were HTML turned into plain text
+                    version.platform() == Platform.MODRINTH -> MarkdownView(body)
+                    else -> Text(body)
+                }
+            }
         },
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.generic_close)) }

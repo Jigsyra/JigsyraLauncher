@@ -416,7 +416,7 @@ suspend fun getCFFilesByFingerprints(
 suspend fun getVersionChangelog(version: PlatformVersion): String? = withContext(Dispatchers.IO) {
     val text = when (version.platform()) {
         Platform.MODRINTH -> mirroredPlatformSearcher(searchers = mirroredModrinthSource(), printLog = false) { searcher ->
-            searcher.getVersion(version.platformId()).changelog
+            searcher.getChangelog(version.platformId())
         }
         Platform.CURSEFORGE -> mirroredPlatformSearcher(searchers = mirroredCurseForgeSource(), printLog = false) { searcher ->
             android.text.Html.fromHtml(
