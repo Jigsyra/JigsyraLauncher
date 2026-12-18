@@ -1643,6 +1643,8 @@ fun ChangeSkinDialog(
                                 )
                             }
 
+                            SkinSearch(onApply = onApplySkin)
+
                             if (account.isLocalAccount()) {
                                 LocalCapeGallery(
                                     selected = localCape,

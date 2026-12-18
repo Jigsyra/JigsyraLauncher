@@ -1766,12 +1766,10 @@
     <string name="settings_launcher_transition_zoom">Zoom</string>
     <string name="settings_launcher_transition_depth">Kedalaman</string>
     <string name="settings_launcher_transition_pop">Pop</string>
-    <string name="download_category_skins">Skin</string>
     <string name="download_category_news">Berita</string>
     <string name="download_news_tab_news">Berita</string>
     <string name="download_news_tab_changelog">Catatan perubahan</string>
     <string name="download_skin_search_hint">Nama pemain</string>
     <string name="download_skin_not_found">Skin tidak ditemukan</string>
-    <string name="download_skin_save">Simpan ke galeri skin</string>
-    <string name="download_skin_saved">Tersimpan di galeri skin</string>
+    <string name="download_skin_apply">Pakai skin ini</string>
 </resources>

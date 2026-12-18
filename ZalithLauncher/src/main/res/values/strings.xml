@@ -3396,12 +3396,10 @@
     <string name="settings_launcher_transition_zoom">Zoom</string>
     <string name="settings_launcher_transition_depth">Depth</string>
     <string name="settings_launcher_transition_pop">Pop</string>
-    <string name="download_category_skins">Skins</string>
     <string name="download_category_news">News</string>
     <string name="download_news_tab_news">News</string>
     <string name="download_news_tab_changelog">Changelog</string>
     <string name="download_skin_search_hint">Player name</string>
     <string name="download_skin_not_found">Skin not found</string>
-    <string name="download_skin_save">Save to skin gallery</string>
-    <string name="download_skin_saved">Saved to skin gallery</string>
+    <string name="download_skin_apply">Use this skin</string>
 </resources>
