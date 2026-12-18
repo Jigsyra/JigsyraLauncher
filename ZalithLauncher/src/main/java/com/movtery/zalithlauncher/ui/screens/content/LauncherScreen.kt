@@ -240,23 +240,26 @@ fun LauncherScreen(
                 onNavigateToStats = onNavigateToStats,
                 onNavigateToPlayTimeStats = onNavigateToPlayTimeStats,
                 onNavigateToLog = onNavigateToLog
-            ) else Box(Modifier.weight(ContentWeight).fillMaxHeight()) {
+            ) else Box(Modifier.weight(1f).fillMaxHeight()) {
                 SettingsPage(tab, backStackViewModel.settingsScreen, eventViewModel, submitError)
             }
-            ActionMenu(
-                modifier = Modifier
-                    .weight(ActionMenuWeight)
-                    .fillMaxHeight(),
-                isVisible = isVisible,
-                dockedSide = ActionMenuSide.CENTER,
-                onLaunchGame = onLaunchGame,
-                onShareLog = onShareLog,
-                swapDirection = AnimatedDirection.Right,
-                pickUpScale = { 1f },
-                toAccountManageScreen = toAccountManageScreen,
-                toVersionManageScreen = toVersionManageScreen,
-                toVersionSettingsScreen = toVersionSettingsScreen
-            )
+            //a picked settings tab takes the whole width, the player panel is only for the card view
+            if (tab == null) {
+                ActionMenu(
+                    modifier = Modifier
+                        .weight(ActionMenuWeight)
+                        .fillMaxHeight(),
+                    isVisible = isVisible,
+                    dockedSide = ActionMenuSide.CENTER,
+                    onLaunchGame = onLaunchGame,
+                    onShareLog = onShareLog,
+                    swapDirection = AnimatedDirection.Right,
+                    pickUpScale = { 1f },
+                    toAccountManageScreen = toAccountManageScreen,
+                    toVersionManageScreen = toVersionManageScreen,
+                    toVersionSettingsScreen = toVersionSettingsScreen
+                )
+            }
         }
     }
 }
