@@ -1781,22 +1781,6 @@ private fun LocalCapeGallery(
     onSelect: (ByteArray?, name: String?) -> Unit,
 ) {
     val context = LocalContext.current
-    val customDir = remember { File(PathManager.DIR_ACCOUNT_CAPE.parentFile, "custom_capes") }
-    var custom by remember { mutableStateOf(loadCustomCapes(customDir)) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri ?: return@rememberLauncherForActivityResult
-        val bytes = runCatching {
-            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-        }.getOrNull()
-        if (bytes == null || bytes.size > 2_000_000 || capeScale(bytes) == null) {
-            Toast.makeText(context, R.string.account_cape_import_invalid, Toast.LENGTH_SHORT).show()
-            return@rememberLauncherForActivityResult
-        }
-        customDir.mkdirs()
-        File(customDir, "${System.currentTimeMillis()}.png").writeBytes(bytes)
-        custom = loadCustomCapes(customDir)
-        onSelect(bytes, context.getString(R.string.account_cape_custom))
-    }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -1807,25 +1791,13 @@ private fun LocalCapeGallery(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(width = 40.dp, height = 60.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .clickable(role = Role.Button) { picker.launch(arrayOf("image/png")) },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_add),
-                    contentDescription = stringResource(R.string.account_cape_import)
-                )
-            }
             OnlineCapeCells { file, capeName ->
                 val bytes = runCatching { file.readBytes() }.getOrNull()
                 if (bytes == null || bytes.size > 2_000_000 || capeScale(bytes) == null) {
                     Toast.makeText(context, R.string.account_cape_import_invalid, Toast.LENGTH_SHORT).show()
                 } else onSelect(bytes, capeName)
             }
-            (listOf<ByteArray?>(null) + custom).forEach { bytes ->
+            listOf<ByteArray?>(null).forEach { bytes ->
                 val isSelected = bytes.contentEquals(selected)
                 // front face of the cape texture
                 val front = remember(bytes) {
