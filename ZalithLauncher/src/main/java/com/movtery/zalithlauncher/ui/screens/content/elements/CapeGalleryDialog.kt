@@ -83,6 +83,9 @@ private fun parseCapes(text: String): List<GalleryCape> =
     GLOBAL_JSON.decodeFromString<GalleryCapes>(text).data
         .map { it.copy(texture = it.texture?.replaceFirst("http://", "https://")) }
         .filter { it.texture?.startsWith("https://") == true }
+        //the API lists some capes more than once (same texture or same name)
+        .distinctBy { it.texture }
+        .distinctBy { it.name.trim().lowercase() }
 
 /** 在线获取披风列表，失败时使用上次保存的列表 */
 private suspend fun loadCapes(): List<GalleryCape> {
