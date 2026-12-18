@@ -225,7 +225,7 @@ fun LauncherScreen(
                 )
             }
             com.movtery.zalithlauncher.ui.screens.content.elements.CategorySideBar(
-                items = remember { listOf(homeItem) + settingItems },
+                items = remember { listOf(homeItem) + globalSettingItems },
                 isSelected = { (homeTab ?: NormalNavKey.LauncherMain) == it.key },
                 onSelect = { homeTab = it.key.takeIf { k -> k != NormalNavKey.LauncherMain } },
                 modifier = Modifier.fillMaxHeight()

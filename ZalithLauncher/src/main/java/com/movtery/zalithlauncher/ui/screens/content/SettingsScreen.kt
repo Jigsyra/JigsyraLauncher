@@ -110,7 +110,7 @@ fun SettingsScreen(
     }
 }
 
-internal val settingItems = listOf(
+internal val globalSettingItems = listOf(
     CategoryItem(NormalNavKey.Settings.Renderer, { CategoryIcon(R.drawable.ic_video_settings, R.string.settings_tab_renderer) }, R.string.settings_tab_renderer, groupTitleRes = R.string.sidebar_group_settings),
     CategoryItem(NormalNavKey.Settings.Game, { CategoryIcon(R.drawable.ic_rocket_launch_filled, R.string.settings_tab_game) }, R.string.settings_tab_game),
     CategoryItem(NormalNavKey.Settings.Control, { CategoryIcon(R.drawable.ic_videogame_asset_outlined, R.string.settings_tab_control) }, R.string.settings_tab_control),
@@ -131,7 +131,7 @@ private fun TabMenu(
     val ctx = rememberAnimatedContext(isVisible = isVisible)
 
     CategorySideBar(
-        items = settingItems,
+        items = globalSettingItems,
         isSelected = { settingsScreenKey == it.key },
         onSelect = { navigateTo(it.key) },
         modifier = modifier
