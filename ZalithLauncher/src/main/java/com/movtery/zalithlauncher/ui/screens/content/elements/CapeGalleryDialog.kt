@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -131,15 +132,24 @@ private suspend fun cachedCape(url: String): File = withContext(Dispatchers.IO) 
     file
 }
 
+/** Hash of the visible 10x16 face of a cape, so re-encoded copies of one cape compare equal */
+private fun frontHash(bytes: ByteArray): Int {
+    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    val scale = capeScale(bytes)!!
+    val pixels = IntArray(10 * scale * 16 * scale)
+    bitmap.getPixels(pixels, 0, 10 * scale, scale, scale, 10 * scale, 16 * scale)
+    return pixels.contentHashCode()
+}
+
 /** The official capes as small cells for the gallery row, no dialog: a tap picks the cape. */
 @Composable
 fun OnlineCapeCells(onSelected: (File, name: String) -> Unit) {
     val capes by produceState<List<GalleryCape>>(emptyList()) {
         value = withContext(Dispatchers.IO) {
             val list = runCatching { loadCapes() }.getOrDefault(emptyList())
-            //same picture under different names/urls still counts as double: compare the texture content
+            //same picture under different names/urls (or re-encoded files) is a double: compare the visible front pixels
             val hashes = coroutineScope {
-                list.map { cape -> async { runCatching { cachedCape(cape.texture!!).readBytes().contentHashCode() }.getOrNull() } }.awaitAll()
+                list.map { cape -> async { runCatching { frontHash(cachedCape(cape.texture!!).readBytes()) }.getOrNull() } }.awaitAll()
             }
             val seen = HashSet<Int>()
             list.filterIndexed { i, _ -> hashes[i]?.let { seen.add(it) } ?: false }
@@ -159,26 +169,37 @@ fun OnlineCapeCells(onSelected: (File, name: String) -> Unit) {
             }
         }
         val name = cape.alias.ifBlank { cape.name }
-        Box(
-            modifier = Modifier
-                .size(width = 40.dp, height = 60.dp)
-                .clip(MaterialTheme.shapes.small)
-                .clickable(role = Role.Button) {
-                    scope.launch {
-                        runCatching { cachedCape(cape.texture!!) }.onSuccess { onSelected(it, name) }
-                    }
-                }
-                .padding(4.dp),
-            contentAlignment = Alignment.Center
+        androidx.compose.foundation.layout.Column(
+            modifier = Modifier.width(56.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            preview?.let {
-                Image(
-                    modifier = Modifier.fillMaxSize(),
-                    bitmap = it.asImageBitmap(),
-                    contentDescription = name,
-                    filterQuality = FilterQuality.None
-                )
-            } ?: CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+            Box(
+                modifier = Modifier
+                    .size(width = 40.dp, height = 60.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(role = Role.Button) {
+                        scope.launch {
+                            runCatching { cachedCape(cape.texture!!) }.onSuccess { onSelected(it, name) }
+                        }
+                    }
+                    .padding(4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                preview?.let {
+                    Image(
+                        modifier = Modifier.fillMaxSize(),
+                        bitmap = it.asImageBitmap(),
+                        contentDescription = name,
+                        filterQuality = FilterQuality.None
+                    )
+                } ?: CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+            }
+            androidx.compose.material3.Text(
+                text = name,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
         }
     }
 }

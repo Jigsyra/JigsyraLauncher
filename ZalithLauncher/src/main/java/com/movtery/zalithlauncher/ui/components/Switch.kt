@@ -54,8 +54,8 @@ import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
 
 /**
- * Block switch (Minecraft style): two halves, a raised thumb covers one of them.
- * Off: thumb left, dark "O" right. On: primary "I" left, thumb right. Colors follow the theme.
+ * Pill switch: a round thumb slides inside a pill track.
+ * Off: thumb left, "O" right. On: primary "I" left, thumb right. Colors follow the theme.
  * [colors] is kept for API compatibility and unused.
  */
 @Composable
@@ -69,7 +69,7 @@ fun DefaultSwitch(
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val scheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(2.dp)
+    val shape = CircleShape
 
     val back by animateColorAsState(if (checked) scheme.primary else scheme.surfaceContainerHighest, label = "back")
     val mark by animateColorAsState(if (checked) scheme.onPrimary else scheme.onSurfaceVariant, label = "mark")
