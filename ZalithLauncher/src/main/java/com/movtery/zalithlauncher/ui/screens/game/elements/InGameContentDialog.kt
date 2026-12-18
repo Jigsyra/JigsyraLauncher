@@ -84,7 +84,6 @@ import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.LocalHideResultDescription
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.QuickDownloadOperation
-import com.movtery.zalithlauncher.ui.screens.content.download.NewsScreen
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.search.SearchModScreen
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.search.SearchResourcePackScreen
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.search.SearchSavesScreen
@@ -105,8 +104,6 @@ private val downloadTabs = listOf(
     ContentTab(PlatformClasses.RESOURCE_PACK, null, R.drawable.ic_format_paint_outlined, R.string.download_category_resource_pack),
     ContentTab(PlatformClasses.SAVES, null, R.drawable.ic_public, R.string.download_category_saves),
     ContentTab(PlatformClasses.SHADERS, null, R.drawable.ic_lightbulb, R.string.download_category_shaders),
-    //no classes and no installed kind: the news and changelog page
-    ContentTab(null, null, R.drawable.ic_article_outlined, R.string.download_category_news),
 )
 
 /** 已安装分组 */
@@ -131,7 +128,6 @@ fun InGameContentDialog(
     onToast: (AndroidStringText, Int) -> Unit
 ) {
     var tab by remember { mutableIntStateOf(0) }
-    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     val submitError: (ErrorViewModel.ThrowableMessage) -> Unit = { onToast(androidText(R.string.in_game_content_failed), 1) }
 
     //复用启动器的 Download*Screen（详情页、已安装标记、快捷下载），屏幕通过「屏幕 Key == 当前 Key」判断可见性
@@ -202,7 +198,6 @@ fun InGameContentDialog(
                                     InstalledKind.SHADER -> R.string.download_category_shaders
                                     null -> t.label
                                 }
-                                if (t.classes == null && t.installed == null) return@let stringResource(t.label)
                                 stringResource(
                                     if (t.installed == null) R.string.in_game_content_title_download else R.string.in_game_content_title_installed,
                                     stringResource(category)
@@ -279,7 +274,7 @@ fun InGameContentDialog(
                                             submitError = submitError,
                                             eventViewModel = eventViewModel
                                         )
-                                        else -> NewsScreen(openLink = { uriHandler.openUri(it) })
+                                        else -> Unit
                                     }
                                     }
                                 }

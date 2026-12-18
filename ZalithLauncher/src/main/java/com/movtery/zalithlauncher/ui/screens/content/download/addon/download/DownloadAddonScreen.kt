@@ -466,45 +466,48 @@ private fun Versions(
         }
         is DownloadAddonState.Success -> {
             Column(modifier = modifier) {
-                //简单过滤条件
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    CheckChip(
-                        selected = viewModel.showOnlyMCRelease,
-                        onClick = {
-                            viewModel.filterWith(showOnlyMCRelease = viewModel.showOnlyMCRelease.not())
-                        },
-                        label = {
-                            Text(text = stringResource(R.string.download_addon_show_only_mc_release))
-                        },
-                    )
+                //游戏内下载隐藏版本过滤条
+                if (!LocalHideResultDescription.current) {
+                    //简单过滤条件
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        CheckChip(
+                            selected = viewModel.showOnlyMCRelease,
+                            onClick = {
+                                viewModel.filterWith(showOnlyMCRelease = viewModel.showOnlyMCRelease.not())
+                            },
+                            label = {
+                                Text(text = stringResource(R.string.download_addon_show_only_mc_release))
+                            },
+                        )
 
-                    SimpleTextInputField(
-                        modifier = Modifier.weight(1f),
-                        value = viewModel.searchMCVersion,
-                        onValueChange = { viewModel.filterWith(searchMCVersion = it) },
-                        singleLine = true,
-                        textStyle = TextStyle(color = onCardColor()).copy(fontSize = 12.sp),
-                        hint = {
-                            Text(
-                                text = stringResource(R.string.download_addon_search_mc_versions),
-                                style = TextStyle(color = onCardColor()).copy(fontSize = 12.sp)
-                            )
-                        }
+                        SimpleTextInputField(
+                            modifier = Modifier.weight(1f),
+                            value = viewModel.searchMCVersion,
+                            onValueChange = { viewModel.filterWith(searchMCVersion = it) },
+                            singleLine = true,
+                            textStyle = TextStyle(color = onCardColor()).copy(fontSize = 12.sp),
+                            hint = {
+                                Text(
+                                    text = stringResource(R.string.download_addon_search_mc_versions),
+                                    style = TextStyle(color = onCardColor()).copy(fontSize = 12.sp)
+                                )
+                            }
+                        )
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
                     )
                 }
-
-                HorizontalDivider(
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp)
-                        .fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                )
 
                 val scrollState = rememberLazyListState()
 
