@@ -58,6 +58,9 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -132,7 +135,15 @@ private suspend fun cachedCape(url: String): File = withContext(Dispatchers.IO) 
 @Composable
 fun OnlineCapeCells(onSelected: (File, name: String) -> Unit) {
     val capes by produceState<List<GalleryCape>>(emptyList()) {
-        value = withContext(Dispatchers.IO) { runCatching { loadCapes() }.getOrDefault(emptyList()) }
+        value = withContext(Dispatchers.IO) {
+            val list = runCatching { loadCapes() }.getOrDefault(emptyList())
+            //same picture under different names/urls still counts as double: compare the texture content
+            val hashes = coroutineScope {
+                list.map { cape -> async { runCatching { cachedCape(cape.texture!!).readBytes().contentHashCode() }.getOrNull() } }.awaitAll()
+            }
+            val seen = HashSet<Int>()
+            list.filterIndexed { i, _ -> hashes[i]?.let { seen.add(it) } ?: false }
+        }
     }
     val scope = rememberCoroutineScope()
     capes.forEach { cape ->

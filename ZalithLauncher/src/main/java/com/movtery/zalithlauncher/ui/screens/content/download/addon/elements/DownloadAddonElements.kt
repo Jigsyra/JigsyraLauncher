@@ -50,6 +50,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.movtery.zalithlauncher.ui.components.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.LaunchedEffect
+import com.movtery.zalithlauncher.game.download.addon.platform.getVersionChangelog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -374,6 +379,8 @@ private fun AddonVersionListItem(
 ) {
     //fixed release colors (green / yellow / red) so the row never clashes with the color theme
     val releaseType = remember { version.platformReleaseType() }
+    var showChangelog by remember { mutableStateOf(false) }
+    if (showChangelog) ChangelogDialog(version) { showChangelog = false }
     Row(
         modifier = modifier
             .clip(shape = MaterialTheme.shapes.medium)
@@ -421,7 +428,7 @@ private fun AddonVersionListItem(
 
         //版本简要信息
         Column(
-            modifier = Modifier.padding(all = 8.dp),
+            modifier = Modifier.weight(1f).padding(all = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
@@ -485,7 +492,46 @@ private fun AddonVersionListItem(
                 }
             }
         }
+        //更新日志（游戏内下载不显示）
+        if (!LocalHideResultDescription.current) {
+            IconButton(onClick = { showChangelog = true }) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_article_outlined),
+                    contentDescription = stringResource(R.string.download_addon_changelog)
+                )
+            }
+        }
     }
+}
+
+@Composable
+private fun ChangelogDialog(version: PlatformVersion, onDismiss: () -> Unit) {
+    var text by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    LaunchedEffect(version) {
+        text = try {
+            getVersionChangelog(version)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+        loading = false
+    }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(version.platformDisplayName()) },
+        text = {
+            Text(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                text = if (loading) stringResource(R.string.generic_loading)
+                else text ?: stringResource(R.string.download_addon_changelog_empty)
+            )
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.generic_close)) }
+        }
+    )
 }
 
 /**

@@ -409,3 +409,21 @@ suspend fun getCFFilesByFingerprints(
 ) { searcher ->
     searcher.getFilesByFingerprints(fingerprints = fingerprints)
 }
+/**
+ * 获取版本的更新日志：Modrinth 为 Markdown 原文，CurseForge 为去掉标签的纯文本；没有则返回 null
+ * shortcut: 仅做纯文本显示，不渲染 Markdown/HTML 格式，需要时再换成渲染组件
+ */
+suspend fun getVersionChangelog(version: PlatformVersion): String? = withContext(Dispatchers.IO) {
+    val text = when (version.platform()) {
+        Platform.MODRINTH -> mirroredPlatformSearcher(searchers = mirroredModrinthSource(), printLog = false) { searcher ->
+            searcher.getVersion(version.platformId()).changelog
+        }
+        Platform.CURSEFORGE -> mirroredPlatformSearcher(searchers = mirroredCurseForgeSource(), printLog = false) { searcher ->
+            android.text.Html.fromHtml(
+                searcher.getChangelog(version.platformProjectId(), version.platformId()),
+                android.text.Html.FROM_HTML_MODE_COMPACT
+            ).toString()
+        }
+    }
+    text?.trim()?.takeIf { it.isNotEmpty() }
+}

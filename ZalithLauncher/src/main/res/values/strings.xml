@@ -3402,4 +3402,6 @@
     <string name="download_skin_search_hint">Player name</string>
     <string name="download_skin_not_found">Skin not found</string>
     <string name="download_skin_apply">Use this skin</string>
+    <string name="download_addon_changelog">Changelog</string>
+    <string name="download_addon_changelog_empty">No changelog for this version</string>
 </resources>

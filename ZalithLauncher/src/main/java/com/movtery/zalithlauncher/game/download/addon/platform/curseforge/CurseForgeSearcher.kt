@@ -85,6 +85,13 @@ class CurseForgeSearcher(
         )
     }
 
+    /** 获取某个文件的更新日志（HTML） */
+    suspend fun getChangelog(projectID: String, fileID: String): String {
+        return httpGetJson<CurseForgeChangelog>(
+            url = "$api/mods/$projectID/files/$fileID/changelog"
+        ).data
+    }
+
     /**
      * 在 CurseForge 平台根据分页获取项目的版本列表
      * @param index 开始处
@@ -269,3 +276,8 @@ suspend fun <E, T> getAllVersions(
         return@coroutineScope allVersions
     }
 }
+@Serializable
+private class CurseForgeChangelog(
+    @SerialName("data")
+    val data: String = ""
+)
