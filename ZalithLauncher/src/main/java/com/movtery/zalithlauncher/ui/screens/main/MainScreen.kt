@@ -447,7 +447,8 @@ private fun <E: TitledNavKey> TopBar(
                     }
                 }
 
-                BackgroundCard(shape = MaterialTheme.shapes.extraLarge, realGlass = true) {
+                //on the home screen the same four buttons are in the home sidebar
+                if (!inLauncherScreen) BackgroundCard(shape = MaterialTheme.shapes.extraLarge, realGlass = true) {
                 Row(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -613,6 +614,26 @@ private fun NavigationUI(
                         },
                         startGuideOnce = { keys ->
                             eventViewModel.sendStartGuideOnce(keys)
+                        },
+                        openFileManager = {
+                            eventViewModel.sendEvent(
+                                EventViewModel.Event.OpenFileManager(
+                                    rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath
+                                )
+                            )
+                        },
+                        toMultiplayerScreen = {
+                            screenBackStackModel.mainScreen.removeAndNavigateTo(
+                                removes = screenBackStackModel.clearBeforeNavKeys,
+                                screenKey = NormalNavKey.Multiplayer
+                            )
+                        },
+                        toDownloadScreen = { screenBackStackModel.navigateToDownload() },
+                        toSettingsScreen = {
+                            screenBackStackModel.mainScreen.removeAndNavigateTo(
+                                removes = screenBackStackModel.clearBeforeNavKeys,
+                                screenKey = screenBackStackModel.settingsScreen
+                            )
                         },
                         eventViewModel = eventViewModel,
                         submitError = submitError

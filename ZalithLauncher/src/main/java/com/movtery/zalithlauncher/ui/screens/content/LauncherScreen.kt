@@ -178,6 +178,10 @@ fun LauncherScreen(
     onNavigateToStats: () -> Unit = {},
     onNavigateToPlayTimeStats: () -> Unit = {},
     onNavigateToLog: (String) -> Unit = {},
+    openFileManager: () -> Unit,
+    toMultiplayerScreen: () -> Unit,
+    toDownloadScreen: () -> Unit,
+    toSettingsScreen: () -> Unit,
     eventViewModel: com.movtery.zalithlauncher.viewmodel.EventViewModel,
     submitError: (com.movtery.zalithlauncher.viewmodel.ErrorViewModel.ThrowableMessage) -> Unit,
 ) {
@@ -225,9 +229,18 @@ fun LauncherScreen(
                 )
             }
             com.movtery.zalithlauncher.ui.screens.content.elements.CategorySideBar(
-                items = remember { listOf(homeItem) + globalSettingItems },
+                items = remember { listOf(homeItem) + globalSettingItems + menuItems },
                 isSelected = { (homeTab ?: NormalNavKey.LauncherMain) == it.key },
-                onSelect = { homeTab = it.key.takeIf { k -> k != NormalNavKey.LauncherMain } },
+                onSelect = {
+                    //the old header buttons live here now: they open their screen instead of a tab
+                    when (it.key) {
+                        HomeFilesKey -> openFileManager()
+                        NormalNavKey.Multiplayer -> toMultiplayerScreen()
+                        HomeDownloadKey -> toDownloadScreen()
+                        HomeSettingsKey -> toSettingsScreen()
+                        else -> homeTab = it.key.takeIf { k -> k != NormalNavKey.LauncherMain }
+                    }
+                },
                 modifier = Modifier.fillMaxHeight()
             )
             val tab = homeTab
@@ -263,6 +276,34 @@ fun LauncherScreen(
         }
     }
 }
+
+//marker keys for the sidebar buttons that open a screen instead of a home tab
+private data object HomeFilesKey : TitledNavKey
+private data object HomeDownloadKey : TitledNavKey
+private data object HomeSettingsKey : TitledNavKey
+
+private val menuItems = listOf(
+    com.movtery.zalithlauncher.ui.screens.content.elements.CategoryItem(
+        HomeFilesKey,
+        { com.movtery.zalithlauncher.ui.screens.content.elements.CategoryIcon(R.drawable.ic_folder_filled, R.string.fm_activity_name) },
+        R.string.fm_activity_name, division = true
+    ),
+    com.movtery.zalithlauncher.ui.screens.content.elements.CategoryItem(
+        NormalNavKey.Multiplayer,
+        { com.movtery.zalithlauncher.ui.screens.content.elements.CategoryIcon(R.drawable.ic_group_filled, R.string.terracotta) },
+        R.string.terracotta
+    ),
+    com.movtery.zalithlauncher.ui.screens.content.elements.CategoryItem(
+        HomeDownloadKey,
+        { com.movtery.zalithlauncher.ui.screens.content.elements.CategoryIcon(R.drawable.ic_download_2_filled, R.string.generic_download) },
+        R.string.generic_download
+    ),
+    com.movtery.zalithlauncher.ui.screens.content.elements.CategoryItem(
+        HomeSettingsKey,
+        { com.movtery.zalithlauncher.ui.screens.content.elements.CategoryIcon(R.drawable.ic_settings_filled, R.string.generic_setting) },
+        R.string.generic_setting
+    ),
+)
 
 @Composable
 private fun AccountInfoRow(modifier: Modifier = Modifier) {
