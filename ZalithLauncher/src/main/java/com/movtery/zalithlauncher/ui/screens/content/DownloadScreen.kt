@@ -65,6 +65,8 @@ import com.movtery.zalithlauncher.ui.screens.content.download.DownloadModPackScr
 import com.movtery.zalithlauncher.ui.screens.content.download.DownloadModScreen
 import com.movtery.zalithlauncher.ui.screens.content.download.DownloadResourcePackScreen
 import com.movtery.zalithlauncher.ui.screens.content.download.DownloadSavesScreen
+import com.movtery.zalithlauncher.ui.screens.content.download.NewsScreen
+import com.movtery.zalithlauncher.ui.screens.content.download.SearchSkinScreen
 import com.movtery.zalithlauncher.ui.screens.content.download.DownloadShadersScreen
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.search.SearchIdScreen
 import com.movtery.zalithlauncher.ui.screens.content.elements.CategoryIcon
@@ -172,6 +174,8 @@ private fun TabMenu(
         CategoryItem(backScreenViewModel.downloadSavesScreen, { CategoryIcon(R.drawable.ic_public, R.string.download_category_saves) }, R.string.download_category_saves),
         CategoryItem(backScreenViewModel.downloadShadersScreen, { CategoryIcon(R.drawable.ic_lightbulb, R.string.download_category_shaders) }, R.string.download_category_shaders),
         CategoryItem(NormalNavKey.SearchId, { CategoryIcon(R.drawable.ic_card, R.string.download_category_by_id) }, R.string.download_category_by_id, division = true, groupTitleRes = R.string.sidebar_group_more),
+        CategoryItem(NormalNavKey.SearchSkin, { CategoryIcon(R.drawable.ic_person_outlined, R.string.download_category_skins) }, R.string.download_category_skins),
+        CategoryItem(NormalNavKey.News, { CategoryIcon(R.drawable.ic_article_outlined, R.string.download_category_news) }, R.string.download_category_news),
         CategoryItem(backScreenViewModel.downloadFavoritesScreen, { CategoryIcon(R.drawable.ic_favorite_outlined, R.string.download_category_favorites) }, R.string.download_category_favorites),
     )
 
@@ -289,6 +293,10 @@ private fun NavigationUI(
                         submitError = submitError,
                         eventViewModel = eventViewModel
                     )
+                }
+                entry<NormalNavKey.SearchSkin> { SearchSkinScreen() }
+                entry<NormalNavKey.News> {
+                    NewsScreen(openLink = { eventViewModel.sendEvent(EventViewModel.Event.OpenLink(it)) })
                 }
                 entry<NormalNavKey.SearchId> {
                     SearchIdScreen(
