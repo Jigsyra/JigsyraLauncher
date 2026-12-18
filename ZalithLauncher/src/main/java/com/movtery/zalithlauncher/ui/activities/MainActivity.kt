@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.kyant.backdrop.backdrops.layerBackdrop
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import com.movtery.zalithlauncher.ui.components.ClickSound
 import com.movtery.zalithlauncher.ui.components.clickSound
@@ -362,7 +363,13 @@ class MainActivity : BaseAppCompatActivity() {
                     androidx.compose.runtime.CompositionLocalProvider(
                         com.movtery.zalithlauncher.ui.components.LocalGlassBackdrop provides glassBackdrop
                     ) {
-                    Box(Modifier.fillMaxSize().clickSound()) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .clickSound()
+                            //a frame on all four edges of every screen
+                            .border(2.dp, androidx.compose.material3.MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+                    ) {
                     MainScreen(
                         screenBackStackModel = screenBackStackModel,
                         eventViewModel = eventViewModel,

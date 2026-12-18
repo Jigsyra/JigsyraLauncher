@@ -289,18 +289,9 @@ fun SettingsCard(
     }
 }
 
-/** thin separator under stacked cards (not the last one); the Liquid Glass rim already separates them */
-@Composable
-private fun Modifier.bottomDivider(position: CardPosition): Modifier {
-    if (position != CardPosition.Top && position != CardPosition.Middle) return this
-    if (LauncherSettings.launcherUiStyle.state == UiStyle.LIQUID_GLASS) return this
-    val color = MaterialTheme.colorScheme.outlineVariant
-    return drawWithContent {
-        drawContent()
-        val y = size.height - 0.5.dp.toPx()
-        drawLine(color, Offset(16.dp.toPx(), y), Offset(size.width - 16.dp.toPx(), y), strokeWidth = 1.dp.toPx())
-    }
-}
+/** a small gap under stacked cards instead of a divider line (not the last one) */
+private fun Modifier.bottomDivider(position: CardPosition): Modifier =
+    if (position == CardPosition.Top || position == CardPosition.Middle) padding(bottom = 2.dp) else this
 
 @Composable
 fun SettingsCardColumn(

@@ -404,7 +404,8 @@ private fun <E: TitledNavKey> TopBar(
                             when (menuSide) {
                                 ActionMenuSide.END -> {
                                     start.linkTo(contentEdge)
-                                    end.linkTo(parent.end)
+                                    //the panel below is inset 18dp from the end and 12dp of gap steal width, so its center is 10.8dp left of ours
+                                    end.linkTo(parent.end, margin = 22.dp)
                                 }
                                 //the title occupies the top-left corner, so the buttons start after it instead of centering over the column
                                 ActionMenuSide.START -> start.linkTo(parent.start, margin = 200.dp)
