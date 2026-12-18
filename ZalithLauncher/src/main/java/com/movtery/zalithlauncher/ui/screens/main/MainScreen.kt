@@ -613,7 +613,9 @@ private fun NavigationUI(
                         },
                         startGuideOnce = { keys ->
                             eventViewModel.sendStartGuideOnce(keys)
-                        }
+                        },
+                        eventViewModel = eventViewModel,
+                        submitError = submitError
                     )
                 }
                 entry<NestedNavKey.Settings> { key ->

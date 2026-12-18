@@ -110,7 +110,7 @@ fun SettingsScreen(
     }
 }
 
-private val settingItems = listOf(
+internal val settingItems = listOf(
     CategoryItem(NormalNavKey.Settings.Renderer, { CategoryIcon(R.drawable.ic_video_settings, R.string.settings_tab_renderer) }, R.string.settings_tab_renderer, groupTitleRes = R.string.sidebar_group_settings),
     CategoryItem(NormalNavKey.Settings.Game, { CategoryIcon(R.drawable.ic_rocket_launch_filled, R.string.settings_tab_game) }, R.string.settings_tab_game),
     CategoryItem(NormalNavKey.Settings.Control, { CategoryIcon(R.drawable.ic_videogame_asset_outlined, R.string.settings_tab_control) }, R.string.settings_tab_control),
@@ -208,5 +208,30 @@ private fun NavigationUI(
         )
     } else {
         Box(modifier)
+    }
+}
+
+/** One settings tab rendered in place (used by the home screen); the page shows itself because both keys match */
+@Composable
+internal fun SettingsPage(
+    tab: TitledNavKey,
+    settingsKey: NestedNavKey.Settings,
+    eventViewModel: EventViewModel,
+    submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
+) {
+    when (tab) {
+        NormalNavKey.Settings.Renderer -> RendererSettingsScreen(settingsKey, tab, settingsKey, eventViewModel)
+        NormalNavKey.Settings.Game -> GameSettingsScreen(settingsKey, tab, settingsKey, eventViewModel)
+        NormalNavKey.Settings.Control -> ControlSettingsScreen(settingsKey, tab, settingsKey, eventViewModel, submitError)
+        NormalNavKey.Settings.Gamepad -> GamepadSettingsScreen(settingsKey, tab, settingsKey, eventViewModel)
+        NormalNavKey.Settings.Launcher -> LauncherSettingsScreen(settingsKey, tab, settingsKey, submitError)
+        NormalNavKey.Settings.JavaManager -> JavaManageScreen(settingsKey, tab, settingsKey, eventViewModel, submitError)
+        NormalNavKey.Settings.ControlManager -> ControlManageScreen(settingsKey, tab, settingsKey, eventViewModel, submitError)
+        NormalNavKey.Settings.AboutInfo -> AboutInfoScreen(
+            key = settingsKey,
+            settingsScreenKey = tab,
+            mainScreenKey = settingsKey,
+            checkUpdate = { eventViewModel.sendEvent(EventViewModel.Event.CheckUpdate) }
+        )
     }
 }

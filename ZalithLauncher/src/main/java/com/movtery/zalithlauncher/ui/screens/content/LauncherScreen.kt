@@ -138,6 +138,7 @@ import com.movtery.zalithlauncher.ui.components.rememberAnimatedContext
 import com.movtery.zalithlauncher.ui.guide.GuideKeys
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
+import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.content.elements.CommonVersionInfoLayout
 import com.movtery.zalithlauncher.ui.screens.content.elements.PlayerFace
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
@@ -177,6 +178,8 @@ fun LauncherScreen(
     onNavigateToStats: () -> Unit = {},
     onNavigateToPlayTimeStats: () -> Unit = {},
     onNavigateToLog: (String) -> Unit = {},
+    eventViewModel: com.movtery.zalithlauncher.viewmodel.EventViewModel,
+    submitError: (com.movtery.zalithlauncher.viewmodel.ErrorViewModel.ThrowableMessage) -> Unit,
 ) {
     LaunchedEffect(Unit) {
         //发起新手引导
@@ -212,7 +215,23 @@ fun LauncherScreen(
                 .padding(horizontal = ActionMenuOuterPadding * 1.5f, vertical = ActionMenuOuterPadding * 0.75f),
             horizontalArrangement = Arrangement.spacedBy(ActionMenuOuterPadding)
         ) {
-            HomeCardGrid(
+            //null = the four cards, otherwise the picked settings tab shows here
+            var homeTab by remember { mutableStateOf<TitledNavKey?>(null) }
+            val homeItem = remember {
+                com.movtery.zalithlauncher.ui.screens.content.elements.CategoryItem(
+                    NormalNavKey.LauncherMain,
+                    { Icon(painterResource(R.drawable.ic_home_filled), stringResource(R.string.generic_main_menu)) },
+                    R.string.generic_main_menu
+                )
+            }
+            com.movtery.zalithlauncher.ui.screens.content.elements.CategorySideBar(
+                items = remember { listOf(homeItem) + settingItems },
+                isSelected = { (homeTab ?: NormalNavKey.LauncherMain) == it.key },
+                onSelect = { homeTab = it.key.takeIf { k -> k != NormalNavKey.LauncherMain } },
+                modifier = Modifier.fillMaxHeight()
+            )
+            val tab = homeTab
+            if (tab == null) HomeCardGrid(
                 modifier = Modifier
                     .guideNode(key = GuideKeys.Main.Step.CardTip, holeShape = RectangleShape)
                     .weight(ContentWeight)
@@ -221,7 +240,9 @@ fun LauncherScreen(
                 onNavigateToStats = onNavigateToStats,
                 onNavigateToPlayTimeStats = onNavigateToPlayTimeStats,
                 onNavigateToLog = onNavigateToLog
-            )
+            ) else Box(Modifier.weight(ContentWeight).fillMaxHeight()) {
+                SettingsPage(tab, backStackViewModel.settingsScreen, eventViewModel, submitError)
+            }
             ActionMenu(
                 modifier = Modifier
                     .weight(ActionMenuWeight)
