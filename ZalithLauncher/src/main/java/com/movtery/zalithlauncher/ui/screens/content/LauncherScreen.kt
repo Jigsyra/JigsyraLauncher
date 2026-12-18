@@ -83,6 +83,7 @@ import kotlin.math.abs
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -574,8 +575,17 @@ private fun PetModelContent(
         }
     }
 
-    var danceIndex by remember { mutableStateOf(0) }
+    var dancing by remember { mutableStateOf(false) }
     var playRequest by remember { mutableStateOf<PetPlayRequest?>(null) }
+    LaunchedEffect(dancing) {
+        var i = 0
+        while (dancing) {
+            val index = 5 + i++ % 10
+            playRequest = PetPlayRequest(index)
+            //clip lengths from PetLib's pose.rs: dances (5..9) 4s, emotes (10..14) 3s, plus the blend-out
+            delay(if (index < 10) 4400L else 3400L)
+        }
+    }
 
     val menuDrag = LocalActionMenuDrag.current as? ActionMenuDragState
     BoxWithConstraints(
@@ -644,8 +654,8 @@ private fun PetModelContent(
             //horizontal drag picks a skin when there is a gallery, otherwise it rotates the model
             dragYaw = !swipeable,
             playRequest = playRequest,
-            //long-press starts the next dance (animations 5..9) right away
-            onLongPress = { playRequest = PetPlayRequest(5 + danceIndex++ % 5) }
+            //long-press toggles a loop through every dance and emote (animations 5..14)
+            onLongPress = { dancing = !dancing }
         )
 
         //vanilla name tag: 25% black square box, Minecraft font, 0.5 block above a 1.8 block player.

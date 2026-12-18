@@ -8,6 +8,9 @@ package com.movtery.zalithlauncher.ui.screens.content.elements
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -121,136 +124,46 @@ private suspend fun cachedCape(url: String): File = withContext(Dispatchers.IO) 
     file
 }
 
-/** 官方披风列表，点击即选中；也可以改为选择本地文件 */
+/** The official capes as small cells for the gallery row, no dialog: a tap picks the cape. */
 @Composable
-fun CapeGalleryDialog(
-    onSelected: (File, name: String) -> Unit,
-    onPickFile: () -> Unit,
-    onDismissRequest: () -> Unit
-) {
-    val capes by produceState<Result<List<GalleryCape>>?>(null) {
-        value = withContext(Dispatchers.IO) {
-            runCatching { loadCapes() }
-        }
-    }
-    //save every texture now, not only the cells scrolled into view, so all of them work offline
-    LaunchedEffect(capes) {
-        capes?.getOrNull()?.forEach { cape ->
-            try {
-                cachedCape(cape.texture!!)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                //retried the next time the gallery opens
-            }
-        }
+fun OnlineCapeCells(onSelected: (File, name: String) -> Unit) {
+    val capes by produceState<List<GalleryCape>>(emptyList()) {
+        value = withContext(Dispatchers.IO) { runCatching { loadCapes() }.getOrDefault(emptyList()) }
     }
     val scope = rememberCoroutineScope()
-    var failed by remember { mutableStateOf(false) }
-
-    AppDialog(onDismissRequest = onDismissRequest) {
-        Surface(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth()
-                .fillMaxHeight(0.9f),
-            shape = MaterialTheme.shapes.extraLarge,
-            color = cardColor(false),
-            contentColor = onCardColor()
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.account_change_cape_select_cape),
-                    style = MaterialTheme.typography.titleLarge
-                )
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    val result = capes
-                    val list = result?.getOrNull()
-                    when {
-                        result == null -> CircularProgressIndicator()
-                        list.isNullOrEmpty() -> Text(stringResource(R.string.account_change_cape_fetch_all_failed))
-                        else -> LazyVerticalGrid(
-                            columns = GridCells.Adaptive(minSize = 96.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            items(list) { cape ->
-                                CapeCell(cape) {
-                                    scope.launch {
-                                        runCatching { cachedCape(cape.texture!!) }
-                                            .onSuccess { onSelected(it, cape.alias.ifBlank { cape.name }) }
-                                            .onFailure { failed = true }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (failed) {
-                    Text(
-                        text = stringResource(R.string.account_change_cape_fetch_all_failed),
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    FilledTonalButton(modifier = Modifier.weight(1f), onClick = onPickFile) {
-                        Text(stringResource(R.string.account_change_cape_from_file))
-                    }
-                    FilledTonalButton(modifier = Modifier.weight(1f), onClick = onDismissRequest) {
-                        Text(stringResource(R.string.generic_cancel))
-                    }
-                }
+    capes.forEach { cape ->
+        //the back of the cape (10x16), the same crop the old dialog used
+        val preview by produceState<Bitmap?>(null, cape.texture) {
+            value = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bytes = cachedCape(cape.texture!!).readBytes()
+                    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    val scale = capeScale(bytes)!!
+                    Bitmap.createBitmap(bitmap, scale, scale, 10 * scale, 16 * scale)
+                }.getOrNull()
             }
         }
-    }
-}
-
-@Composable
-private fun CapeCell(cape: GalleryCape, onClick: () -> Unit) {
-    //裁出披风背面 (10x16)
-    val preview by produceState<Bitmap?>(null, cape.texture) {
-        value = withContext(Dispatchers.IO) {
-            runCatching {
-                val bytes = cachedCape(cape.texture!!).readBytes()
-                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                val scale = capeScale(bytes)!!
-                Bitmap.createBitmap(bitmap, scale, scale, 10 * scale, 16 * scale)
-            }.getOrNull()
-        }
-    }
-    val name = cape.alias.ifBlank { cape.name }
-
-    Column(
-        modifier = Modifier
-            .clickable(onClick = onClick)
-            .padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(modifier = Modifier.height(96.dp), contentAlignment = Alignment.Center) {
+        val name = cape.alias.ifBlank { cape.name }
+        Box(
+            modifier = Modifier
+                .size(width = 40.dp, height = 60.dp)
+                .clip(MaterialTheme.shapes.small)
+                .clickable(role = Role.Button) {
+                    scope.launch {
+                        runCatching { cachedCape(cape.texture!!) }.onSuccess { onSelected(it, name) }
+                    }
+                }
+                .padding(4.dp),
+            contentAlignment = Alignment.Center
+        ) {
             preview?.let {
                 Image(
-                    //只给高度时宽度会停在贴图原始的几个像素
-                    modifier = Modifier.fillMaxHeight().aspectRatio(10f / 16f),
+                    modifier = Modifier.fillMaxSize(),
                     bitmap = it.asImageBitmap(),
                     contentDescription = name,
                     filterQuality = FilterQuality.None
                 )
-            } ?: CircularProgressIndicator()
+            } ?: CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
         }
-        Text(text = name, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
     }
 }

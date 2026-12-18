@@ -198,7 +198,8 @@ fun PetModelView(
         }
     }
     LaunchedEffect(petController, playRequest) {
-        playRequest?.let { petController.playSub(it.index) }
+        //face the camera first so no dance starts (or is left) turned away
+        playRequest?.let { petController.recenterYaw(); petController.playSub(it.index) }
     }
     LaunchedEffect(petController, yaw) {
         petController.setModelYaw(yaw)

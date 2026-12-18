@@ -1800,24 +1800,6 @@ private fun LocalCapeGallery(
         onSelect(bytes, context.getString(R.string.account_cape_custom))
     }
 
-    var showOnline by remember { mutableStateOf(false) }
-    if (showOnline) {
-        CapeGalleryDialog(
-            onSelected = { file, capeName ->
-                showOnline = false
-                val bytes = runCatching { file.readBytes() }.getOrNull()
-                if (bytes == null || bytes.size > 2_000_000 || capeScale(bytes) == null) {
-                    Toast.makeText(context, R.string.account_cape_import_invalid, Toast.LENGTH_SHORT).show()
-                } else onSelect(bytes, capeName)
-            },
-            onPickFile = {
-                showOnline = false
-                picker.launch(arrayOf("image/png"))
-            },
-            onDismissRequest = { showOnline = false }
-        )
-    }
-
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = stringResource(R.string.account_cape_gallery),
@@ -1839,17 +1821,11 @@ private fun LocalCapeGallery(
                     contentDescription = stringResource(R.string.account_cape_import)
                 )
             }
-            Box(
-                modifier = Modifier
-                    .size(width = 40.dp, height = 60.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .clickable(role = Role.Button) { showOnline = true },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_public),
-                    contentDescription = stringResource(R.string.account_change_cape_select_cape)
-                )
+            OnlineCapeCells { file, capeName ->
+                val bytes = runCatching { file.readBytes() }.getOrNull()
+                if (bytes == null || bytes.size > 2_000_000 || capeScale(bytes) == null) {
+                    Toast.makeText(context, R.string.account_cape_import_invalid, Toast.LENGTH_SHORT).show()
+                } else onSelect(bytes, capeName)
             }
             (listOf<ByteArray?>(null) + custom).forEach { bytes ->
                 val isSelected = bytes.contentEquals(selected)
