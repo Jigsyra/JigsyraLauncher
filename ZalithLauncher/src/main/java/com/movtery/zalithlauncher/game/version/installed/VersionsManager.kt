@@ -139,6 +139,21 @@ object VersionsManager {
     }
 
     /**
+     * 版本文件夹被外部改动（例如用文件管理器复制进 Android/data）后，启动器回到前台时调用：
+     * 只有磁盘上的版本文件夹与当前列表不一致才刷新，避免每次回到前台都清空列表
+     * shortcut: 只比较文件夹名，往已有版本文件夹里补 json 不会触发刷新
+     */
+    fun refreshIfChanged(tag: String) {
+        if (_isRefreshing.value) return
+        scope.launch {
+            val onDisk = File(getVersionsHome()).listFiles()
+                ?.filter { it.isDirectory }?.map { it.name }?.toSet() ?: emptySet()
+            val known = _versions.value.map { it.getVersionName() }.toSet()
+            if (onDisk != known) refresh(tag)
+        }
+    }
+
+    /**
      * 执行在版本列表刷新完成后可执行的任务
      */
     suspend fun waitForRefresh() {

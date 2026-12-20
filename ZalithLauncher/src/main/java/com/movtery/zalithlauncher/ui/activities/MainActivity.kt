@@ -841,6 +841,7 @@ class MainActivity : BaseAppCompatActivity() {
         requestMaxRefreshRate()
         ControlManager.checkDefaultAndRefresh(this@MainActivity)
         LocalFileRevisions.revalidateAll()
+        VersionsManager.refreshIfChanged("MainActivity.onResume")
     }
 
     @SuppressLint("RestrictedApi")
