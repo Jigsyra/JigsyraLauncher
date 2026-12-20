@@ -173,7 +173,16 @@ public class CallbackBridge {
     }
 
 
+    // shortcut: temporary debug for the 26.4+ cursor wobble, remove once the cause is known
+    private static int dbgCursorLogs = 0;
+
     public static void sendCursorPos(float x, float y) {
+        if (dbgCursorLogs < 300) {
+            dbgCursorLogs++;
+            StackTraceElement[] st = new Throwable().getStackTrace();
+            LoggerBridge.append("CursorDbg pos=" + x + "," + y + " prev=" + mouseX + "," + mouseY
+                    + " from=" + (st.length > 1 ? st[1] : "?") + " <- " + (st.length > 2 ? st[2] : "?"));
+        }
         mouseX = x;
         mouseY = y;
         deltaX = 0f;
