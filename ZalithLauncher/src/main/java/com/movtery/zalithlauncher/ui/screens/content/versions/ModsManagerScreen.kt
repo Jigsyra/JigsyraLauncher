@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.RevealHeaderColumn
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.showAddonIcons
 import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.SkeletonKind
@@ -670,70 +671,74 @@ fun ModsManagerScreen(
                 .animated(ctx),
             paddingValues = PaddingValues()
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                ModsActionsHeader(
-                    modifier = Modifier.fillMaxWidth(),
-                    nameFilter = nameQuery,
-                    onNameFilterChange = { contentManager.updateQuery(it, context) },
-                    stateFilter = viewModel.stateFilter,
-                    onStateFilterChange = { viewModel.updateStateFilter(it) },
-                    allModsCount = allItems.size,
-                    enabledModsCount = enabledCount.takeIf { it >= 0 },
-                    disabledModsCount = disabledCount.takeIf { it >= 0 },
-                    supportedSortByEnums = contentManager.supportedSortBy,
-                    sortByEnum = MiscSettings.modsSortBy.state,
-                    onSortByChanged = { contentManager.updateSortBy(it) },
-                    isAscending = MiscSettings.modsSortAscending.state,
-                    onToggleSortOrder = { contentManager.toggleSortOrder() },
-                    hasModLoader = hasModLoader,
-                    issuesCount = viewModel.issues.size,
-                    onShowIssues = { showIssues = true },
-                    checkingUpdates = viewModel.checkingUpdates,
-                    updatesCount = viewModel.updatesCount,
-                    onCheckUpdates = {
-                        val info = version.getVersionInfo()
-                        if (info != null) {
-                            viewModel.checkAllUpdates(
-                                info.minecraftVersion,
-                                info.primaryLoader?.loader ?: ModLoader.UNKNOWN
-                            )
-                        }
-                    },
-                    onUpdateMods = {
-                        if (
-                            updaterViewModel.modsUpdateOperation == ModsUpdateOperation.None &&
-                            viewModel.deleteAllOperation == DeleteAllOperation.None
-                        ) {
-                            updaterViewModel.modsUpdateOperation = ModsUpdateOperation.Warning(selectedItems.toList())
-                        }
-                    },
-                    modsDir = modsDir,
-                    onDeleteAll = {
-                        if (
-                            updaterViewModel.modsUpdateOperation == ModsUpdateOperation.None &&
-                            viewModel.deleteAllOperation == DeleteAllOperation.None &&
-                            selectedItems.isNotEmpty()
-                        ) {
-                            viewModel.deleteAllOperation = DeleteAllOperation.Warning(
-                                files = selectedItems.map { mod ->
-                                    mod.localMod.file
-                                }
-                            )
-                        }
-                    },
-                    isModsSelected = selectedItems.isNotEmpty(),
-                    canUpdate = canUpdate,
-                    onSelectAll = {
-                        contentManager.selectAll()
-                    },
-                    onClearModsSelected = {
-                        contentManager.clearSelection()
-                    },
-                    swapToDownload = swapToDownload,
-                    refresh = { contentManager.refresh() },
-                    submitError = submitError,
-                    enabled = loadingState is LoadingState.None,
-                )
+            RevealHeaderColumn(
+                modifier = Modifier.fillMaxSize(),
+                header = {
+                    ModsActionsHeader(
+                        modifier = Modifier.fillMaxWidth(),
+                        nameFilter = nameQuery,
+                        onNameFilterChange = { contentManager.updateQuery(it, context) },
+                        stateFilter = viewModel.stateFilter,
+                        onStateFilterChange = { viewModel.updateStateFilter(it) },
+                        allModsCount = allItems.size,
+                        enabledModsCount = enabledCount.takeIf { it >= 0 },
+                        disabledModsCount = disabledCount.takeIf { it >= 0 },
+                        supportedSortByEnums = contentManager.supportedSortBy,
+                        sortByEnum = MiscSettings.modsSortBy.state,
+                        onSortByChanged = { contentManager.updateSortBy(it) },
+                        isAscending = MiscSettings.modsSortAscending.state,
+                        onToggleSortOrder = { contentManager.toggleSortOrder() },
+                        hasModLoader = hasModLoader,
+                        issuesCount = viewModel.issues.size,
+                        onShowIssues = { showIssues = true },
+                        checkingUpdates = viewModel.checkingUpdates,
+                        updatesCount = viewModel.updatesCount,
+                        onCheckUpdates = {
+                            val info = version.getVersionInfo()
+                            if (info != null) {
+                                viewModel.checkAllUpdates(
+                                    info.minecraftVersion,
+                                    info.primaryLoader?.loader ?: ModLoader.UNKNOWN
+                                )
+                            }
+                        },
+                        onUpdateMods = {
+                            if (
+                                updaterViewModel.modsUpdateOperation == ModsUpdateOperation.None &&
+                                viewModel.deleteAllOperation == DeleteAllOperation.None
+                            ) {
+                                updaterViewModel.modsUpdateOperation = ModsUpdateOperation.Warning(selectedItems.toList())
+                            }
+                        },
+                        modsDir = modsDir,
+                        onDeleteAll = {
+                            if (
+                                updaterViewModel.modsUpdateOperation == ModsUpdateOperation.None &&
+                                viewModel.deleteAllOperation == DeleteAllOperation.None &&
+                                selectedItems.isNotEmpty()
+                            ) {
+                                viewModel.deleteAllOperation = DeleteAllOperation.Warning(
+                                    files = selectedItems.map { mod ->
+                                        mod.localMod.file
+                                    }
+                                )
+                            }
+                        },
+                        isModsSelected = selectedItems.isNotEmpty(),
+                        canUpdate = canUpdate,
+                        onSelectAll = {
+                            contentManager.selectAll()
+                        },
+                        onClearModsSelected = {
+                            contentManager.clearSelection()
+                        },
+                        swapToDownload = swapToDownload,
+                        refresh = { contentManager.refresh() },
+                        submitError = submitError,
+                        enabled = loadingState is LoadingState.None,
+                    )
+                }
+            ) {
 
                 //kept outside the loading switch so the scroll position survives a reload (e.g. after deleting)
                 val listState = rememberLazyListState()

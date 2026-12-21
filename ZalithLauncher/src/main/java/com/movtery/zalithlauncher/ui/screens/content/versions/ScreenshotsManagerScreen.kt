@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.RevealHeaderColumn
 import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import androidx.compose.ui.draw.clipToBounds
 import com.movtery.zalithlauncher.ui.components.parallax
@@ -440,23 +441,27 @@ fun ScreenshotsManagerScreen(
                     val selectedItems by contentManager.selected.collectAsStateWithLifecycle()
                     val nameQuery by contentManager.nameQuery.collectAsStateWithLifecycle()
 
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        ScreenshotHeader(
-                            modifier = Modifier.fillMaxWidth(),
-                            filterName = nameQuery,
-                            onFilterNameChange = { contentManager.updateQuery(it) },
-                            supportedSortByEnums = contentManager.supportedSortBy,
-                            sortByEnum = MiscSettings.screenshotsSortBy.state,
-                            onSortByChanged = { contentManager.updateSortBy(it) },
-                            isAscending = MiscSettings.screenshotsSortAscending.state,
-                            onToggleSortOrder = { contentManager.toggleSortOrder() },
-                            onDeleteAll = { viewModel.requestDeleteSelected() },
-                            isFilesSelected = selectedItems.isNotEmpty(),
-                            onSelectAll = { contentManager.selectAll() },
-                            onClearFilesSelected = { contentManager.clearSelection() },
-                            onRefresh = { contentManager.refresh() },
-                            enabled = loadingState is LoadingState.None,
-                        )
+                    RevealHeaderColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        header = {
+                            ScreenshotHeader(
+                                modifier = Modifier.fillMaxWidth(),
+                                filterName = nameQuery,
+                                onFilterNameChange = { contentManager.updateQuery(it) },
+                                supportedSortByEnums = contentManager.supportedSortBy,
+                                sortByEnum = MiscSettings.screenshotsSortBy.state,
+                                onSortByChanged = { contentManager.updateSortBy(it) },
+                                isAscending = MiscSettings.screenshotsSortAscending.state,
+                                onToggleSortOrder = { contentManager.toggleSortOrder() },
+                                onDeleteAll = { viewModel.requestDeleteSelected() },
+                                isFilesSelected = selectedItems.isNotEmpty(),
+                                onSelectAll = { contentManager.selectAll() },
+                                onClearFilesSelected = { contentManager.clearSelection() },
+                                onRefresh = { contentManager.refresh() },
+                                enabled = loadingState is LoadingState.None,
+                            )
+                        }
+                    ) {
 
                         PullToRefreshLayout(
                             modifier = Modifier

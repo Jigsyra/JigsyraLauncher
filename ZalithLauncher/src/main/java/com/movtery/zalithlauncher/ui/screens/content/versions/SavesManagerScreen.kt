@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.RevealHeaderColumn
 import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.SkeletonKind
 import com.movtery.zalithlauncher.ui.components.SkeletonList
@@ -374,29 +375,33 @@ fun SavesManagerScreen(
                 .animated(ctx),
             paddingValues = PaddingValues()
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                SavesActionsHeader(
-                    modifier = Modifier.fillMaxWidth(),
-                    savesFilter = viewModel.savesFilter,
-                    onSavesFilterChange = { viewModel.updateFilter(it) },
-                    supportedSortByEnums = contentManager.supportedSortBy,
-                    sortByEnum = MiscSettings.savesSortBy.state,
-                    onSortByChanged = { contentManager.updateSortBy(it) },
-                    isAscending = MiscSettings.savesSortAscending.state,
-                    onToggleSortOrder = { contentManager.toggleSortOrder() },
-                    savesDir = savesDir,
-                    swapToDownload = swapToDownload,
-                    refreshSaves = { viewModel.contentManager.refresh() },
-                    updateChecker = viewModel.updateChecker,
-                    onCheckUpdates = {
-                        viewModel.updateChecker.check(operationScope, viewModel.datapackFiles(), minecraftVersion)
-                    },
-                    onUpdateAll = {
-                        viewModel.updateChecker.updateAll(operationScope, viewModel.datapackFiles()) { viewModel.contentManager.refresh() }
-                    },
-                    submitError = submitError,
-                    enabled = loadingState is LoadingState.None,
-                )
+            RevealHeaderColumn(
+                modifier = Modifier.fillMaxSize(),
+                header = {
+                    SavesActionsHeader(
+                        modifier = Modifier.fillMaxWidth(),
+                        savesFilter = viewModel.savesFilter,
+                        onSavesFilterChange = { viewModel.updateFilter(it) },
+                        supportedSortByEnums = contentManager.supportedSortBy,
+                        sortByEnum = MiscSettings.savesSortBy.state,
+                        onSortByChanged = { contentManager.updateSortBy(it) },
+                        isAscending = MiscSettings.savesSortAscending.state,
+                        onToggleSortOrder = { contentManager.toggleSortOrder() },
+                        savesDir = savesDir,
+                        swapToDownload = swapToDownload,
+                        refreshSaves = { viewModel.contentManager.refresh() },
+                        updateChecker = viewModel.updateChecker,
+                        onCheckUpdates = {
+                            viewModel.updateChecker.check(operationScope, viewModel.datapackFiles(), minecraftVersion)
+                        },
+                        onUpdateAll = {
+                            viewModel.updateChecker.updateAll(operationScope, viewModel.datapackFiles()) { viewModel.contentManager.refresh() }
+                        },
+                        submitError = submitError,
+                        enabled = loadingState is LoadingState.None,
+                    )
+                }
+            ) {
 
                 //kept outside the loading switch so the scroll position survives a reload (e.g. after deleting)
                 val listState = rememberLazyListState()

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.RevealHeaderColumn
 import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.SkeletonKind
 import com.movtery.zalithlauncher.ui.components.SkeletonList
@@ -542,21 +543,25 @@ fun ServerListScreen(
                 .animated(ctx),
             paddingValues = PaddingValues()
         ) {
-            Column (modifier = Modifier.fillMaxSize()) {
-                ServerListHeader(
-                    searchName = viewModel.searchName,
-                    onSearchNameChange = {
-                        viewModel.searchName = it
-                        viewModel.filterServers()
-                    },
-                    onAddServer = {
-                        viewModel.dataOperation = ServerDataOperation.AddServer
-                    },
-                    refreshServers = {
-                        viewModel.loadServer()
-                    },
-                    enabled = viewModel.operation is ServerListOperation.LoadedData,
-                )
+            RevealHeaderColumn(
+                modifier = Modifier.fillMaxSize(),
+                header = {
+                    ServerListHeader(
+                        searchName = viewModel.searchName,
+                        onSearchNameChange = {
+                            viewModel.searchName = it
+                            viewModel.filterServers()
+                        },
+                        onAddServer = {
+                            viewModel.dataOperation = ServerDataOperation.AddServer
+                        },
+                        refreshServers = {
+                            viewModel.loadServer()
+                        },
+                        enabled = viewModel.operation is ServerListOperation.LoadedData,
+                    )
+                }
+            ) {
 
                 PullToRefreshLayout(
                     modifier = Modifier

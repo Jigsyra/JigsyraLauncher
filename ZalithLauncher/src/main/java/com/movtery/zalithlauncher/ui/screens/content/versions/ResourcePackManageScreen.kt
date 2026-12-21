@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.RevealHeaderColumn
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.showAddonIcons
 import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.SkeletonKind
@@ -288,48 +289,52 @@ fun ResourcePackManageScreen(
                 .animated(ctx),
             paddingValues = PaddingValues()
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                ResourcePackHeader(
-                    modifier = Modifier.fillMaxWidth(),
-                    packFilter = viewModel.packFilter,
-                    changePackFilter = { viewModel.updateFilter(it) },
-                    supportedSortByEnums = contentManager.supportedSortBy,
-                    sortByEnum = MiscSettings.resourcePackSortBy.state,
-                    onSortByChanged = { contentManager.updateSortBy(it) },
-                    isAscending = MiscSettings.resourcePackSortAscending.state,
-                    onToggleSortOrder = { contentManager.toggleSortOrder() },
-                    resourcePackDir = resourcePackDir,
-                    onDeleteAll = {
-                        if (
-                            viewModel.deleteAllOperation == DeleteAllOperation.None &&
-                            selectedItems.isNotEmpty()
-                        ) {
-                            viewModel.deleteAllOperation = DeleteAllOperation.Warning(
-                                files = selectedItems.map { pack ->
-                                    pack.file
-                                }
-                            )
-                        }
-                    },
-                    isFilesSelected = selectedItems.isNotEmpty(),
-                    onSelectAll = { contentManager.selectAll() },
-                    onClearFilesSelected = { contentManager.clearSelection() },
-                    swapToDownload = swapToDownload,
-                    onRefresh = {
-                        contentManager.refresh()
-                    },
-                    updateChecker = viewModel.updateChecker,
-                    onCheckUpdates = {
-                        version.getVersionInfo()?.minecraftVersion?.let { mc ->
-                            viewModel.updateChecker.check(checkScope, contentManager.allItems.value.map { it.file }, mc)
-                        }
-                    },
-                    onUpdateAll = {
-                        viewModel.updateChecker.updateAll(checkScope, contentManager.allItems.value.map { it.file }) { contentManager.refresh() }
-                    },
-                    submitError = submitError,
-                    enabled = loadingState is LoadingState.None,
-                )
+            RevealHeaderColumn(
+                modifier = Modifier.fillMaxSize(),
+                header = {
+                    ResourcePackHeader(
+                        modifier = Modifier.fillMaxWidth(),
+                        packFilter = viewModel.packFilter,
+                        changePackFilter = { viewModel.updateFilter(it) },
+                        supportedSortByEnums = contentManager.supportedSortBy,
+                        sortByEnum = MiscSettings.resourcePackSortBy.state,
+                        onSortByChanged = { contentManager.updateSortBy(it) },
+                        isAscending = MiscSettings.resourcePackSortAscending.state,
+                        onToggleSortOrder = { contentManager.toggleSortOrder() },
+                        resourcePackDir = resourcePackDir,
+                        onDeleteAll = {
+                            if (
+                                viewModel.deleteAllOperation == DeleteAllOperation.None &&
+                                selectedItems.isNotEmpty()
+                            ) {
+                                viewModel.deleteAllOperation = DeleteAllOperation.Warning(
+                                    files = selectedItems.map { pack ->
+                                        pack.file
+                                    }
+                                )
+                            }
+                        },
+                        isFilesSelected = selectedItems.isNotEmpty(),
+                        onSelectAll = { contentManager.selectAll() },
+                        onClearFilesSelected = { contentManager.clearSelection() },
+                        swapToDownload = swapToDownload,
+                        onRefresh = {
+                            contentManager.refresh()
+                        },
+                        updateChecker = viewModel.updateChecker,
+                        onCheckUpdates = {
+                            version.getVersionInfo()?.minecraftVersion?.let { mc ->
+                                viewModel.updateChecker.check(checkScope, contentManager.allItems.value.map { it.file }, mc)
+                            }
+                        },
+                        onUpdateAll = {
+                            viewModel.updateChecker.updateAll(checkScope, contentManager.allItems.value.map { it.file }) { contentManager.refresh() }
+                        },
+                        submitError = submitError,
+                        enabled = loadingState is LoadingState.None,
+                    )
+                }
+            ) {
 
                 //kept outside the loading switch so the scroll position survives a reload (e.g. after deleting)
                 val listState = rememberLazyListState()
