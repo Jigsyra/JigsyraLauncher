@@ -28,6 +28,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.runtime.rememberCoroutineScope
+import com.movtery.zalithlauncher.ui.control.mouse.CursorTemplate
+import kotlinx.coroutines.launch
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -163,6 +167,38 @@ fun ControlSettingsScreen(
                             changeOperation = { operation = it },
                             eventViewModel = eventViewModel
                         )
+                    }
+                }
+            }
+
+            AnimatedItem { ctx ->
+                val templateContext = LocalContext.current
+                val templateScope = rememberCoroutineScope()
+                SettingsCardColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animated(ctx)
+                        .padding(horizontal = 4.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_control_cursor_template_title),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_control_cursor_template_summary),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    CursorTemplate.entries.chunked(2).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { t ->
+                                FilledTonalButton(
+                                    modifier = Modifier.weight(1f),
+                                    onClick = {
+                                        templateScope.launch(Dispatchers.IO) { runCatching { t.apply(templateContext) } }
+                                    }
+                                ) { Text(stringResource(t.nameRes)) }
+                            }
+                        }
                     }
                 }
             }
