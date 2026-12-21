@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import com.movtery.zalithlauncher.setting.enums.UiStyle
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawWithContent

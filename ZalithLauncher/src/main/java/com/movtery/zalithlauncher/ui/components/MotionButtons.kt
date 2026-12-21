@@ -72,11 +72,10 @@ fun Button(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
 ) {
-    val glass = com.movtery.zalithlauncher.ui.theme.isLiquidGlass()
     M3Button(
         onClick = onClick, modifier = modifier.pressScale(enabled, 0.93f), enabled = enabled, shape = shape,
-        colors = if (glass) colors.copy(containerColor = colors.containerColor.copy(alpha = colors.containerColor.alpha * 0.55f)) else colors,
-        elevation = if (glass) null else elevation, border = if (glass) liquidGlassBorder() else border,
+        colors = colors,
+        elevation = elevation, border = border,
         contentPadding = contentPadding, interactionSource = interactionSource, content = content
     )
 }
@@ -94,11 +93,10 @@ fun FilledTonalButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
 ) {
-    val glass = com.movtery.zalithlauncher.ui.theme.isLiquidGlass()
     M3FilledTonalButton(
         onClick = onClick, modifier = modifier.pressScale(enabled, 0.93f), enabled = enabled, shape = shape,
-        colors = if (glass) colors.copy(containerColor = colors.containerColor.copy(alpha = colors.containerColor.alpha * 0.55f)) else colors,
-        elevation = if (glass) null else elevation, border = if (glass) liquidGlassBorder() else border,
+        colors = colors,
+        elevation = elevation, border = border,
         contentPadding = contentPadding, interactionSource = interactionSource, content = content
     )
 }

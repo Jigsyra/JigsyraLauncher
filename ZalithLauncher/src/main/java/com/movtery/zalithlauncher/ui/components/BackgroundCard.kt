@@ -27,11 +27,10 @@ import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CardElevation
 import androidx.compose.material3.HorizontalDivider
-import com.movtery.zalithlauncher.ui.components.Surface
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
-import com.movtery.zalithlauncher.setting.enums.UiStyle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.UiComposable
 import androidx.compose.ui.graphics.Color
@@ -53,13 +52,6 @@ private fun flatCardElevation() = CardDefaults.cardElevation(
     disabledElevation = 0.dp
 )
 
-/** glass: clear tint over the blurred backdrop, text color kept */
-@Composable
-private fun liquidGlassColors(base: CardColors): CardColors {
-    val tint = com.movtery.zalithlauncher.ui.theme.glassTint()
-    return base.copy(containerColor = tint, disabledContainerColor = tint)
-}
-
 /**
  * 背景卡片组件，
  * 使用方式与原本的[Card]无异，但[BackgroundCard]配置了更舒适的背景颜色
@@ -68,8 +60,6 @@ private fun liquidGlassColors(base: CardColors): CardColors {
 fun BackgroundCard(
     modifier: Modifier = Modifier,
     influencedByBackground: Boolean = true,
-    /** refract the launcher background (costly): only for a few large panels, never for items in lists */
-    realGlass: Boolean = false,
     shape: Shape = CardDefaults.shape,
     colors: CardColors = CardDefaults.cardColors(
         containerColor = cardColor(influencedByBackground),
@@ -80,20 +70,15 @@ fun BackgroundCard(
     border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val glass = LauncherSettings.launcherUiStyle.state == UiStyle.LIQUID_GLASS
-    val backdrop = activeGlassBackdrop()
-    val real = glass && backdrop != null && realGlass
-    val c = if (glass) liquidGlassColors(colors) else colors
     Card(
-        modifier = if (real) modifier.liquidGlass(backdrop!!, shape, c.containerColor) else modifier,
+        modifier = modifier,
         shape = shape,
-        colors = if (real) c.copy(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent) else c,
+        colors = colors,
         elevation = elevation,
-        border = if (real) border else if (glass) liquidGlassBorder() else border,
+        border = border,
     ) {
         Column(
-            modifier = (if (real) Modifier else Modifier.backgroundGlass(blur, c.containerColor, influencedByBackground))
-                .then(if (glass && !real) Modifier.liquidGlassSheen() else Modifier),
+            modifier = Modifier.backgroundGlass(blur, colors.containerColor, influencedByBackground),
             content = content
         )
     }
@@ -107,8 +92,6 @@ fun BackgroundCard(
 fun BackgroundCard(
     modifier: Modifier = Modifier,
     influencedByBackground: Boolean = true,
-    /** refract the launcher background (costly): only for a few large panels, never for items in lists */
-    realGlass: Boolean = false,
     shape: Shape = CardDefaults.shape,
     colors: CardColors = CardDefaults.cardColors(
         containerColor = cardColor(influencedByBackground),
@@ -122,22 +105,17 @@ fun BackgroundCard(
     enabled: Boolean = true,
     content: @Composable @UiComposable ColumnScope.() -> Unit
 ) {
-    val glass = LauncherSettings.launcherUiStyle.state == UiStyle.LIQUID_GLASS
-    val backdrop = activeGlassBackdrop()
-    val real = glass && backdrop != null && realGlass
-    val c = if (glass) liquidGlassColors(colors) else colors
     Card(
-        modifier = (if (real) modifier.liquidGlass(backdrop!!, shape, c.containerColor) else modifier).pressScale(enabled, 0.96f),
+        modifier = modifier.pressScale(enabled, 0.96f),
         shape = shape,
-        colors = if (real) c.copy(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent) else c,
+        colors = colors,
         elevation = elevation,
-        border = if (real) border else if (glass) liquidGlassBorder() else border,
+        border = border,
         onClick = onClick,
         enabled = enabled,
     ) {
         Column(
-            modifier = (if (real) Modifier else Modifier.backgroundGlass(blur, c.containerColor, influencedByBackground))
-                .then(if (glass && !real) Modifier.liquidGlassSheen() else Modifier),
+            modifier = Modifier.backgroundGlass(blur, colors.containerColor, influencedByBackground),
             content = content
         )
     }

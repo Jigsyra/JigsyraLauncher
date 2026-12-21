@@ -54,7 +54,7 @@ import com.movtery.zalithlauncher.ui.components.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import com.movtery.zalithlauncher.ui.components.Surface
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -448,7 +448,7 @@ private fun <E: TitledNavKey> TopBar(
                     }
                 }
 
-                BackgroundCard(shape = MaterialTheme.shapes.extraLarge, realGlass = true) {
+                BackgroundCard(shape = MaterialTheme.shapes.extraLarge) {
                 Row(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,

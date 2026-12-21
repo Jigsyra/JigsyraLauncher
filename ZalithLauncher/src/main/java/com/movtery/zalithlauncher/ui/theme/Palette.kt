@@ -28,7 +28,7 @@ import com.movtery.zalithlauncher.ui.components.influencedByBackgroundColor
 
 /** 应用整体背景的颜色 */
 @Composable
-fun backgroundColor(): Color = if (isLiquidGlass()) glassTint() else MaterialTheme.colorScheme.surfaceContainer
+fun backgroundColor(): Color = MaterialTheme.colorScheme.surfaceContainer
 @Composable
 fun onBackgroundColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -42,7 +42,7 @@ fun onBackgroundColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant
 @Composable
 fun cardColor(
     influencedByBackground: Boolean = true
-): Color = if (isLiquidGlass()) glassTint() else influencedByBackgroundColor(
+): Color = influencedByBackgroundColor(
     color = MaterialTheme.colorScheme.surfaceBright,
     enabled = influencedByBackground
 )
@@ -54,7 +54,7 @@ fun onCardColor(): Color = MaterialTheme.colorScheme.onSurface
 @Composable
 fun cardTitleColor(
     alpha: Float = 0.5f
-): Color = if (isLiquidGlass()) glassTint() else MaterialTheme.colorScheme.surface.copy(alpha = alpha)
+): Color = MaterialTheme.colorScheme.surface.copy(alpha = alpha)
 
 /**
  * 卡片上的Item的背景颜色
@@ -65,7 +65,6 @@ fun itemColor(
     influencedByBackground: Boolean = true,
     isDark: Boolean = isLauncherInDarkTheme()
 ): Color {
-    if (isLiquidGlass()) return glassTint()
     return influencedByBackgroundColor(
         color = if (isDark) {
             MaterialTheme.colorScheme.surfaceVariant
@@ -77,13 +76,3 @@ fun itemColor(
 }
 @Composable
 fun onItemColor() = MaterialTheme.colorScheme.onSurface
-
-/** true when the UI style is Liquid Glass */
-@Composable
-fun isLiquidGlass(): Boolean = com.movtery.zalithlauncher.setting.LauncherSettings.launcherUiStyle.state ==
-        com.movtery.zalithlauncher.setting.enums.UiStyle.LIQUID_GLASS
-
-/** fill of every glass surface, same recipe as the Backdrop catalog: near-black 40% on dark themes, near-white 50% on light ones */
-@Composable
-fun glassTint(): Color =
-    if (isLauncherInDarkTheme()) Color(0xFF121212).copy(alpha = 0.3f) else Color(0xFFFAFAFA).copy(alpha = 0.38f)

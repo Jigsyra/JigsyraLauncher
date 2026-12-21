@@ -32,7 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.material3.MaterialTheme
-import com.movtery.zalithlauncher.ui.components.Surface
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -169,7 +169,7 @@ private fun WeeklyChartCard(modifier: Modifier, shape: Shape, names: List<String
         val inn = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         week.map { (d, _) -> inn.parse(d)?.let(out::format) ?: d.takeLast(5) }
     }
-    BackgroundCard(modifier = modifier, shape = shape, realGlass = true, onClick = onClick) {
+    BackgroundCard(modifier = modifier, shape = shape, onClick = onClick) {
         Column(Modifier.fillMaxSize().padding(12.dp)) {
             Row(
                 Modifier.fillMaxWidth().weight(1f),
@@ -212,7 +212,7 @@ private fun TodayCard(modifier: Modifier, shape: Shape, names: List<String>, onC
             kotlinx.coroutines.delay(5_000)
         }
     }
-    BackgroundCard(modifier = modifier, shape = shape, realGlass = true, onClick = onClick) {
+    BackgroundCard(modifier = modifier, shape = shape, onClick = onClick) {
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("%.1f h".format(PlayTimeRepository.hours(todayMs)), fontSize = 26.sp, fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.stats_today), style = MaterialTheme.typography.labelSmall, modifier = Modifier.alpha(0.7f))
@@ -253,7 +253,6 @@ private fun LatestLogCard(modifier: Modifier, shape: Shape, onNavigateToLog: (St
     BackgroundCard(
         modifier = modifier,
         shape = shape,
-        realGlass = true,
         enabled = exists,
         onClick = { file?.absolutePath?.let(onNavigateToLog) }
     ) {
@@ -298,7 +297,6 @@ private fun PlusChangelogCard(modifier: Modifier, shape: Shape) {
     BackgroundCard(
         modifier = modifier,
         shape = shape,
-        realGlass = true,
         enabled = content != null,
         onClick = { showDialog = true }
     ) {

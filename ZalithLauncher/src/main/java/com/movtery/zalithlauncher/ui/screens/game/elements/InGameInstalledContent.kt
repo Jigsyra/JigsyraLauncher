@@ -18,7 +18,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.material3.MaterialTheme
-import com.movtery.zalithlauncher.ui.components.Surface
+import androidx.compose.material3.Surface
 import com.movtery.zalithlauncher.ui.components.DefaultSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

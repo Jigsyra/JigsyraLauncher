@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import com.kyant.backdrop.backdrops.layerBackdrop
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import com.movtery.zalithlauncher.ui.components.ClickSound
@@ -355,15 +354,11 @@ class MainActivity : BaseAppCompatActivity() {
                     guides.mainScreen,
                     nextTip = { NextTipLabel(it) }
                 ) {
-                    val glassBackdrop = com.kyant.backdrop.backdrops.rememberLayerBackdrop()
                     Background(
-                        modifier = Modifier.fillMaxSize().layerBackdrop(glassBackdrop),
+                        modifier = Modifier.fillMaxSize(),
                         viewModel = backgroundViewModel
                     )
 
-                    androidx.compose.runtime.CompositionLocalProvider(
-                        com.movtery.zalithlauncher.ui.components.LocalGlassBackdrop provides glassBackdrop
-                    ) {
                     Box(
                         Modifier
                             .fillMaxSize()
@@ -380,7 +375,6 @@ class MainActivity : BaseAppCompatActivity() {
                             errorViewModel.showError(it)
                         }
                     )
-                    }
                     }
 
                     //节日彩蛋效果层

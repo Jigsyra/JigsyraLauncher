@@ -1757,9 +1757,6 @@
     <string name="game_menu_option_controls_button_size">Ukuran Tombol Kontrol Keseluruhan</string>
     <string name="game_menu_option_power_profile">Profil Daya &amp; Suhu</string>
     <string name="game_menu_option_switch_thermal_hud">Tampilkan HUD Suhu &amp; Baterai</string>
-    <string name="settings_launcher_ui_style_title">Gaya UI</string>
-    <string name="settings_launcher_ui_style_default">Default</string>
-    <string name="settings_launcher_ui_style_glass">Liquid Glass</string>
     <string name="settings_launcher_transition_title">Transisi layar</string>
     <string name="settings_launcher_transition_default">Default</string>
     <string name="settings_launcher_transition_slide_up">Geser atas</string>

@@ -415,7 +415,6 @@ buildKeys {
 }
 
 dependencies {
-    implementation("io.github.kyant0:backdrop:1.0.6")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)

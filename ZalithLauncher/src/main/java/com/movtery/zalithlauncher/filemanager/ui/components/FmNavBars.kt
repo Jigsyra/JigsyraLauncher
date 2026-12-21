@@ -33,7 +33,7 @@ import androidx.compose.foundation.layout.width
 import com.movtery.zalithlauncher.ui.screens.content.elements.SideBarColumn
 import com.movtery.zalithlauncher.ui.screens.content.elements.SideBarRow
 import com.movtery.zalithlauncher.ui.screens.content.elements.SideBarSection
-import com.movtery.zalithlauncher.ui.components.Surface
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
