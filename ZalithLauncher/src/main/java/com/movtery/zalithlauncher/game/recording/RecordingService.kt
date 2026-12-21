@@ -89,7 +89,7 @@ class RecordingService : Service() {
             rec.prepare()
 
             val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-            val proj = manager.getMediaProjection(code, data)
+            val proj = manager.getMediaProjection(code, data) ?: error("MediaProjection unavailable")
             //Android 14+ requires a callback to be registered before the virtual display is created
             proj.registerCallback(object : MediaProjection.Callback() {
                 override fun onStop() {
