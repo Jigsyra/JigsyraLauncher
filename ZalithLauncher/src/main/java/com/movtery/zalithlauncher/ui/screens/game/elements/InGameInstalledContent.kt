@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -113,6 +114,7 @@ fun InstalledContent(
 
     toDelete?.let { target ->
         AlertDialog(
+            modifier = Modifier.zoomFadeIn(0.92f),
             onDismissRequest = { toDelete = null },
             title = { Text(stringResource(R.string.generic_delete)) },
             text = { Text(target.title) },

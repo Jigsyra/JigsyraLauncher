@@ -82,7 +82,7 @@ fun AppAlertDialog(
             DialogFullScreenEffect()
             confirmButton()
         },
-        modifier = modifier,
+        modifier = modifier.zoomFadeIn(0.92f),
         dismissButton = dismissButton,
         icon = icon,
         title = title,
