@@ -32,6 +32,10 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.runtime.rememberCoroutineScope
 import com.movtery.zalithlauncher.ui.control.mouse.CursorTemplate
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.TextButton
+import com.movtery.zalithlauncher.ui.components.AppAlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -174,6 +178,23 @@ fun ControlSettingsScreen(
             AnimatedItem { ctx ->
                 val templateContext = LocalContext.current
                 val templateScope = rememberCoroutineScope()
+                var pendingTemplate by remember { mutableStateOf<CursorTemplate?>(null) }
+                pendingTemplate?.let { t ->
+                    AppAlertDialog(
+                        onDismissRequest = { pendingTemplate = null },
+                        title = { Text(stringResource(t.nameRes)) },
+                        text = { Text(stringResource(R.string.settings_control_cursor_template_confirm)) },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                pendingTemplate = null
+                                templateScope.launch(Dispatchers.IO) { runCatching { t.apply(templateContext) } }
+                            }) { Text(stringResource(R.string.generic_confirm)) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { pendingTemplate = null }) { Text(stringResource(R.string.generic_cancel)) }
+                        }
+                    )
+                }
                 SettingsCardColumn(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -193,10 +214,18 @@ fun ControlSettingsScreen(
                             row.forEach { t ->
                                 FilledTonalButton(
                                     modifier = Modifier.weight(1f),
-                                    onClick = {
-                                        templateScope.launch(Dispatchers.IO) { runCatching { t.apply(templateContext) } }
+                                    onClick = { pendingTemplate = t }
+                                ) {
+                                    val preview = remember(t) { t.preview(templateContext) }
+                                    if (preview != null) {
+                                        Image(
+                                            bitmap = preview,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(24.dp).padding(end = 6.dp)
+                                        )
                                     }
-                                ) { Text(stringResource(t.nameRes)) }
+                                    Text(stringResource(t.nameRes))
+                                }
                             }
                         }
                     }

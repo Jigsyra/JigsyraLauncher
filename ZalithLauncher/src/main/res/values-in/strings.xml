@@ -1785,4 +1785,5 @@
     <string name="settings_control_cursor_template_capitaine_dark">Capitaine Gelap</string>
     <string name="settings_control_cursor_template_phinger_light">Phinger Terang</string>
     <string name="settings_control_cursor_template_phinger_dark">Phinger Gelap</string>
+    <string name="settings_control_cursor_template_confirm">Ganti semua pointer kustom saat ini dengan template ini? Tidak bisa dibatalkan.</string>
 </resources>

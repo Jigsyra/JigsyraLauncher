@@ -3415,4 +3415,5 @@
     <string name="settings_control_cursor_template_capitaine_dark">Capitaine Dark</string>
     <string name="settings_control_cursor_template_phinger_light">Phinger Light</string>
     <string name="settings_control_cursor_template_phinger_dark">Phinger Dark</string>
+    <string name="settings_control_cursor_template_confirm">Replace all current custom pointers with this template? This cannot be undone.</string>
 </resources>

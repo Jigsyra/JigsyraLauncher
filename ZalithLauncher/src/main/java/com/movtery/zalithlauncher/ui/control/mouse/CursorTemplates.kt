@@ -5,6 +5,9 @@ import androidx.annotation.StringRes
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.ControlSettings
 import com.movtery.zalithlauncher.ui.components.LocalFileRevisions
+import android.graphics.BitmapFactory
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import java.io.File
 
 /**
@@ -26,6 +29,11 @@ enum class CursorTemplate(
         LEFT_TOP_HOTSPOT, CursorHotspot(38, 12), CursorHotspot(47, 47)),
     PHINGER_DARK("phinger_dark", R.string.settings_control_cursor_template_phinger_dark,
         LEFT_TOP_HOTSPOT, CursorHotspot(41, 19), CursorHotspot(47, 47));
+
+    /** 预览图：模板的默认箭头 */
+    fun preview(context: Context): ImageBitmap? = runCatching {
+        context.assets.open("cursor_templates/$dir/arrow.png").use { BitmapFactory.decodeStream(it) }.asImageBitmap()
+    }.getOrNull()
 
     /** 覆盖当前所有自定义指针图片与热点 */
     fun apply(context: Context) {
