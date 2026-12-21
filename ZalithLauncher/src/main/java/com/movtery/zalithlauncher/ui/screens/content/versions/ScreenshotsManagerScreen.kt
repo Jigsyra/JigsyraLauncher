@@ -20,6 +20,7 @@ package com.movtery.zalithlauncher.ui.screens.content.versions
 
 import androidx.compose.ui.draw.clipToBounds
 import com.movtery.zalithlauncher.ui.components.parallax
+import com.movtery.zalithlauncher.ui.components.SkeletonKind
 import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import com.movtery.zalithlauncher.ui.components.pressScale
@@ -478,7 +479,7 @@ fun ScreenshotsManagerScreen(
                                         modifier = Modifier.fillMaxSize(),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        SkeletonList()
+                                        SkeletonList(kind = SkeletonKind.Grid)
                                     }
                                 }
                             }

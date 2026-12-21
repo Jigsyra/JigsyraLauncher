@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.SkeletonKind
 import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.content.Context
@@ -598,7 +599,7 @@ fun ServerListScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
                             ) {
-                                SkeletonList()
+                                SkeletonList(kind = SkeletonKind.Server)
                             }
                         }
                     }

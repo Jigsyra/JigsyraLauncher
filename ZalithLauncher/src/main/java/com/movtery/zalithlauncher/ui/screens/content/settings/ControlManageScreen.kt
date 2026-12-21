@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import com.movtery.zalithlauncher.ui.components.SkeletonKind
 import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.core.Animatable
@@ -462,7 +463,7 @@ private fun ControlLayoutList(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                SkeletonList()
+                SkeletonList(kind = SkeletonKind.Item)
             }
         } else {
             ControlListHeader(
@@ -687,7 +688,7 @@ private fun ControlLayoutInfo(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                SkeletonList()
+                SkeletonList(kind = SkeletonKind.Item)
             }
         } else if (data == null) {
             Box(

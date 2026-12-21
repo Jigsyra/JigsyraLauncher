@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.game
 
+import com.movtery.zalithlauncher.ui.components.SkeletonKind
 import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.core.Animatable
@@ -273,7 +274,7 @@ private fun SelectGameVersionContent(
         ) {
             when (val state = viewModel.versionState) {
                 is VersionState.Loading -> {
-                    SkeletonList()
+                    SkeletonList(kind = SkeletonKind.Version)
                 }
 
                 is VersionState.Failure -> {

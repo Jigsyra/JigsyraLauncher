@@ -19,6 +19,7 @@
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
 import com.movtery.zalithlauncher.ui.components.zoomFadeIn
+import com.movtery.zalithlauncher.ui.components.SkeletonKind
 import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.showAddonIcons
 import com.movtery.zalithlauncher.ui.components.LenisFling
@@ -427,7 +428,7 @@ fun SavesManagerScreen(
                                 Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
                             ) {
-                                SkeletonList(showIcon = showAddonIcons)
+                                SkeletonList(showIcon = showAddonIcons, kind = SkeletonKind.Item)
                             }
                         }
                     }

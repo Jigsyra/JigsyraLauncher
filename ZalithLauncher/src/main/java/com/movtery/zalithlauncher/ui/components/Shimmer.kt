@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
@@ -107,69 +108,132 @@ fun ShimmerBox(
     )
 }
 
+enum class SkeletonKind { Result, Version, Item, Server, Grid }
+
 /**
- * 列表加载时的骨架屏，尺寸与搜索结果卡片（ResultProjectLayout）保持一致
+ * 列表加载时的骨架屏，形状与对应界面里真实的列表项保持一致：
+ * Result 搜索结果卡片、Version 游戏版本行、Item 管理页的列表项、Server 服务器项、Grid 截图网格
  */
 @Composable
-fun SkeletonList(modifier: Modifier = Modifier, showIcon: Boolean = true) {
+fun SkeletonList(
+    modifier: Modifier = Modifier,
+    showIcon: Boolean = true,
+    kind: SkeletonKind = SkeletonKind.Result
+) {
     val line = RoundedCornerShape(7.dp)
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .clipToBounds()
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-            .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
-    ) {
-        repeat(8) {
+    val panel = Modifier
+        .fillMaxSize()
+        .clipToBounds()
+        .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate }
+
+    if (kind == SkeletonKind.Grid) {
+        Column(
+            modifier = panel.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            repeat(3) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    repeat(2) {
+                        ShimmerBox(
+                            Modifier.weight(1f).aspectRatio(16f / 9f),
+                            shape = MaterialTheme.shapes.large
+                        )
+                    }
+                }
+            }
+        }
+        return
+    }
+
+    Column(modifier = panel.padding(horizontal = 12.dp, vertical = 6.dp)) {
+        repeat(if (kind == SkeletonKind.Result) 8 else 10) {
             Box(
                 modifier = Modifier
                     .padding(vertical = 6.dp)
                     .fillMaxWidth()
                     .background(cardColor(), MaterialTheme.shapes.large)
-                    .padding(all = 8.dp)
+                    .padding(all = if (kind == SkeletonKind.Version) 12.dp else 8.dp)
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (showIcon) ShimmerBox(Modifier.size(72.dp), shape = RoundedCornerShape(10.dp))
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                when (kind) {
+                    SkeletonKind.Version -> Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        //标题 + 认证勾 + 平台标签
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            ShimmerBox(Modifier.weight(5f).height(18.dp), shape = line)
-                            ShimmerBox(Modifier.size(20.dp), shape = CircleShape)
-                            Spacer(Modifier.weight(3f))
-                            ShimmerBox(Modifier.width(88.dp).height(20.dp), shape = CircleShape)
+                        ShimmerBox(Modifier.size(32.dp), shape = RoundedCornerShape(6.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                ShimmerBox(Modifier.width(72.dp).height(16.dp), shape = line)
+                                ShimmerBox(Modifier.width(56.dp).height(16.dp), shape = CircleShape)
+                            }
+                            ShimmerBox(Modifier.width(120.dp).height(12.dp), shape = line)
                         }
-                        //作者、下载量
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            ShimmerBox(Modifier.size(14.dp), shape = CircleShape)
-                            ShimmerBox(Modifier.width(72.dp).height(12.dp), shape = line)
-                            Spacer(Modifier.width(6.dp))
-                            ShimmerBox(Modifier.size(14.dp), shape = CircleShape)
-                            ShimmerBox(Modifier.width(40.dp).height(12.dp), shape = line)
-                        }
-                        //简介
-                        ShimmerBox(Modifier.fillMaxWidth(0.88f).height(14.dp), shape = line)
-                        //标签
-                        Row(
-                            modifier = Modifier.fillMaxWidth(0.88f),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            listOf(0.8f, 1f, 0.9f, 1.3f).forEach {
-                                ShimmerBox(Modifier.weight(it).height(14.dp), shape = line)
+                    }
+
+                    SkeletonKind.Item, SkeletonKind.Server -> {
+                        val icon = if (kind == SkeletonKind.Server) 64.dp else 48.dp
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (showIcon) ShimmerBox(Modifier.size(icon), shape = RoundedCornerShape(10.dp))
+                            Column(
+                                modifier = Modifier.weight(1f).align(Alignment.CenterVertically),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                ShimmerBox(Modifier.fillMaxWidth(0.5f).height(16.dp), shape = line)
+                                ShimmerBox(Modifier.fillMaxWidth(0.8f).height(12.dp), shape = line)
+                                if (kind == SkeletonKind.Server) {
+                                    ShimmerBox(Modifier.fillMaxWidth(0.3f).height(12.dp), shape = line)
+                                }
                             }
                         }
                     }
+
+                    else -> {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (showIcon) ShimmerBox(Modifier.size(72.dp), shape = RoundedCornerShape(10.dp))
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                //标题 + 认证勾 + 平台标签
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    ShimmerBox(Modifier.weight(5f).height(18.dp), shape = line)
+                                    ShimmerBox(Modifier.size(20.dp), shape = CircleShape)
+                                    Spacer(Modifier.weight(3f))
+                                    ShimmerBox(Modifier.width(88.dp).height(20.dp), shape = CircleShape)
+                                }
+                                //作者、下载量
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    ShimmerBox(Modifier.size(14.dp), shape = CircleShape)
+                                    ShimmerBox(Modifier.width(72.dp).height(12.dp), shape = line)
+                                    Spacer(Modifier.width(6.dp))
+                                    ShimmerBox(Modifier.size(14.dp), shape = CircleShape)
+                                    ShimmerBox(Modifier.width(40.dp).height(12.dp), shape = line)
+                                }
+                                //简介
+                                ShimmerBox(Modifier.fillMaxWidth(0.88f).height(14.dp), shape = line)
+                                //标签
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(0.88f),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    listOf(0.8f, 1f, 0.9f, 1.3f).forEach {
+                                        ShimmerBox(Modifier.weight(it).height(14.dp), shape = line)
+                                    }
+                                }
+                            }
+                        }
+                        ShimmerBox(Modifier.align(Alignment.BottomEnd).size(32.dp), shape = CircleShape)
+                    }
                 }
-                ShimmerBox(Modifier.align(Alignment.BottomEnd).size(32.dp), shape = CircleShape)
             }
         }
     }

@@ -19,6 +19,7 @@
 package com.movtery.zalithlauncher.ui.screens.content
 
 import com.movtery.zalithlauncher.ui.components.easedColorStops
+import com.movtery.zalithlauncher.ui.components.SkeletonKind
 import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.os.Environment
@@ -478,7 +479,7 @@ private fun VersionsLayout(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                SkeletonList()
+                SkeletonList(kind = SkeletonKind.Item)
             }
         } else {
             var versionsOperation by remember { mutableStateOf<VersionsOperation>(VersionsOperation.None) }
