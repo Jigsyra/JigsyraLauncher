@@ -36,6 +36,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.TextButton
 import com.movtery.zalithlauncher.ui.components.AppAlertDialog
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -209,22 +211,30 @@ fun ControlSettingsScreen(
                         text = stringResource(R.string.settings_control_cursor_template_summary),
                         style = MaterialTheme.typography.bodySmall
                     )
-                    CursorTemplate.entries.chunked(2).forEach { row ->
+                    CursorTemplate.entries.chunked(4).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             row.forEach { t ->
                                 FilledTonalButton(
                                     modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 2.dp, vertical = 8.dp),
                                     onClick = { pendingTemplate = t }
                                 ) {
+                                  Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     val preview = remember(t) { t.preview(templateContext) }
                                     if (preview != null) {
                                         Image(
                                             bitmap = preview,
                                             contentDescription = null,
-                                            modifier = Modifier.size(24.dp).padding(end = 6.dp)
+                                            modifier = Modifier.size(32.dp)
                                         )
                                     }
-                                    Text(stringResource(t.nameRes))
+                                    Text(
+                                        text = stringResource(t.nameRes),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 2
+                                    )
+                                  }
                                 }
                             }
                         }
@@ -801,7 +811,18 @@ private fun MousePointerCard(
                             changeOperation(MousePointerOperation.Hotspot)
                         }
                     },
-                    painter = painterResource(R.drawable.ic_highlight_mouse_cursor),
+                    painter = painterResource(
+                        when (cursorShape) {
+                            CursorShape.Arrow -> R.drawable.img_mouse_pointer_arrow
+                            CursorShape.IBeam -> R.drawable.img_mouse_pointer_ibeam
+                            CursorShape.Hand -> R.drawable.img_mouse_pointer_link
+                            CursorShape.CrossHair -> R.drawable.img_mouse_pointer_crosshair
+                            CursorShape.ResizeNS -> R.drawable.img_mouse_pointer_resize_ns
+                            CursorShape.ResizeEW -> R.drawable.img_mouse_pointer_resize_ew
+                            CursorShape.ResizeAll -> R.drawable.img_mouse_pointer_resize_move
+                            CursorShape.NotAllowed -> R.drawable.img_mouse_pointer_not_allowed
+                        }
+                    ),
                     contentDescription = stringResource(R.string.settings_control_mouse_pointer_hotspot),
                     text = stringResource(R.string.settings_control_mouse_pointer_hotspot)
                 )

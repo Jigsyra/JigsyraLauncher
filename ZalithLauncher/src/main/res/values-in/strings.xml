@@ -1780,10 +1780,14 @@
     <string name="recording_stop">Hentikan rekaman</string>
     <string name="recording_notification">Merekam layar</string>
     <string name="settings_control_cursor_template_title">Template kursor</string>
-    <string name="settings_control_cursor_template_summary">Ganti semua pointer kustom dengan set siap pakai. Menimpa pointer kustom kamu saat ini. Karya: capitaine-cursors (LGPL-3.0), phinger-cursors (CC BY-SA 4.0)</string>
+    <string name="settings_control_cursor_template_summary">Ganti semua pointer kustom dengan set siap pakai. Menimpa pointer kustom kamu saat ini. Karya: capitaine-cursors (LGPL-3.0), phinger-cursors (CC BY-SA 4.0), Bibata (GPL-3.0)</string>
     <string name="settings_control_cursor_template_capitaine_light">Capitaine Terang</string>
     <string name="settings_control_cursor_template_capitaine_dark">Capitaine Gelap</string>
     <string name="settings_control_cursor_template_phinger_light">Phinger Terang</string>
     <string name="settings_control_cursor_template_phinger_dark">Phinger Gelap</string>
     <string name="settings_control_cursor_template_confirm">Ganti semua pointer kustom saat ini dengan template ini? Tidak bisa dibatalkan.</string>
+    <string name="settings_control_cursor_template_bibata_modern_classic">Bibata Modern</string>
+    <string name="settings_control_cursor_template_bibata_modern_ice">Bibata Ice</string>
+    <string name="settings_control_cursor_template_bibata_modern_amber">Bibata Amber</string>
+    <string name="settings_control_cursor_template_bibata_original_classic">Bibata Original</string>
 </resources>

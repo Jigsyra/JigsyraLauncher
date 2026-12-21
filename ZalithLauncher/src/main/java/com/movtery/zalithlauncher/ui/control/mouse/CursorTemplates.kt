@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import java.io.File
 
 /**
- * 内置鼠标指针模板。图片来自 capitaine-cursors (LGPL-3.0) 与 phinger-cursors (CC BY-SA 4.0)
+ * 内置鼠标指针模板。图片来自 capitaine-cursors (LGPL-3.0)、phinger-cursors (CC BY-SA 4.0)、Bibata (GPL-3.0)
  * 热点百分比由原作者的 spec / hotspot 矩形换算而来
  */
 enum class CursorTemplate(
@@ -28,7 +28,15 @@ enum class CursorTemplate(
     PHINGER_LIGHT("phinger_light", R.string.settings_control_cursor_template_phinger_light,
         LEFT_TOP_HOTSPOT, CursorHotspot(38, 12), CursorHotspot(47, 47)),
     PHINGER_DARK("phinger_dark", R.string.settings_control_cursor_template_phinger_dark,
-        LEFT_TOP_HOTSPOT, CursorHotspot(41, 19), CursorHotspot(47, 47));
+        LEFT_TOP_HOTSPOT, CursorHotspot(41, 19), CursorHotspot(47, 47)),
+    BIBATA_MODERN_CLASSIC("bibata_modern_classic", R.string.settings_control_cursor_template_bibata_modern_classic,
+        CursorHotspot(21, 7), CursorHotspot(45, 7), CENTER_HOTSPOT),
+    BIBATA_MODERN_ICE("bibata_modern_ice", R.string.settings_control_cursor_template_bibata_modern_ice,
+        CursorHotspot(21, 7), CursorHotspot(45, 7), CENTER_HOTSPOT),
+    BIBATA_MODERN_AMBER("bibata_modern_amber", R.string.settings_control_cursor_template_bibata_modern_amber,
+        CursorHotspot(21, 7), CursorHotspot(45, 7), CENTER_HOTSPOT),
+    BIBATA_ORIGINAL_CLASSIC("bibata_original_classic", R.string.settings_control_cursor_template_bibata_original_classic,
+        CursorHotspot(21, 7), CursorHotspot(45, 7), CENTER_HOTSPOT);
 
     /** 预览图：模板的默认箭头 */
     fun preview(context: Context): ImageBitmap? = runCatching {
