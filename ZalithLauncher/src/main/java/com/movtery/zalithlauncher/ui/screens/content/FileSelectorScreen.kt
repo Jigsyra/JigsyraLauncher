@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.Orientation
@@ -349,12 +350,8 @@ private fun FileItem(
     color: Color = itemColor(),
     contentColor: Color = onItemColor(),
 ) {
-    val scale = remember { Animatable(initialValue = 0.95f) }
-    LaunchedEffect(Unit) {
-        scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
-    }
     Surface(
-        modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value),
+        modifier = modifier.zoomFadeIn(0.95f),
         color = color,
         contentColor = contentColor,
         shape = MaterialTheme.shapes.large,

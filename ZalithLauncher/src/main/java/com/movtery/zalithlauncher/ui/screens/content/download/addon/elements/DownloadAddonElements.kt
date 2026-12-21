@@ -525,7 +525,7 @@ private fun ChangelogDialog(version: PlatformVersion, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(version.platformDisplayName(), style = MaterialTheme.typography.titleMedium) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(Modifier.verticalScroll(rememberScrollState(), flingBehavior = LenisFling)) {
                 val body = text
                 when {
                     loading -> Text(stringResource(R.string.generic_loading))

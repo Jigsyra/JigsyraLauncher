@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.search
 
+import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
@@ -429,15 +430,10 @@ private fun ResultLayout(
         //项目相关链接、截图
         if (!urls.isAllNull()) {
             item {
-                val scale = remember { Animatable(initialValue = 0.95f) }
-                LaunchedEffect(Unit) {
-                    scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
-                }
-
                 BackgroundCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .graphicsLayer(scaleY = scale.value, scaleX = scale.value),
+                        .zoomFadeIn(0.95f),
                     shape = MaterialTheme.shapes.large,
                 ) {
                     Column(
@@ -468,15 +464,10 @@ private fun ResultLayout(
         }
 
         items(screenshots) { screenshot ->
-            val scale = remember { Animatable(initialValue = 0.95f) }
-            LaunchedEffect(Unit) {
-                scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
-            }
-
             ScreenshotItemLayout(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .graphicsLayer(scaleY = scale.value, scaleX = scale.value),
+                    .zoomFadeIn(0.95f),
                 screenshot = screenshot,
                 shape = MaterialTheme.shapes.large,
             )

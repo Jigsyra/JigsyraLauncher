@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.favorites
 
+import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.showAddonIcons
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
@@ -101,13 +102,8 @@ fun FavoriteProjectLayout(
     val categories: List<PlatformFilterCode>? = remote?.platformCategories(classes)
     val followsCount = remote?.platformFollows()
 
-    val scale = remember { Animatable(initialValue = 0.95f) }
-    LaunchedEffect(Unit) {
-        scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
-    }
-
     Surface(
-        modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value),
+        modifier = modifier.zoomFadeIn(0.95f),
         shape = shape,
         color = color,
         contentColor = contentColor,

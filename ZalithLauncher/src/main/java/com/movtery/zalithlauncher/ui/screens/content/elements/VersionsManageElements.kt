@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.pressScale
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
@@ -690,12 +691,8 @@ fun VersionItemLayout(
     onDeleteClick: () -> Unit = {},
     onPinned: () -> Unit = {}
 ) {
-    val scale = remember { Animatable(initialValue = 0.95f) }
-    LaunchedEffect(Unit) {
-        scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
-    }
     Surface(
-        modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value).pressScale(pressedScale = 0.96f),
+        modifier = modifier.zoomFadeIn(0.95f).pressScale(pressedScale = 0.96f),
         color = color,
         contentColor = contentColor,
         shape = MaterialTheme.shapes.large,

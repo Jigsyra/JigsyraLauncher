@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.app.Activity
 import android.content.Context
@@ -371,12 +372,8 @@ private fun JavaRuntimeItem(
     onClick: () -> Unit = {},
     onDeleteClick: (() -> Unit)? = null
 ) {
-    val scale = remember { Animatable(initialValue = 0.95f) }
-    LaunchedEffect(Unit) {
-        scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
-    }
     Surface(
-        modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value),
+        modifier = modifier.zoomFadeIn(0.95f),
         color = color,
         contentColor = contentColor,
         shape = MaterialTheme.shapes.large,

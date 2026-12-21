@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -143,7 +144,7 @@ fun InstalledContent(
             when {
                 list == null -> CircularProgressIndicator()
                 list.isEmpty() -> Text(stringResource(R.string.in_game_content_empty))
-                else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp), flingBehavior = LenisFling) {
                     items(list, key = { it.key }) { item ->
                         Surface(shape = RoundedCornerShape(20.dp), color = cardColor()) {
                             Row(

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import androidx.compose.ui.draw.clipToBounds
 import com.movtery.zalithlauncher.ui.components.parallax
 import com.movtery.zalithlauncher.ui.components.SkeletonKind
@@ -763,15 +764,9 @@ private fun ScreenshotItemLayout(
     shape: Shape = MaterialTheme.shapes.large,
 ) {
     val borderWidth by animateDpAsState(if (selected) 2.dp else (-1).dp)
-    val scale = remember { Animatable(initialValue = 0.95f) }
-
-    LaunchedEffect(Unit) {
-        scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
-    }
-
     Surface(
         modifier = modifier
-            .graphicsLayer(scaleY = scale.value, scaleX = scale.value)
+            .zoomFadeIn(0.95f)
             .pressScale(pressedScale = 0.96f)
             .border(width = borderWidth, color = borderColor, shape = shape),
         shape = shape,

@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.ui.screens.content.download
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,7 +53,7 @@ fun NewsScreen(openLink: (String) -> Unit, modifier: Modifier = Modifier) {
             FilterChip(tab == 1, { tab = 1 }, { Text(stringResource(R.string.download_news_tab_changelog)) })
         }
         if (list == null) Text(stringResource(R.string.generic_loading))
-        else LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        else LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), flingBehavior = LenisFling) {
             items(list) { e ->
                 Column(
                     Modifier.fillMaxWidth().clickable { openLink(e.link) },

@@ -615,7 +615,7 @@ private fun SavesList(
                     key = { it.key }
                 ) { saveData ->
                     SaveItemLayout(
-                        modifier = Modifier.zoomFadeIn().fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth(),
                         saveData = saveData,
                         quickPlay = quickPlay,
                         minecraftVersion = minecraftVersion,
@@ -667,13 +667,8 @@ private fun SaveItemLayout(
 
     val context = LocalContext.current
 
-    val scale = remember { Animatable(initialValue = 0.95f) }
-    LaunchedEffect(Unit) {
-        scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
-    }
-
     Surface(
-        modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value),
+        modifier = modifier.zoomFadeIn(0.95f),
         onClick = onClick,
         shape = shape,
         color = itemColor,

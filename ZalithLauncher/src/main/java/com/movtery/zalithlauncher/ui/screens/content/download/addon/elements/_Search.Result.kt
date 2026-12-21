@@ -408,7 +408,7 @@ private fun ResultList(
 //            val isFavorite = FavoriteProjectsRepository.isFavorite(platform, item.platformId())
 
             ResultProjectLayout(
-                modifier = (if (classes == PlatformClasses.MOD_PACK) Modifier.zoomFadeIn() else Modifier)
+                modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 6.dp),
                 platform = platform,
@@ -463,13 +463,8 @@ fun ResultProjectLayout(
 ) {
     val context = LocalContext.current
 
-    val scale = remember { Animatable(initialValue = 0.95f) }
-    LaunchedEffect(Unit) {
-        scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
-    }
-
     Surface(
-        modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value),
+        modifier = modifier.zoomFadeIn(0.95f),
         shape = shape,
         color = color,
         contentColor = contentColor,

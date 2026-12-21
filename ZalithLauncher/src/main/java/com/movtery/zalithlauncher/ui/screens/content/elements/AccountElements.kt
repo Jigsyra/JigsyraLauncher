@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import com.movtery.zalithlauncher.ui.components.zoomFadeIn
 import com.movtery.zalithlauncher.game.account.wardrobe.hasVisibleHat
 import com.movtery.zalithlauncher.ui.components.pressScale
 import com.movtery.zalithlauncher.ui.components.LenisFling
@@ -321,12 +322,8 @@ fun AccountItem(
     onDeleteClick: () -> Unit = {}
 ) {
     val selected = currentAccount?.uniqueUUID == account.uniqueUUID
-    val scale = remember { Animatable(initialValue = 0.95f) }
-    LaunchedEffect(Unit) {
-        scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
-    }
     Surface(
-        modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value).pressScale(pressedScale = 0.96f),
+        modifier = modifier.zoomFadeIn(0.95f).pressScale(pressedScale = 0.96f),
         color = color,
         contentColor = contentColor,
         shape = MaterialTheme.shapes.large,

@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.ui.screens.content.home
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.animateIntOffsetAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -334,7 +335,7 @@ private fun PlusChangelogCard(modifier: Modifier, shape: Shape) {
                 Column(Modifier.padding(16.dp)) {
                     MarkdownView(
                         content = "# ${stringResource(R.string.stats_changelog)}\n\n$content",
-                        modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())
+                        modifier = Modifier.weight(1f).verticalScroll(rememberScrollState(), flingBehavior = LenisFling)
                     )
                     Button(onClick = { showDialog = false }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
                         Text(stringResource(R.string.generic_close))

@@ -1110,7 +1110,7 @@ private fun ModsList(
                 key = { it.key }
             ) { mod ->
                 ModItemLayout(
-                    modifier = Modifier.zoomFadeIn().fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(),
                     mod = mod,
                     onLoad = {
                         onLoad(mod)
@@ -1174,10 +1174,6 @@ private fun ModItemLayout(
         else (-1).dp
     )
 
-    val scale = remember { Animatable(initialValue = 0.95f) }
-    LaunchedEffect(Unit) {
-        scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
-    }
     val context = LocalContext.current
 
     val projectInfo = mod.projectInfo
@@ -1189,7 +1185,7 @@ private fun ModItemLayout(
 
     Surface(
         modifier = modifier
-            .graphicsLayer(scaleY = scale.value, scaleX = scale.value)
+            .zoomFadeIn(0.95f)
             .border(
                 width = borderWidth,
                 color = borderColor,
@@ -1465,13 +1461,8 @@ private fun WarningItem(
     onClick: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val scale = remember { Animatable(initialValue = 0.95f) }
-    LaunchedEffect(Unit) {
-        scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
-    }
-
     Surface(
-        modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value),
+        modifier = modifier.zoomFadeIn(0.95f),
         onClick = onClick,
         shape = shape,
         color = itemColor,
