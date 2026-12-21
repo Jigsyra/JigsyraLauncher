@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main
 
+import androidx.constraintlayout.compose.Dimension
 import com.movtery.zalithlauncher.ui.components.maskReveal
 import androidx.compose.foundation.layout.widthIn
 import com.movtery.zalithlauncher.ui.components.LenisFling
@@ -343,6 +344,8 @@ private fun <E: TitledNavKey> TopBar(
                 }
             }
             val parentRes = mainScreenKey?.title
+            //home screen with the menu at the end: the pill spans the same width as the cards below it
+            val fillPill = parentRes == null && menuSide == ActionMenuSide.END
             val childRes = (mainScreenKey as? BackStackNavKey<*>)?.currentKey?.title
 
             Crossfade(
@@ -403,9 +406,10 @@ private fun <E: TitledNavKey> TopBar(
                             //home screen: the four buttons sit above the player model, on the side the action menu is docked
                             when (menuSide) {
                                 ActionMenuSide.END -> {
-                                    start.linkTo(contentEdge)
-                                    //the panel below is inset 18dp from the end and 12dp of gap steal width, so its center is 10.8dp left of ours
-                                    end.linkTo(parent.end, margin = 22.dp)
+                                    //same 18dp inset as the cards below
+                                    start.linkTo(contentEdge, margin = 18.dp)
+                                    end.linkTo(parent.end, margin = 18.dp)
+                                    width = Dimension.fillToConstraints
                                 }
                                 //the title occupies the top-left corner, so the buttons start after it instead of centering over the column
                                 ActionMenuSide.START -> start.linkTo(parent.start, margin = 200.dp)
@@ -448,12 +452,15 @@ private fun <E: TitledNavKey> TopBar(
                     }
                 }
 
-                BackgroundCard(shape = MaterialTheme.shapes.extraLarge) {
+                BackgroundCard(
+                    modifier = if (fillPill) Modifier.weight(1f) else Modifier,
+                    shape = MaterialTheme.shapes.extraLarge
+                ) {
                 Row(
                     //equal 4dp inset on every side, so the selected capsule sits evenly in the pill
-                    modifier = Modifier.padding(all = 4.dp),
+                    modifier = (if (fillPill) Modifier.fillMaxWidth() else Modifier).padding(all = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = if (fillPill) Arrangement.SpaceEvenly else Arrangement.spacedBy(4.dp)
                 ) {
                     Box(Modifier.widthIn(min = TopBarCellWidth), contentAlignment = Alignment.Center) {
                         IconButton(
