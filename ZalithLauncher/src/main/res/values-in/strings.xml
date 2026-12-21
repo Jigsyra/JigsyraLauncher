@@ -1771,4 +1771,9 @@
     <string name="download_skin_apply">Pakai skin ini</string>
     <string name="download_addon_changelog">Catatan perubahan</string>
     <string name="download_addon_changelog_empty">Tidak ada catatan perubahan untuk versi ini</string>
+    <string name="recordings_title">Rekaman</string>
+    <string name="recordings_empty">Belum ada rekaman. Mulai dari menu di dalam game.</string>
+    <string name="recording_start">Mulai rekam</string>
+    <string name="recording_stop">Hentikan rekaman</string>
+    <string name="recording_notification">Merekam layar</string>
 </resources>

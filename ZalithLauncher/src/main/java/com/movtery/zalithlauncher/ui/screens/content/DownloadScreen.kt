@@ -173,6 +173,7 @@ private fun TabMenu(
         CategoryItem(backScreenViewModel.downloadSavesScreen, { CategoryIcon(R.drawable.ic_public, R.string.download_category_saves) }, R.string.download_category_saves),
         CategoryItem(backScreenViewModel.downloadShadersScreen, { CategoryIcon(R.drawable.ic_lightbulb, R.string.download_category_shaders) }, R.string.download_category_shaders),
         CategoryItem(NormalNavKey.SearchId, { CategoryIcon(R.drawable.ic_card, R.string.download_category_by_id) }, R.string.download_category_by_id, division = true, groupTitleRes = R.string.sidebar_group_more),
+        CategoryItem(NormalNavKey.Recordings, { CategoryIcon(R.drawable.ic_movie_filled, R.string.recordings_title) }, R.string.recordings_title),
         CategoryItem(NormalNavKey.News, { CategoryIcon(R.drawable.ic_article_outlined, R.string.download_category_news) }, R.string.download_category_news),
         CategoryItem(backScreenViewModel.downloadFavoritesScreen, { CategoryIcon(R.drawable.ic_favorite_outlined, R.string.download_category_favorites) }, R.string.download_category_favorites),
     )
@@ -291,6 +292,9 @@ private fun NavigationUI(
                         submitError = submitError,
                         eventViewModel = eventViewModel
                     )
+                }
+                entry<NormalNavKey.Recordings> {
+                    RecordingsPanel()
                 }
                 entry<NormalNavKey.News> {
                     NewsScreen(openLink = { eventViewModel.sendEvent(EventViewModel.Event.OpenLink(it)) })

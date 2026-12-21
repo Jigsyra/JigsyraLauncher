@@ -3401,4 +3401,9 @@
     <string name="download_skin_apply">Use this skin</string>
     <string name="download_addon_changelog">Changelog</string>
     <string name="download_addon_changelog_empty">No changelog for this version</string>
+    <string name="recordings_title">Recordings</string>
+    <string name="recordings_empty">No recordings yet. Start one from the in-game menu.</string>
+    <string name="recording_start">Start recording</string>
+    <string name="recording_stop">Stop recording</string>
+    <string name="recording_notification">Recording screen</string>
 </resources>

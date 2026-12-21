@@ -190,6 +190,10 @@ sealed interface NormalNavKey : TitledNavKey {
     @Serializable data object News : NormalNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.download_category_news)
     }
+    /** 录屏列表屏幕 */
+    @Serializable data object Recordings : NormalNavKey {
+        @Contextual override val title: AndroidStringText = androidText(R.string.recordings_title)
+    }
     /** 收藏屏幕 */
     @Serializable data object Favorites : NormalNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.download_category_favorites)

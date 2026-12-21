@@ -646,6 +646,16 @@ fun GameScreen(
     )
 
     var showContentDialog by remember { mutableStateOf(false) }
+    var showRecordings by remember { mutableStateOf(false) }
+    val recordContext = androidx.compose.ui.platform.LocalContext.current
+    val recordLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        com.movtery.zalithlauncher.game.recording.ScreenRecorder.onPermissionResult(recordContext, result.resultCode, result.data)
+    }
+    if (showRecordings) {
+        com.movtery.zalithlauncher.ui.screens.content.RecordingsDialog { showRecordings = false }
+    }
     //游戏还没开始渲染时内存吃紧，不允许打开下载内容（关闭信息框不代表加载完成）
     if (showContentDialog && isGameRendering) {
         InGameContentDialog(
@@ -825,6 +835,14 @@ fun GameScreen(
             onSendKeycode = { viewModel.sendKeycodeState = SendKeycodeState.ShowDialog },
             onReplacementControl = { viewModel.replacementControlState = ReplacementControlState.Show },
             onOpenContent = if (isGameRendering) ({ showContentDialog = true }) else null,
+            onToggleRecording = {
+                if (com.movtery.zalithlauncher.game.recording.ScreenRecorder.isRecording.value) {
+                    com.movtery.zalithlauncher.game.recording.ScreenRecorder.stop(recordContext)
+                } else {
+                    recordLauncher.launch(com.movtery.zalithlauncher.game.recording.ScreenRecorder.permissionIntent(recordContext))
+                }
+            },
+            onOpenRecordings = { showRecordings = true },
             onEditLayout = {
                 viewModel.startControlEditor(
                     editorVM = editorViewModel

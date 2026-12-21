@@ -128,6 +128,8 @@ fun GameMenuSubscreen(
     onSendKeycode: () -> Unit,
     onReplacementControl: () -> Unit,
     onOpenContent: (() -> Unit)?,
+    onToggleRecording: () -> Unit,
+    onOpenRecordings: () -> Unit,
     onEditLayout: () -> Unit,
     onShowToast: (AndroidStringText, Int) -> Unit
 ) {
@@ -182,6 +184,8 @@ fun GameMenuSubscreen(
                                 onSendKeycode = onSendKeycode,
                                 onReplacementControl = onReplacementControl,
                                 onOpenContent = onOpenContent,
+                                onToggleRecording = onToggleRecording,
+                                onOpenRecordings = onOpenRecordings,
                                 onEditLayout = onEditLayout
                             )
                         }
@@ -585,8 +589,11 @@ private fun ControlOverview(
     onSendKeycode: () -> Unit,
     onReplacementControl: () -> Unit,
     onOpenContent: (() -> Unit)?,
+    onToggleRecording: () -> Unit,
+    onOpenRecordings: () -> Unit,
     onEditLayout: () -> Unit
 ) {
+    val recording by com.movtery.zalithlauncher.game.recording.ScreenRecorder.isRecording.collectAsState()
     val listState = rememberLazyListState()
     val sdlEnabled by SdlBridge.enabled.collectAsState()
 
@@ -670,6 +677,31 @@ private fun ControlOverview(
                 text = stringResource(R.string.in_game_content_title),
                 onClick = {
                     onOpenContent()
+                    closeScreen()
+                },
+                color = color,
+                contentColor = contentColor,
+            )
+        }
+        //录屏：开始/停止，以及查看录像
+        item {
+            MenuTextButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(if (recording) R.string.recording_stop else R.string.recording_start),
+                onClick = {
+                    onToggleRecording()
+                    closeScreen()
+                },
+                color = color,
+                contentColor = contentColor,
+            )
+        }
+        item {
+            MenuTextButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.recordings_title),
+                onClick = {
+                    onOpenRecordings()
                     closeScreen()
                 },
                 color = color,
