@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import androidx.compose.ui.composed
 import com.movtery.zalithlauncher.setting.enums.TransitionStyle
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import androidx.compose.animation.core.DurationBasedAnimationSpec
@@ -119,11 +120,14 @@ fun Modifier.animated(
     from: AnimatedDirection = AnimatedDirection.Auto,
     distance: Dp = 40.dp,
     fade: Boolean = true
-): Modifier = this.graphicsLayer {
+): Modifier = composed {
+    //read here: the setting getter is composable and a graphicsLayer block is not
+    val styleMoves = LauncherSettings.launcherTransitionStyle.state == TransitionStyle.DEFAULT
+    graphicsLayer {
     val progress = ctx.progress.value
     //a non-default screen transition style does the moving itself; only the fade stays here
     val direction = when {
-        LauncherSettings.launcherTransitionStyle.state != TransitionStyle.DEFAULT -> AnimatedDirection.None
+        !styleMoves -> AnimatedDirection.None
         from == AnimatedDirection.Auto -> ctx.defaultDirection
         else -> from
     }
@@ -158,6 +162,7 @@ fun Modifier.animated(
         translationY = 0f
     }
     alpha = if (fade) ctx.alphaProgress.value else 1f
+    }
 }
 
 @Composable
