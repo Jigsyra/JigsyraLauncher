@@ -64,7 +64,10 @@ object LauncherSettings : SettingsRegistry() {
     val launcherFont = enumSetting("launcherFont", LauncherFont.DEFAULT)
 
     /** Screen transition style */
-    val launcherTransitionStyle = enumSetting("launcherTransitionStyle", TransitionStyle.DEFAULT)
+    val launcherTransitionStyle = enumSetting(
+        "launcherTransitionStyle", TransitionStyle.DEFAULT,
+        legacyNames = mapOf("SLIDE_UP" to TransitionStyle.MODAL_SHEET, "DEPTH" to TransitionStyle.CARD_STACK, "POP" to TransitionStyle.ZOOM)
+    )
 
     /**
      * 启动器 UI 缩放（1/2/3，2 为原始大小）

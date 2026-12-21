@@ -20,10 +20,11 @@ package com.movtery.zalithlauncher.ui.screens
 
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import com.movtery.zalithlauncher.setting.enums.TransitionStyle
 import androidx.compose.animation.scaleIn
+import androidx.compose.ui.Alignment
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandIn
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -136,23 +137,30 @@ fun <T : Any> rememberTransitionSpec(): AnimatedContentTransitionScope<Scene<T>>
             val delay = window.enterDelayMillis
             val duration = SwapTimeline.swapTime(SwapTimeline.ENTER_ITEM)
             val fade = fadeIn(tween(SwapTimeline.swapTime(SwapTimeline.ENTER_ALPHA), delay))
+            //the Compose enter transitions cannot rotate or clip in a circle, so flip and circle reveal are approximations
             val enter = when (style) {
                 TransitionStyle.DEFAULT ->
                     fade + slideInHorizontally(tween(duration, delay)) { width -> width / 8 } +
                             scaleIn(tween(duration, delay), initialScale = 0.96f)
-                TransitionStyle.SLIDE_UP ->
-                    fade + slideInVertically(tween(duration, delay)) { height -> height / 6 }
+                TransitionStyle.SLIDE ->
+                    slideInHorizontally(tween(duration, delay)) { width -> width }
+                TransitionStyle.FADE -> fade
                 TransitionStyle.ZOOM ->
                     fade + scaleIn(tween(duration, delay), initialScale = 0.8f)
-                //starts oversized and settles back, like moving away from the camera
-                TransitionStyle.DEPTH ->
-                    fade + scaleIn(tween(duration, delay), initialScale = 1.12f)
-                //springy overshoot
-                TransitionStyle.POP ->
-                    fade + scaleIn(
-                        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
-                        initialScale = 0.88f
-                    )
+                //rises from the bottom like a modal sheet
+                TransitionStyle.MODAL_SHEET ->
+                    slideInVertically(tween(duration, delay)) { height -> height }
+                //grows out of the centre
+                TransitionStyle.CIRCLE_REVEAL ->
+                    fade + expandIn(tween(duration, delay), expandFrom = Alignment.Center, clip = true) +
+                            scaleIn(tween(duration, delay), initialScale = 0.5f)
+                //width opens from the centre line, like a card turning to face you
+                TransitionStyle.FLIP ->
+                    fade + expandHorizontally(tween(duration, delay), expandFrom = Alignment.CenterHorizontally, clip = true)
+                //a new card lands on top of the stack
+                TransitionStyle.CARD_STACK ->
+                    fade + slideInVertically(tween(duration, delay)) { height -> height / 4 } +
+                            scaleIn(tween(duration, delay), initialScale = 0.9f)
             }
             ContentTransform(
                 enter,

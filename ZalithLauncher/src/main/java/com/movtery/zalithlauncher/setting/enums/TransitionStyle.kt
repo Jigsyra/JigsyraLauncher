@@ -25,8 +25,11 @@ import com.movtery.zalithlauncher.R
 enum class TransitionStyle(@StringRes val textRes: Int) {
     /** Slide from the side + slight scale (original) */
     DEFAULT(R.string.settings_launcher_transition_default),
-    SLIDE_UP(R.string.settings_launcher_transition_slide_up),
+    SLIDE(R.string.settings_launcher_transition_slide),
+    FADE(R.string.settings_launcher_transition_fade),
     ZOOM(R.string.settings_launcher_transition_zoom),
-    DEPTH(R.string.settings_launcher_transition_depth),
-    POP(R.string.settings_launcher_transition_pop)
+    MODAL_SHEET(R.string.settings_launcher_transition_modal_sheet),
+    CIRCLE_REVEAL(R.string.settings_launcher_transition_circle_reveal),
+    FLIP(R.string.settings_launcher_transition_flip),
+    CARD_STACK(R.string.settings_launcher_transition_card_stack)
 }
