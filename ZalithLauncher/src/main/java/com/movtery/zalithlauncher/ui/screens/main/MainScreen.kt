@@ -187,8 +187,8 @@ fun MainScreen(
             TopBar(
                 modifier = Modifier
                     .fillMaxWidth()
-                    //40dp pill + 9dp above and below, the same margin the home cards keep at the bottom
-                    .height(58.dp),
+                    //44dp pill + 4dp above and below
+                    .height(52.dp),
                 mainScreenKey = mainScreenKey,
                 inLauncherScreen = inLauncherScreen,
                 taskRunning = taskRunning,
@@ -450,12 +450,14 @@ private fun <E: TitledNavKey> TopBar(
 
                 BackgroundCard(shape = MaterialTheme.shapes.extraLarge) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    //equal 4dp inset on every side, so the selected capsule sits evenly in the pill
+                    modifier = Modifier.padding(all = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Box(Modifier.widthIn(min = TopBarCellWidth), contentAlignment = Alignment.Center) {
                         IconButton(
+                            modifier = Modifier.size(36.dp),
                             onClick = openFileManager
                         ) {
                             Icon(
@@ -536,8 +538,8 @@ private fun TopBarRailItem(
             )
         },
         selected = selected,
-        selectedPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-        unSelectedPadding = PaddingValues(all = 8.dp),
+        selectedPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+        unSelectedPadding = PaddingValues(all = 6.dp),
     )
 }
 

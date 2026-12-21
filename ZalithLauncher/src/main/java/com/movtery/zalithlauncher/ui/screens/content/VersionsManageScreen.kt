@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.foundation.layout.widthIn
 import com.movtery.zalithlauncher.ui.components.easedColorStops
 import com.movtery.zalithlauncher.ui.components.SkeletonKind
 import com.movtery.zalithlauncher.ui.components.SkeletonList
@@ -607,6 +608,7 @@ private fun VersionsLayout(
 
                         Surface(
                             modifier = Modifier
+                                .weight(1f)
                                 .height(IntrinsicSize.Max)
                                 .then(barShadowModifier),
                             color = cardColor,
@@ -615,9 +617,10 @@ private fun VersionsLayout(
                         ) {
                             Row(
                                 modifier = Modifier
+                                    .fillMaxWidth()
                                     .backgroundGlass(blur, cardColor)
                                     .padding(all = 8.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 IconTextButton(
@@ -638,7 +641,7 @@ private fun VersionsLayout(
                         // 版本分类
                         Surface(
                             modifier = Modifier
-                                .weight(1f, fill = false)
+                                .weight(1f)
                                 .height(IntrinsicSize.Max)
                                 .then(barShadowModifier),
                             color = cardColor,
@@ -646,6 +649,8 @@ private fun VersionsLayout(
                             shape = MaterialTheme.shapes.large,
                         ) {
                             val scrollState = rememberScrollState()
+                            //the row is at least as wide as the pill, so the three categories spread over it; it still scrolls when they do not fit
+                            var pillWidthPx by remember { mutableIntStateOf(0) }
                             Row(
                                 modifier = Modifier
                                     .backgroundGlass(blur, cardColor)
@@ -654,9 +659,11 @@ private fun VersionsLayout(
                                         length = 32.dp,
                                         direction = EdgeDirection.Horizontal
                                     )
+                                    .onSizeChanged { pillWidthPx = it.width }
                                     .horizontalScroll(state = scrollState, flingBehavior = LenisFling)
+                                    .widthIn(min = with(LocalDensity.current) { pillWidthPx.toDp() })
                                     .padding(all = 8.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 VersionCategoryItem(
