@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import com.movtery.zalithlauncher.setting.enums.TransitionStyle
+import com.movtery.zalithlauncher.setting.LauncherSettings
 import androidx.compose.animation.core.DurationBasedAnimationSpec
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.TweenSpec
@@ -119,7 +121,12 @@ fun Modifier.animated(
     fade: Boolean = true
 ): Modifier = this.graphicsLayer {
     val progress = ctx.progress.value
-    val direction = if (from == AnimatedDirection.Auto) ctx.defaultDirection else from
+    //a non-default screen transition style does the moving itself; only the fade stays here
+    val direction = when {
+        LauncherSettings.launcherTransitionStyle.state != TransitionStyle.DEFAULT -> AnimatedDirection.None
+        from == AnimatedDirection.Auto -> ctx.defaultDirection
+        else -> from
+    }
     if (direction != AnimatedDirection.None) {
         //退场位移距离小于进场：进场滑入全程，退场仅向进入方向溜出一段短距离
         //位移比例随动画平滑过渡，打断反转时从当前值回退，不会因比例硬切换而跳变
