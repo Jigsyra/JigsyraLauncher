@@ -1,6 +1,8 @@
 package com.movtery.zalithlauncher.game.recording
 
+import android.Manifest
 import android.app.Notification
+import android.content.pm.PackageManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -28,7 +30,7 @@ private const val EXTRA_CODE = "code"
 private const val EXTRA_DATA = "data"
 private const val MAX_LONG_SIDE = 1280
 
-/** Records the screen (video only, no audio) with MediaProjection + MediaRecorder into [ScreenRecorder.dir]. */
+/** Records the screen (video + microphone when permitted) with MediaProjection + MediaRecorder into [ScreenRecorder.dir]. */
 class RecordingService : Service() {
     private var projection: MediaProjection? = null
     private var display: VirtualDisplay? = null
@@ -83,8 +85,16 @@ class RecordingService : Service() {
 
             val out = ScreenRecorder.newFile()
             val rec = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(this) else MediaRecorder()
+            //microphone only: Android gives no recorder access to the game's own sound; no permission means video only
+            val withAudio = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+            if (withAudio) rec.setAudioSource(MediaRecorder.AudioSource.MIC)
             rec.setVideoSource(MediaRecorder.VideoSource.SURFACE)
             rec.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            if (withAudio) {
+                rec.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                rec.setAudioEncodingBitRate(96_000)
+                rec.setAudioSamplingRate(44_100)
+            }
             rec.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
             rec.setVideoSize(width, height)
             rec.setVideoFrameRate(30)
