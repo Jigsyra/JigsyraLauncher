@@ -207,7 +207,11 @@ private fun swapAnimateAlphaProgressAsState(
     extraDelayMillis: Int
 ): State<Float> {
     if (SwapTimeline.isSwapClosed()) return rememberUpdatedState(newValue = 1f)
-    val spec: TweenSpec<Float> = if (isVisible) {
+    //non-default style: the screen transition carries the content, so items must not fade or stagger in behind it
+    val flat = LauncherSettings.launcherTransitionStyle.state != TransitionStyle.DEFAULT
+    val spec: TweenSpec<Float> = if (isVisible && flat) {
+        tween(durationMillis = 0)
+    } else if (isVisible) {
         tween(
             durationMillis = SwapTimeline.swapTime(SwapTimeline.ENTER_ALPHA),
             delayMillis = SwapTimeline.enterStagger(index) + SwapTimeline.swapTime(extraDelayMillis),
