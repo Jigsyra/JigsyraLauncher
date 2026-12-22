@@ -26,6 +26,7 @@ private const val ACTION_START = "com.movtery.zalithlauncher.recording.START"
 private const val ACTION_STOP = "com.movtery.zalithlauncher.recording.STOP"
 private const val EXTRA_CODE = "code"
 private const val EXTRA_DATA = "data"
+private const val MAX_LONG_SIDE = 1280
 
 /** Records the screen (video only, no audio) with MediaProjection + MediaRecorder into [ScreenRecorder.dir]. */
 class RecordingService : Service() {
@@ -73,9 +74,12 @@ class RecordingService : Service() {
         return try {
             val metrics = DisplayMetrics()
             (getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
+            //downscale to at most 1280px on the long side: a native-size encode steals GPU/CPU from the game and causes lag
+            val scale = minOf(1f, MAX_LONG_SIDE.toFloat() / maxOf(metrics.widthPixels, metrics.heightPixels))
             //encoders need even sizes
-            val width = metrics.widthPixels and 1.inv()
-            val height = metrics.heightPixels and 1.inv()
+            val width = (metrics.widthPixels * scale).toInt() and 1.inv()
+            val height = (metrics.heightPixels * scale).toInt() and 1.inv()
+            val dpi = (metrics.densityDpi * scale).toInt().coerceAtLeast(1)
 
             val out = ScreenRecorder.newFile()
             val rec = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(this) else MediaRecorder()
@@ -84,7 +88,7 @@ class RecordingService : Service() {
             rec.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
             rec.setVideoSize(width, height)
             rec.setVideoFrameRate(30)
-            rec.setVideoEncodingBitRate(8_000_000)
+            rec.setVideoEncodingBitRate(4_000_000)
             rec.setOutputFile(out.absolutePath)
             rec.prepare()
 
@@ -98,7 +102,7 @@ class RecordingService : Service() {
                 }
             }, null)
             display = proj.createVirtualDisplay(
-                "ZLRecording", width, height, metrics.densityDpi,
+                "ZLRecording", width, height, dpi,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, rec.surface, null, null
             )
             rec.start()
